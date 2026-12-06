@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Rain — money calculators you can watch</title>
+  <meta name="description" content="Free, animated money calculators: compound growth, retirement withdrawals (Canada & US), debt payoff and the stock market since 1871 — watch every dollar fall into the vault.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <style>
+    :root { --bg: #0b101b; --panel: #151f33; --gold: #f5c242; --gold-l: #ffe885; --muted: #9aa7bd; --text: #f4f1ea; --brass: #8c6a2b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text);
+      background: radial-gradient(circle at top center, #1b2842 0%, var(--bg) 70%); min-height: 100vh; overflow-x: hidden; }
+    #rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
+    header { text-align: center; padding: 64px 0 34px; }
+    .logo { font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 900; letter-spacing: -1px; line-height: 1;
+      background: linear-gradient(180deg, #fff6c4 0%, var(--gold) 45%, #b8860b 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(245, 194, 66, 0.35)); }
+    .tag { margin-top: 14px; font-size: clamp(1rem, 2.2vw, 1.25rem); color: #e8dfc8; }
+    .tag strong { color: var(--gold-l); }
+    .pills { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .pill { font-size: 0.78rem; padding: 5px 11px; border-radius: 999px; background: rgba(21, 31, 51, 0.85); border: 1px solid #2e4063; color: #cbd5e1; }
+    h2 { font-size: 0.82rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); margin: 34px 0 12px; display: flex; align-items: center; gap: 10px; }
+    h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212, 175, 55, 0.5), transparent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 16px; border-radius: 14px; text-decoration: none; color: inherit;
+      background: linear-gradient(160deg, rgba(29, 42, 68, 0.92), rgba(15, 23, 38, 0.95)); border: 1px solid rgba(140, 106, 43, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; overflow: hidden; }
+    .card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 194, 66, 0.18); }
+    .card::before { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 194, 66, 0.18), transparent 70%); }
+    .ico { font-size: 2rem; line-height: 1; }
+    .card h3 { font-size: 1.08rem; font-weight: 800; color: var(--gold-l); }
+    .card p { font-size: 0.86rem; color: #c9d1de; line-height: 1.45; flex: 1; }
+    .meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .meta span { font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; background: #0e1524; border: 1px solid #2e4063; color: var(--muted); }
+    .langs { display: flex; gap: 8px; margin-top: 2px; }
+    .langs a { font-size: 0.8rem; font-weight: 700; text-decoration: none; padding: 6px 10px; border-radius: 7px; background: #23324f; border: 1px solid #394e78; color: var(--text); }
+    .langs a:hover { border-color: var(--gold); color: var(--gold-l); }
+    .card.split { cursor: default; }
+    .card.feature { grid-column: span 2; border-color: var(--gold); background: linear-gradient(160deg, rgba(58, 42, 10, 0.92), rgba(15, 23, 38, 0.95)); }
+    @media (max-width: 640px) { .card.feature { grid-column: auto; } }
+    .card.xmas { border-color: rgba(220, 38, 38, 0.6); background: linear-gradient(160deg, rgba(23, 64, 43, 0.92), rgba(15, 23, 38, 0.95)); }
+    .card.xmas:hover { border-color: #4ade80; }
+    .note { margin-top: 38px; padding: 18px 20px; border-radius: 12px; background: rgba(21, 31, 51, 0.85); border: 1px solid #2e4063; font-size: 0.86rem; color: #c9d1de; line-height: 1.55; }
+    .note strong { color: var(--gold-l); }
+    footer { margin-top: 26px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <header>
+      <div class="logo">Gold Rain</div>
+      <p class="tag">Money calculators you can <strong>watch</strong> — every dollar falls into the vault.</p>
+      <div class="pills"><span class="pill">🆓 Free</span><span class="pill">🔒 Nothing leaves your browser</span><span class="pill">🍁 Canada · 🇺🇸 US · 🌍 international</span><span class="pill">🎓 Built by a math teacher</span></div>
+    </header>
+
+    <h2>The Gold Rain — just for fun</h2>
+    <div class="grid">
+      <div class="card feature">
+        <div class="ico">🪙</div><h3>The Gold Rain</h3>
+        <p>Make it rain! Coins, gold bars, bags of gold, armoured chests and gems pour into the vault. How big is a million? A billion? Add IOUs, surprise taxes — or try the impossible mode. 😈</p>
+        <div class="meta"><span>Sound</span><span>Magnifier</span><span>Gems mode</span><span>IOUs &amp; taxes</span></div>
+        <div class="langs"><a href="vault.html">▶ 2D</a><a href="vault-3d.html">▶ 3D</a></div>
+      </div>
+      <div class="card xmas">
+        <div class="ico">🎄</div><h3>The Gold Rain — Christmas</h3>
+        <p>Santa sacks, gift boxes, glass ornaments, sleigh bells, lumps of coal and snow — and “Jingle Bells” when the vault is full. Bah, humbug!</p>
+        <div class="meta"><span>Seasonal</span></div>
+        <div class="langs"><a href="vault-christmas.html">▶ 2D</a><a href="vault-3d-christmas.html">▶ 3D</a></div>
+      </div>
+    </div>
+
+    <h2>Retirement &amp; investing</h2>
+    <div class="grid">
+      <a class="card" href="investment-calculator.html">
+        <div class="ico">🧮</div><h3>Investment Calculator</h3>
+        <p>Starting amount, monthly or yearly contributions, fees, inflation and time. Watch compound growth pile up — and see what fees really cost.</p>
+        <div class="meta"><span>Compound interest</span><span>Fees</span><span>Inflation</span></div>
+      </a>
+      <a class="card" href="withdrawal-calculator.html">
+        <div class="ico">💸</div><h3>Withdrawal Calculator</h3>
+        <p>How long does the treasure last? The 4% rule, % of balance, guardrails, the spending “smile”, pensions, couples — tested against every start year since 1871.</p>
+        <div class="meta"><span>International</span><span>History test</span><span>Couples</span></div>
+      </a>
+      <div class="card split">
+        <div class="ico">🍁</div><h3>Retirement Calculator — Canada</h3>
+        <p>RRSP/RRIF, LIRA/LIF (min &amp; max), TFSA and non-registered accounts, CPP, OAS clawback, RRSP meltdown, pension splitting — with Canadian market history in CAD.</p>
+        <div class="meta"><span>RRIF minimums</span><span>LIF</span><span>OAS clawback</span></div>
+        <div class="langs"><a href="retirement-canada.html">English</a><a href="retraite-canada.html" lang="fr">Français</a></div>
+      </div>
+      <a class="card" href="retirement-usa.html">
+        <div class="ico">🦅</div><h3>Retirement Calculator — USA</h3>
+        <p>Traditional 401(k)/IRA, Roth and taxable accounts, Social Security (claim 62–70), RMDs, the 10% early-withdrawal penalty, Roth conversions and Medicare IRMAA.</p>
+        <div class="meta"><span>RMDs</span><span>Roth conversions</span><span>IRMAA</span></div>
+      </a>
+    </div>
+
+    <h2>Debt &amp; markets</h2>
+    <div class="grid">
+      <a class="card" href="debt-calculator.html">
+        <div class="ico">🧾</div><h3>Debt Payoff Calculator</h3>
+        <p>Cards, car loans, student loans, mortgages, lines of credit, 0% promos. This vault belongs to the lender: every dollar of interest you pay lands in it.</p>
+        <div class="meta"><span>Minimum payments</span><span>Extra payments</span><span>Bi-weekly</span></div>
+      </a>
+      <a class="card" href="stock-market.html">
+        <div class="ico">📈</div><h3>The Vault on the Stock Market</h3>
+        <p>Put money in the S&amp;P 500 at any date since 1871 and live through every crash and boom, month by month — dividends, inflation and all.</p>
+        <div class="meta"><span>S&amp;P 500 since 1871</span><span>Crashes</span><span>Real returns</span></div>
+      </a>
+    </div>
+
+    <div class="note">
+      <strong>Educational tools, not financial advice.</strong> These calculators illustrate how money behaves — compound growth, inflation, fees, taxes, debt and market history.
+      Tax rules are simplified and many inputs are your own estimates; real situations need a professional.
+      <strong>Your privacy:</strong> everything runs in your browser. Nothing you type is sent anywhere, stored or tracked.
+      
+    </div>
+    <footer>
+      <p><a href="sources.html">Data sources &amp; methods</a> · Gold Rain · <span id="yr"></span></p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      document.getElementById('yr').textContent = new Date().getFullYear();
+      const cv = document.getElementById('rain');
+      const c = cv.getContext('2d');
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let W = 0, H = 0, dpr = 1;
+      const coins = [];
+      function resize() {
+        dpr = window.devicePixelRatio || 1;
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const want = Math.round(Math.min(90, (W * H) / 16000));
+        while (coins.length < want) coins.push(newCoin(true));
+        coins.length = want;
+      }
+      function newCoin(anywhere) {
+        const r = 3 + Math.random() * 7;
+        return { x: Math.random() * W, y: anywhere ? Math.random() * H : -20, r, vy: 0.4 + r * 0.09 + Math.random() * 0.5, ph: Math.random() * 6.28, sp: 0.03 + Math.random() * 0.06, a: 0.18 + Math.random() * 0.3 };
+      }
+      function coin(o) {
+        const t = Math.abs(Math.cos(o.ph));
+        const ry = Math.max(0.15, t) * o.r;
+        c.globalAlpha = o.a;
+        c.fillStyle = '#7a5206';
+        c.beginPath(); c.ellipse(o.x, o.y + o.r * 0.12, o.r, ry, 0, 0, 6.283); c.fill();
+        const g = c.createLinearGradient(o.x - o.r, o.y - ry, o.x + o.r, o.y + ry);
+        g.addColorStop(0, '#fff6c4'); g.addColorStop(0.5, '#f0bf38'); g.addColorStop(1, '#9a6a08');
+        c.fillStyle = g;
+        c.beginPath(); c.ellipse(o.x, o.y, o.r, ry, 0, 0, 6.283); c.fill();
+      }
+      function frame() {
+        c.clearRect(0, 0, W, H);
+        for (const o of coins) {
+          o.y += o.vy; o.ph += o.sp; o.x += Math.sin(o.ph * 0.5) * 0.2;
+          if (o.y > H + 20) Object.assign(o, newCoin(false));
+          coin(o);
+        }
+        c.globalAlpha = 1;
+        if (!reduce) requestAnimationFrame(frame);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      frame();
+    })();
+  </script>
+</body>
+</html>
