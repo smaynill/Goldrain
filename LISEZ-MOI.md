@@ -38,3 +38,12 @@ Achetez le domaine chez un registraire (par exemple `goldrain.ca` s'il est libre
 - Tout fonctionne dans le navigateur : aucune donnée n'est envoyée nulle part.
 - Les pages 3D sont plus lourdes : un vieux téléphone peut ralentir.
 - Les données de Statistique Canada exigent l'attribution, déjà présente dans `sources.html` et au bas du calculateur canadien.
+
+## Référencement Google (SEO)
+
+Chaque page contient déjà un titre et une description pour Google, des données structurées (application et FAQ) et un texte explicatif avec FAQ sous l'outil. `sitemap.xml`, `robots.txt` et `og-image.png` (l'image d'aperçu pour les partages) sont prêts.
+
+Quand le nom de domaine sera choisi :
+1. Dans `sitemap.xml` et `robots.txt`, remplacez `https://YOUR-DOMAIN` par votre adresse (par exemple `https://goldrain.ca`). Ou demandez à Claude de le faire : il ajoutera aussi les liens canoniques, les liens FR/EN (hreflang) et l'image d'aperçu dans chaque page.
+2. Inscrivez le site dans **Google Search Console** (search.google.com/search-console), vérifiez la propriété, puis soumettez `sitemap.xml`.
+3. Partagez les outils là où les gens en parlent (forums de finances personnelles, groupes d'enseignants) : les liens d'autres sites sont ce qui fait le plus monter un site dans Google.

@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gold Rain Retirement Calculator — US edition</title>
+  <title>US Retirement Calculator: 401(k), Roth, RMDs, Social Security, IRMAA</title>
+  <meta name="description" content="Free U.S. retirement calculator: traditional 401(k)/IRA, Roth and taxable accounts, Social Security at 62–70, RMDs, the 10% penalty, Roth conversions and Medicare IRMAA.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gold Rain">
+  <meta property="og:title" content="US Retirement Calculator: 401(k), Roth, RMDs, Social Security, IRMAA">
+  <meta property="og:description" content="Free U.S. retirement calculator: traditional 401(k)/IRA, Roth and taxable accounts, Social Security at 62–70, RMDs, the 10% penalty, Roth conversions and Medicare IRMAA.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "US Retirement Calculator", "description": "Free U.S. retirement calculator: traditional 401(k)/IRA, Roth and taxable accounts, Social Security at 62–70, RMDs, the 10% penalty, Roth conversions and Medicare IRMAA.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "When do Required Minimum Distributions start?", "acceptedAnswer": {"@type": "Answer", "text": "Under SECURE 2.0, RMDs start at 73 for people born from 1951 to 1959 and at 75 for those born in 1960 or later."}}, {"@type": "Question", "name": "Should I do Roth conversions?", "acceptedAnswer": {"@type": "Answer", "text": "Conversions can make sense in low-income years before Social Security and RMDs start. They raise taxable income now, which can also raise Medicare IRMAA two years later. The calculator lets you compare both paths."}}, {"@type": "Question", "name": "What is IRMAA?", "acceptedAnswer": {"@type": "Answer", "text": "The Income-Related Monthly Adjustment Amount is a Medicare Part B and Part D surcharge for higher incomes. It is based on income from two years earlier and works like a cliff: one dollar over a threshold triggers the whole surcharge for that tier."}}, {"@type": "Question", "name": "What happens to Social Security when a spouse dies?", "acceptedAnswer": {"@type": "Answer", "text": "The survivor generally keeps the larger of the two benefits, and the smaller one stops."}}]}</script>
   <style>
     :root {
       --bg-vault-dark: #0b101b;
@@ -262,6 +271,18 @@
     .nav-link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 7px; font-weight: 600; font-size: 0.88rem;
       background: #23324f; color: #f4f1ea; border: 1px solid #394e78; }
     .nav-link:hover { border-color: #f5c242; color: #ffe885; }
+    .seo-article { max-width: 900px; margin: 26px auto 10px auto; padding: 22px 26px; border-radius: 12px;
+      background: rgba(21, 31, 51, 0.75); border: 1px solid #2e4063; color: #d6dce6; line-height: 1.6; font-size: 0.95rem; }
+    .seo-article h2 { font-size: 1.3rem; color: #ffe885; margin-bottom: 10px; }
+    .seo-article h3 { font-size: 1.02rem; color: #f5c242; margin: 18px 0 6px; }
+    .seo-article p { margin: 8px 0; }
+    .seo-article ul { margin: 8px 0 8px 20px; display: grid; gap: 5px; }
+    .seo-article strong { color: #fff3c4; }
+    .seo-article details { margin: 8px 0; padding: 10px 14px; border-radius: 8px; background: #0e1524; border: 1px solid #2e4063; }
+    .seo-article summary { cursor: pointer; font-weight: 700; color: #ffe885; }
+    .seo-article details p { margin: 8px 0 0; }
+    .seo-article .more { margin-top: 16px; font-size: 0.88rem; }
+    .seo-article .more a { color: #f5c242; }
   </style>
 </head>
 <body>
@@ -612,6 +633,24 @@
       </table></div>
     </details>
     <div class="footnote"><strong id="dataRange"></strong> · Historical returns: Robert Shiller (Yale), monthly S&amp;P Composite with dividends, CPI for inflation; the bond/cash part earns the fixed rate you choose. Withdrawals are decided once a year and paid monthly. Illustration only — not financial advice.</div>
+  
+    <article class="seo-article" lang="en">
+      <h2>A retirement calculator built for U.S. accounts and rules</h2>
+      <p>This calculator follows your savings <strong>year by year, for one person or a married couple filing jointly</strong>, across the three kinds of U.S. retirement money.</p>
+<ul>
+<li><strong>Traditional 401(k) / IRA:</strong> every dollar withdrawn is ordinary income, with a 10% additional tax before age 59½.</li>
+<li><strong>Roth IRA / Roth 401(k):</strong> qualified withdrawals are tax-free, with no required minimum distributions.</li>
+<li><strong>Taxable brokerage:</strong> long-term capital gains are taxed at their own rate on the gain above your cost basis.</li>
+</ul>
+<h3>Social Security, RMDs and the survivor</h3>
+<p>Choose when each person claims <strong>Social Security, from 62 to 70</strong>, and the taxable share (up to 85%). After a death, the survivor keeps the larger of the two benefits, and the tax threshold drops to single-filer level. <strong>Required Minimum Distributions</strong> use the IRS Uniform Lifetime Table, starting at 73 or 75 under SECURE 2.0 depending on birth year.</p>
+<h3>Roth conversions and Medicare IRMAA</h3>
+<p>Convert part of your 401(k)/IRA to Roth each year to fill a chosen income level. The tax is paid now, at today's rates, instead of later through RMDs. Watch out for <strong>IRMAA</strong>: income above the Medicare thresholds (about $218,000 for joint filers in 2026) adds a surcharge to Part B and Part D premiums two years later. The calculator applies the 2026 brackets and the two-year look-back.</p>
+<p>Spending is entered after tax, and you can replay your plan against U.S. market history since 1871. Tax rules are simplified and rely on your own estimated rates. This is an educational tool, not financial or tax advice.</p>
+      <h3>Frequently asked questions</h3>
+      <details><summary>When do Required Minimum Distributions start?</summary><p>Under SECURE 2.0, RMDs start at 73 for people born from 1951 to 1959 and at 75 for those born in 1960 or later.</p></details><details><summary>Should I do Roth conversions?</summary><p>Conversions can make sense in low-income years before Social Security and RMDs start. They raise taxable income now, which can also raise Medicare IRMAA two years later. The calculator lets you compare both paths.</p></details><details><summary>What is IRMAA?</summary><p>The Income-Related Monthly Adjustment Amount is a Medicare Part B and Part D surcharge for higher incomes. It is based on income from two years earlier and works like a cliff: one dollar over a threshold triggers the whole surcharge for that tier.</p></details><details><summary>What happens to Social Security when a spouse dies?</summary><p>The survivor generally keeps the larger of the two benefits, and the smaller one stops.</p></details>
+      <p class="more">More tools: <a href="index.html">all Gold Rain calculators</a> · <a href="sources.html">data sources &amp; methods</a></p>
+    </article>
   </main>
 
   <div class="toast-msg" id="toastMsg"></div>

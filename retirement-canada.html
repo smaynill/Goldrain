@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gold Rain Retirement Calculator — Canadian edition</title>
+  <title>Canadian Retirement Calculator: RRSP, RRIF, LIF, TFSA, CPP &amp; OAS</title>
+  <meta name="description" content="Free Canadian retirement calculator: RRSP/RRIF minimums, LIRA/LIF min &amp; max, TFSA, non-registered, CPP, OAS clawback, pension splitting and RRSP meltdown, tested on TSX history.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gold Rain">
+  <meta property="og:title" content="Canadian Retirement Calculator: RRSP, RRIF, LIF, TFSA, CPP &amp; OAS">
+  <meta property="og:description" content="Free Canadian retirement calculator: RRSP/RRIF minimums, LIRA/LIF min &amp; max, TFSA, non-registered, CPP, OAS clawback, pension splitting and RRSP meltdown, tested on TSX history.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Retirement Calculator", "description": "Free Canadian retirement calculator: RRSP/RRIF minimums, LIRA/LIF min & max, TFSA, non-registered, CPP, OAS clawback, pension splitting and RRSP meltdown, tested on TSX history.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "When do RRIF minimum withdrawals start?", "acceptedAnswer": {"@type": "Answer", "text": "An RRSP must be converted to a RRIF by the end of the year you turn 71, and minimum withdrawals start the following year. The minimum is 5.28% of the balance at 71 and rises with age."}}, {"@type": "Question", "name": "What is an RRSP meltdown?", "acceptedAnswer": {"@type": "Answer", "text": "Withdrawing from your RRSP earlier than required, often in your 60s, to use low tax brackets before CPP, OAS and RRIF minimums push your income up. The extra cash can go to a TFSA."}}, {"@type": "Question", "name": "How does the OAS clawback work?", "acceptedAnswer": {"@type": "Answer", "text": "Old Age Security is reduced by 15% of your net income above an annual threshold (about $95,000 in the calculator, indexed). Large RRIF withdrawals can trigger it."}}, {"@type": "Question", "name": "What is the maximum LIF withdrawal?", "acceptedAnswer": {"@type": "Answer", "text": "In provinces like Alberta, B.C. and Ontario, the maximum is based on an annuity formula to age 90 (6% in the calculator), or the previous year’s investment return if greater."}}, {"@type": "Question", "name": "Is there a French version?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: the Canadian calculator is also available in French."}}]}</script>
   <style>
     :root {
       --bg-vault-dark: #0b101b;
@@ -262,6 +271,18 @@
     .nav-link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 7px; font-weight: 600; font-size: 0.88rem;
       background: #23324f; color: #f4f1ea; border: 1px solid #394e78; }
     .nav-link:hover { border-color: #f5c242; color: #ffe885; }
+    .seo-article { max-width: 900px; margin: 26px auto 10px auto; padding: 22px 26px; border-radius: 12px;
+      background: rgba(21, 31, 51, 0.75); border: 1px solid #2e4063; color: #d6dce6; line-height: 1.6; font-size: 0.95rem; }
+    .seo-article h2 { font-size: 1.3rem; color: #ffe885; margin-bottom: 10px; }
+    .seo-article h3 { font-size: 1.02rem; color: #f5c242; margin: 18px 0 6px; }
+    .seo-article p { margin: 8px 0; }
+    .seo-article ul { margin: 8px 0 8px 20px; display: grid; gap: 5px; }
+    .seo-article strong { color: #fff3c4; }
+    .seo-article details { margin: 8px 0; padding: 10px 14px; border-radius: 8px; background: #0e1524; border: 1px solid #2e4063; }
+    .seo-article summary { cursor: pointer; font-weight: 700; color: #ffe885; }
+    .seo-article details p { margin: 8px 0 0; }
+    .seo-article .more { margin-top: 16px; font-size: 0.88rem; }
+    .seo-article .more a { color: #f5c242; }
   </style>
 </head>
 <body>
@@ -613,6 +634,29 @@
       </table></div>
     </details>
     <div class="footnote"><strong id="dataRange"></strong> · Canadian history in Canadian dollars: Statistics Canada (S&amp;P/TSX Composite close + dividend yield, table 10-10-0125; Canadian CPI, 18-10-0004; USD noon rate, 10-10-0009), FRED (USD/CAD since May 2017), Robert Shiller (S&amp;P 500 with dividends, monthly averages). TSX dividend yield after Aug 2016 assumed 2.9%. The bond/cash part earns the fixed rate you choose. Withdrawals are decided once a year and paid monthly. Illustration only — not financial advice.</div>
+  
+    <article class="seo-article" lang="en">
+      <h2>A retirement calculator built for Canadian rules</h2>
+      <p>Most retirement calculators ignore the accounts and rules Canadians actually live with. This one models them <strong>year by year, for one person or a couple</strong>.</p>
+<h3>What it includes</h3>
+<ul>
+<li><strong>RRSP / RRIF:</strong> withdrawals are taxable, and RRIF minimum withdrawals start the year you turn 72 (factors from 71: 5.28% at 71, rising each year).</li>
+<li><strong>LIRA / LIF:</strong> a minimum and a <strong>maximum</strong> withdrawal each year, with optional 50% unlocking (Alberta, Ontario and B.C. style).</li>
+<li><strong>TFSA:</strong> tax-free withdrawals, with surplus cash sheltered back in the TFSA as room allows.</li>
+<li><strong>Non-registered accounts:</strong> only half of capital gains is taxable, based on your adjusted cost base.</li>
+<li><strong>CPP and OAS:</strong> start ages, survivor pension and the <strong>OAS clawback</strong> (15% of net income above the threshold).</li>
+<li><strong>Pension income splitting</strong> between spouses when it lowers the household tax.</li>
+<li><strong>RRSP meltdown:</strong> extra early RRSP withdrawals to fill lower tax brackets before RRIF minimums and OAS start.</li>
+</ul>
+<h3>Withdrawal order and taxes</h3>
+<p>Spending is entered <strong>after tax</strong>. Each year, the calculator draws from non-registered accounts first, then LIF and RRSP/RRIF, then the TFSA, and grosses up the withdrawals with your own two estimated tax rates. It also shows the tax due at death, because a large RRIF is fully taxable on the final return.</p>
+<h3>Canadian market history</h3>
+<p>Choose “real history” to replay your plan with the S&amp;P/TSX, the S&amp;P 500 converted to Canadian dollars and Canadian inflation, from 1956. Mix Canadian and U.S. stocks to see the effect of home bias.</p>
+<p>Tax rules are simplified and many inputs are your own estimates. Use it to understand and compare strategies, then check your plan with a professional.</p>
+      <h3>Frequently asked questions</h3>
+      <details><summary>When do RRIF minimum withdrawals start?</summary><p>An RRSP must be converted to a RRIF by the end of the year you turn 71, and minimum withdrawals start the following year. The minimum is 5.28% of the balance at 71 and rises with age.</p></details><details><summary>What is an RRSP meltdown?</summary><p>Withdrawing from your RRSP earlier than required, often in your 60s, to use low tax brackets before CPP, OAS and RRIF minimums push your income up. The extra cash can go to a TFSA.</p></details><details><summary>How does the OAS clawback work?</summary><p>Old Age Security is reduced by 15% of your net income above an annual threshold (about $95,000 in the calculator, indexed). Large RRIF withdrawals can trigger it.</p></details><details><summary>What is the maximum LIF withdrawal?</summary><p>In provinces like Alberta, B.C. and Ontario, the maximum is based on an annuity formula to age 90 (6% in the calculator), or the previous year’s investment return if greater.</p></details><details><summary>Is there a French version?</summary><p>Yes: the Canadian calculator is also available in French.</p></details>
+      <p class="more">More tools: <a href="index.html">all Gold Rain calculators</a> · <a href="sources.html">data sources &amp; methods</a></p>
+    </article>
   </main>
 
   <div class="toast-msg" id="toastMsg"></div>
