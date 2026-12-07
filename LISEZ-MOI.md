@@ -14,6 +14,8 @@ Le dossier contient un site statique complet. Il n'y a rien à installer ni à c
 | `stock-market.html` | Le coffre à la bourse (S&P 500 depuis 1871) |
 | `vault.html`, `vault-3d.html` | **The Gold Rain** (2D, 3D — bouton pour passer de l'un à l'autre) |
 | `vault-christmas.html`, `vault-3d-christmas.html` | The Gold Rain, édition de Noël (2D, 3D) |
+| `vault-pharaoh.html`, `vault-3d-pharaoh.html` | The Gold Rain, édition Pharaon (2D, 3D) — série « trésors antiques » |
+| `og-image-pharaoh.jpg` | Image d'aperçu des partages pour l'édition Pharaon |
 
 ## Option 1 — GitHub Pages (gratuit, recommandé)
 
@@ -41,7 +43,7 @@ Achetez le domaine chez un registraire (par exemple `goldrain.ca` s'il est libre
 
 ## Référencement Google (SEO)
 
-Chaque page contient déjà un titre et une description pour Google, des données structurées (application et FAQ) et un texte explicatif avec FAQ sous l'outil. `sitemap.xml`, `robots.txt` et `og-image.png` (l'image d'aperçu pour les partages) sont prêts.
+Chaque page contient déjà un titre et une description pour Google, des données structurées (application et FAQ) et un texte explicatif avec FAQ sous l'outil. `sitemap.xml`, `robots.txt` et `og-image.png` (l'image d'aperçu pour les partages) sont prêts. L'édition Pharaon a sa propre image d'aperçu, `og-image-pharaoh.jpg`.
 
 Quand le nom de domaine sera choisi :
 1. Dans `sitemap.xml` et `robots.txt`, remplacez `https://YOUR-DOMAIN` par votre adresse (par exemple `https://goldrain.ca`). Ou demandez à Claude de le faire : il ajoutera aussi les liens canoniques, les liens FR/EN (hreflang) et l'image d'aperçu dans chaque page.

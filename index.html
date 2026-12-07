@@ -53,6 +53,11 @@
     @media (max-width: 640px) { .card.feature { grid-column: auto; } }
     .card.xmas { border-color: rgba(220, 38, 38, 0.6); background: linear-gradient(160deg, rgba(23, 64, 43, 0.92), rgba(15, 23, 38, 0.95)); }
     .card.xmas:hover { border-color: #4ade80; }
+    .card.pharaoh { border-color: rgba(212, 160, 23, 0.75); background: linear-gradient(160deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 38, 0.95)); }
+    .card.pharaoh::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+      background: repeating-linear-gradient(90deg, #d4a017 0 10px, #0b1a4a 10px 12px, #b91c1c 12px 19px, #0b1a4a 19px 21px, #0f766e 21px 28px, #0b1a4a 28px 30px); }
+    .card.pharaoh:hover { border-color: #fde68a; }
+    .card.pharaoh .ico { color: #f5c242; text-shadow: 0 0 12px rgba(245, 194, 66, 0.6); font-weight: 700; }
     .note { margin-top: 38px; padding: 18px 20px; border-radius: 12px; background: rgba(21, 31, 51, 0.85); border: 1px solid #2e4063; font-size: 0.86rem; color: #c9d1de; line-height: 1.55; }
     .note strong { color: var(--gold-l); }
     footer { margin-top: 26px; text-align: center; font-size: 0.8rem; color: var(--muted); }
@@ -81,6 +86,12 @@
         <p>Santa sacks, gift boxes, glass ornaments, sleigh bells, lumps of coal and snow — and “Jingle Bells” when the vault is full. Bah, humbug!</p>
         <div class="meta"><span>Seasonal</span></div>
         <div class="langs"><a href="vault-christmas.html">▶ 2D</a><a href="vault-3d-christmas.html">▶ 3D</a></div>
+      </div>
+      <div class="card pharaoh">
+        <div class="ico">☥</div><h3>The Gold Rain — Pharaoh Edition</h3>
+        <p>Golden scarabs, papyrus scrolls, canopic jars and a golden mask fill a pharaoh's tomb, laid out on a step pyramid. Stone colossi, a sphinx, cursed scorpions — and your amount written in Egyptian numerals.</p>
+        <div class="meta"><span>Ancient treasures</span><span>Egyptian numerals</span></div>
+        <div class="langs"><a href="vault-pharaoh.html">▶ 2D</a><a href="vault-3d-pharaoh.html">▶ 3D</a></div>
       </div>
     </div>
 
