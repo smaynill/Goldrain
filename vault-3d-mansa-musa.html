@@ -369,7 +369,7 @@
           <button type="button" class="denom-chip is-iou" data-denom="-100000" title="$100,000 locust swarm">🦗 Locusts −$100k</button>
           <button type="button" class="denom-chip is-iou" data-denom="-1000000" title="$1 M locust swarm">🦗 Locusts −$1M</button>
           <button type="button" class="denom-chip is-iou" data-denom="-10000000" title="$10 M locust swarm (the whole treasure, in reverse!)">🦗 Locusts −$10M</button>
-          <button type="button" class="denom-chip is-tax" id="chipTax" title="The royal toll: a sealed manuscript. The kings of the Sahel taxed the salt and gold that crossed their lands. When it lands, the king takes a random 30% to 90% of the WHOLE treasury. Works in impossible mode too.">📜 Royal toll 30–90%</button>
+          <button type="button" class="denom-chip is-tax" id="chipTax" title="The royal toll: a sealed manuscript. The kings of the Sahel taxed the salt and gold that crossed their lands. When it lands, the king takes a random 30% to 90% of the WHOLE treasury. And sometimes, right when the treasury reaches 100%, desert raiders burst in and carry off everything! Works in impossible mode too (but the raiders only come in normal mode).">📜 Royal toll 30–90%</button>
         </div>
         <div class="iou-row mix-row" id="mixRow" hidden>
           <span>🪙💎 Mix</span>
@@ -3908,7 +3908,7 @@
         }
         ctx.restore();
       }
-      function drawFrontFX(geom) {
+      function drawFrontFX0(geom) {
         drawGlory(geom);
         drawInflation();
         updateAmbience();
@@ -4467,6 +4467,208 @@
         const zs = (Math.min(geom.nz - 1, Math.max(0, Math.floor(z * geom.nz))) + 0.5) / geom.nz;
         addSurfaceItem0(snapFree(x, zs, heightAt(x, zs, geom), geom, true), zs, v, kind, styleKey, geom);
         tidyItem(state.surfaceItems[state.surfaceItems.length - 1]);
+      }
+
+      const HEIST = {
+        title: '🐪 DESERT RAIDERS! −100% of the treasury',
+        toasts: ['🐪 Desert raiders! Veiled riders burst into the treasury and take EVERYTHING!', '🐪 Raiders! The whole treasure is leaving on camelback…', '🐪 Desert raiders! The toll-keeper is hiding behind the camel.'],
+        after: '😮‍💨 The raiders are gone with 100% of the gold. Mansa Musa is not worried: the gold rains all over again!',
+        pal: { robe: '#1f2a5c', legs: '#141b3d', wrap: '#2c3d8a', skin: '#5a3a22', belt: '#e8b923', sack: '#6b4423', sackL: '#a8794a', mark: '#f5c242', tail: true },
+        alarm(ac, dest, t) { // the talking drum sounds the alarm, then the iron bell
+          [[0, 300, 180], [0.14, 300, 180], [0.28, 320, 150]].forEach(([dt, a, b]) => talkingDrum(ac, dest, t + dt, a, b, 0.1, 0.13));
+          ironBell(ac, dest, t + 0.42, 990, 0.035);
+        }
+      };
+
+      // =====================================================================
+      // 🏴 THE HEIST — part of the tax button: sometimes, right when the treasure reaches 100 %,
+      // robbers burst in and carry off EVERYTHING. Then the gold rains all over again.
+      // =====================================================================
+      const HEIST_CHANCE = 0.35;   // chance per run (only with the tax chip on, never in impossible mode)
+      const HEIST_TIME = 3.4;      // seconds the robbers take to empty the vault
+      function maybeComplete() {
+        if (!state.impossible && state.taxesOn && !state.heist && state.heistMark !== state.planCounts
+          && state.landedCoins >= state.totalCoinsNeeded && state.flows.length === 0
+          && !state.fallingCoins.some((c) => c.kind === 'tax')) {
+          state.heistMark = state.planCounts; // at most one roll of the dice per run
+          if (Math.random() < HEIST_CHANCE) { startHeist(); return; }
+        }
+        if (state.heist) return; // the robbers are at work: not complete yet!
+        maybeComplete0();
+      }
+      function startHeist() {
+        const geom = getVaultGeometry();
+        const w = state.canvasWidth;
+        const n = 4;
+        state.heist = {
+          t0: performance.now() / 1000,
+          money: Math.max(0, state.landedMoneyTotal),
+          keep: 1,
+          robbers: Array.from({ length: n }, (_, k) => {
+            const dir = k % 2 ? -1 : 1;
+            return { dir, x0: dir > 0 ? -60 : w + 60, delay: k * 0.35 + Math.random() * 0.2, z: 0.35 + Math.random() * 0.4, ph: Math.random() * TAU, sp: 0.9 + Math.random() * 0.25 };
+          })
+        };
+        // the refill is counted right away (so the counter shows the gold leaving), but it only starts falling once the robbers are gone
+        const positives = state.selectedDenoms.filter((d) => d > 0);
+        state.heist.refill = buildPositivePlan(state.targetAmount, positives.length ? positives : [1]).counts;
+        state.heist.refill.forEach((cnt) => { state.totalCoinsNeeded += cnt; });
+        state.taxFlash = 0.6;
+        state.floatTexts = state.floatTexts.filter((f) => !f.big); // clear older banners so the heist reads well
+        state.floatTexts.push({ x: w / 2, y: Math.max(70, geom.floorY - geom.maxPoolPx * 1.05), text: HEIST.title, life: 0, max: 190, big: true });
+        showToast(HEIST.toasts[Math.floor(Math.random() * HEIST.toasts.length)]);
+        playHeistSound();
+      }
+      function endHeist() {
+        const H = state.heist;
+        for (let i = 0; i < state.heightMap.length; i++) state.heightMap[i] = 0;
+        state.landedMoneyTotal = 0;
+        state.pileDebt = 0;
+        state.surfaceItems = [];
+        state.rollers = [];
+        state.hoveredItem = null;
+        state.taxPaid += Math.round(H.money);
+        state.taxCount++;
+        state.heist = null;
+        // the goal is still reachable: the whole treasure has to fall again
+        H.refill.forEach((cnt, d) => { state.planRemaining.set(d, (state.planRemaining.get(d) || 0) + cnt); state.planLeft += cnt; });
+        refreshHints();
+        updateStatsUI();
+        showToast(HEIST.after);
+      }
+      // the vault drains as the robbers run across it with their sacks
+      function updateHeist(geom) {
+        const H = state.heist;
+        if (!H) return;
+        const t = performance.now() / 1000 - H.t0;
+        const e = Math.min(1, Math.max(0, (t - 0.4) / (HEIST_TIME - 0.6)));
+        const keep = 1 - e * e * (3 - 2 * e);
+        if (keep < H.keep) {
+          const f = H.keep > 0 ? keep / H.keep : 0;
+          for (let i = 0; i < state.heightMap.length; i++) state.heightMap[i] *= f;
+          state.surfaceItems = state.surfaceItems.filter(() => Math.random() < Math.max(f, 0.9));
+          state.landedMoneyTotal = H.money * keep;
+          H.keep = keep;
+          updateStatsUI();
+        }
+        if (t >= HEIST_TIME) endHeist();
+      }
+      // a masked robber running with a sack that swells as the gold disappears
+      function drawRobber(x, y, s, dir, ph, fill) {
+        const P = HEIST.pal;
+        const run = Math.sin(ph);
+        ctx.save();
+        ctx.translate(x, y - Math.abs(Math.cos(ph)) * s * 0.06);
+        ctx.scale(dir, 1);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // legs
+        ctx.strokeStyle = P.legs;
+        ctx.lineWidth = s * 0.09;
+        [run, -run].forEach((a) => {
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.42);
+          ctx.lineTo(Math.sin(a * 0.8) * s * 0.22, -s * 0.2);
+          ctx.lineTo(Math.sin(a * 0.8) * s * 0.3 - s * 0.04, 0);
+          ctx.stroke();
+        });
+        // the sack over the shoulder
+        const sr = s * (0.16 + 0.2 * fill);
+        const sx = -s * 0.2;
+        const sy = -s * 0.98;
+        const sg = ctx.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr * 1.1);
+        sg.addColorStop(0, P.sackL);
+        sg.addColorStop(1, P.sack);
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(sx, sy, sr, sr * 0.92, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(30, 15, 5, 0.6)';
+        ctx.lineWidth = Math.max(1, s * 0.015);
+        ctx.stroke();
+        if (fill > 0.15) { // gold spilling from the neck of the sack
+          ctx.fillStyle = '#f5c242';
+          for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(sx + sr * (0.5 + k * 0.12), sy - sr * (0.6 - k * 0.1), s * 0.03, 0, TAU); ctx.fill(); }
+        }
+        ctx.fillStyle = P.mark;
+        ctx.font = `900 ${Math.round(sr * 0.9)}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.save(); ctx.scale(dir, 1); ctx.fillText('$', sx * dir, sy + sr * 0.05); ctx.restore();
+        // the body, leaning forward
+        ctx.fillStyle = P.robe;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.14, -s * 0.36);
+        ctx.lineTo(s * 0.16, -s * 0.36);
+        ctx.lineTo(s * 0.22, -s * 0.86);
+        ctx.quadraticCurveTo(s * 0.08, -s * 0.98, -s * 0.06, -s * 0.86);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = P.belt;
+        ctx.fillRect(-s * 0.12, -s * 0.5, s * 0.3, s * 0.05);
+        // arms: one holds the sack, one swings
+        ctx.strokeStyle = P.robe;
+        ctx.lineWidth = s * 0.08;
+        ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.82); ctx.lineTo(-s * 0.05, -s * 0.98); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 0.14, -s * 0.8); ctx.lineTo(s * 0.3 + run * s * 0.1, -s * 0.62); ctx.stroke();
+        // head with its mask and wrap
+        ctx.fillStyle = P.skin;
+        ctx.beginPath(); ctx.arc(s * 0.22, -s * 1.02, s * 0.12, 0, TAU); ctx.fill();
+        ctx.fillStyle = P.wrap;
+        ctx.beginPath(); ctx.arc(s * 0.22, -s * 1.04, s * 0.13, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+        ctx.fillRect(s * 0.09, -s * 1.0, s * 0.26, s * 0.1);
+        if (P.tail) { ctx.strokeStyle = P.wrap; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 1.08); ctx.quadraticCurveTo(-s * 0.1, -s * 1.05 + run * s * 0.04, -s * 0.22, -s * 1.12); ctx.stroke(); }
+        ctx.fillStyle = '#ffffff'; // eyes peering out of the slit
+        ctx.beginPath(); ctx.arc(s * 0.27, -s * 1.05, s * 0.022, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(s * 0.32, -s * 1.05, s * 0.022, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      function drawHeist(geom) {
+        const H = state.heist;
+        if (!H) return;
+        if (state.renderZoom === 1) updateHeist(geom);
+        if (!state.heist) return;
+        const t = performance.now() / 1000 - H.t0;
+        const w = state.canvasWidth;
+        const fill = 1 - H.keep;
+        const s0 = Math.max(46, Math.min(110, state.canvasHeight * 0.16));
+        H.robbers.forEach((r) => {
+          const tt = t - r.delay;
+          if (tt < 0) return;
+          const x = r.x0 + r.dir * tt * (w + 120) / (HEIST_TIME - 0.3) * r.sp;
+          if (x < -80 || x > w + 80) return;
+          const p = surfacePos(Math.max(0, Math.min(w, x)), r.z, geom);
+          const s = s0 * (p.sc || 1);
+          drawRobber(p.sx + (x - Math.max(0, Math.min(w, x))), p.sy, s, r.dir, tt * 14 + r.ph, fill);
+          if (state.renderZoom === 1 && Math.random() < 0.5 && state.particles.length < 220) { // gold dust kicked up
+            state.particles.push({ x: p.sx - r.dir * s * 0.2, y: p.sy - 2, vx: -r.dir * (0.5 + Math.random()), vy: -Math.random() * 1.5, size: 1 + Math.random() * 1.5, alpha: 0.9, decay: 0.03 });
+          }
+        });
+      }
+      function drawFrontFX(geom) {
+        drawHeist(geom);
+        drawFrontFX0(geom);
+      }
+      // running footsteps, a cartoon slide whistle and a « poof »
+      function playHeistSound() {
+        if (!state.soundEnabled) return;
+        try {
+          const ac = getAudio();
+          if (!ac) return;
+          const dest = master.input;
+          const t = ac.currentTime + 0.02;
+          HEIST.alarm(ac, dest, t);
+          for (let k = 0; k < 16; k++) noiseBurst(ac, dest, t + 0.45 + k * 0.17, 0.03, 'lowpass', 500 + (k % 2) * 200, 0.7, 0.05);
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(1400, t + 2.2);
+          o.frequency.exponentialRampToValueAtTime(260, t + 3.1);
+          g.gain.setValueAtTime(0.0001, t + 2.2);
+          g.gain.linearRampToValueAtTime(0.035, t + 2.3);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 3.15);
+          o.connect(g); g.connect(dest);
+          o.start(t + 2.2); o.stop(t + 3.2);
+          noiseBurst(ac, dest, t + 3.2, 0.25, 'lowpass', 1200, 0.7, 0.06, 200);
+        } catch (e) { /* audio blocked */ }
       }
 
       // =====================================================================
@@ -6761,7 +6963,7 @@
         maybeComplete();
       }
 
-      function maybeComplete() {
+      function maybeComplete0() {
         if (state.impossible || state.landedCoins < state.totalCoinsNeeded) return;
         if (state.flows.length) return; // l'or est encore en train de couler
         if (state.fallingCoins.some((c) => c.kind === 'tax')) return; // le fisc n'est pas encore passé
