@@ -15,7 +15,12 @@ Le dossier contient un site statique complet. Il n'y a rien à installer ni à c
 | `vault.html`, `vault-3d.html` | **The Gold Rain** (2D, 3D — bouton pour passer de l'un à l'autre) |
 | `vault-christmas.html`, `vault-3d-christmas.html` | The Gold Rain, édition de Noël (2D, 3D) |
 | `vault-pharaoh.html`, `vault-3d-pharaoh.html` | The Gold Rain, édition Pharaon (2D, 3D) — série « trésors antiques » |
+| `vault-mansa-musa.html`, `vault-3d-mansa-musa.html` | The Gold Rain, édition Afrique de l'Ouest — trésor de Mansa Musa (2D, 3D) |
+| `vault-emperor.html`, `vault-3d-emperor.html` | The Gold Rain, édition Empereur — trésor de la Chine impériale (2D, 3D) |
 | `og-image-pharaoh.jpg` | Image d'aperçu des partages pour l'édition Pharaon |
+| `og-image-emperor.jpg` | Image d'aperçu des partages pour l'édition Empereur |
+| `og-image-gold-rain.jpg` | Image d'aperçu des partages pour The Gold Rain (2D et 3D) |
+| `og-image-christmas.jpg` | Image d'aperçu des partages pour l'édition de Noël (2D et 3D) |
 
 ## Option 1 — GitHub Pages (gratuit, recommandé)
 
@@ -43,7 +48,7 @@ Achetez le domaine chez un registraire (par exemple `goldrain.ca` s'il est libre
 
 ## Référencement Google (SEO)
 
-Chaque page contient déjà un titre et une description pour Google, des données structurées (application et FAQ) et un texte explicatif avec FAQ sous l'outil. `sitemap.xml`, `robots.txt` et `og-image.png` (l'image d'aperçu pour les partages) sont prêts. L'édition Pharaon a sa propre image d'aperçu, `og-image-pharaoh.jpg`.
+Chaque page contient déjà un titre et une description pour Google, des données structurées (application et FAQ) et un texte explicatif avec FAQ sous l'outil. `sitemap.xml`, `robots.txt` et `og-image.png` (l'image d'aperçu pour les partages) sont prêts. The Gold Rain (`og-image-gold-rain.jpg`) et les éditions Noël (`og-image-christmas.jpg`), Pharaon (`og-image-pharaoh.jpg`) et Empereur (`og-image-emperor.jpg`) ont chacune leur propre image d'aperçu ; les autres pages utilisent `og-image.png`.
 
 Quand le nom de domaine sera choisi :
 1. Dans `sitemap.xml` et `robots.txt`, remplacez `https://YOUR-DOMAIN` par votre adresse (par exemple `https://goldrain.ca`). Ou demandez à Claude de le faire : il ajoutera aussi les liens canoniques, les liens FR/EN (hreflang) et l'image d'aperçu dans chaque page.
