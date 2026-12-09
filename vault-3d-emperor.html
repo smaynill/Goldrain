@@ -5590,7 +5590,7 @@
         handlePointerMove0(cx, cy);
         const it = state.hoveredItem;
         if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
-        if (!it && state.arranged) massTooltip(cx, cy);
+        if (!it && state.arranged) { if (typeof sarcoTooltip === 'function' && sarcoTooltip(cx, cy)) return; massTooltip(cx, cy); }
       }
       // ---------- names for the goods painted into the tidy mass ----------
       let FURN_LOG = null;
@@ -7215,7 +7215,6 @@
       // Une rangée de la piscine : dessus (vu en plongée) + face avant (falaise ou coupe à la vitre)
       function drawPileRow(r, geom) {
         if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         const E = state.edges;
         if (!E || E.rowMax[r] < 0.0008) return;
         const nx = state.hmNX;
@@ -7245,7 +7244,6 @@
         top.closePath();
         ctx.fillStyle = fillStyle;
         ctx.fill(top);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
         if (typeof noteHit === 'function') noteHit(top, fillStyle);
 
         // éclairage selon la pente (lumière en haut à gauche, devant) : cellules regroupées par teinte
@@ -7304,7 +7302,6 @@
         front.closePath();
         ctx.fillStyle = T ? T.fine : '#8f6510'; // la coupe : la masse au grain fin
         ctx.fill(front);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         {
           // coupe vue à travers la vitre : occlusion qui s'assombrit vers le bas
@@ -8859,6 +8856,66 @@
       }
       if (document.readyState === 'complete') init();
       else window.addEventListener('load', init);
+    })();
+  </script>
+  <script>
+    /* Gold Rain — Space bar = Start / Pause, and the screen stays awake while the animation plays */
+    (function () {
+      'use strict';
+      const btn = document.getElementById('btnStartPause');
+      if (!btn) return;
+      const fr = (document.documentElement.lang || '').toLowerCase().indexOf('fr') === 0;
+      btn.title = (btn.title ? btn.title + ' ' : '') + (fr ? '(raccourci : barre d’espace)' : '(shortcut: Space bar)');
+
+      // ---- Space bar: press the Start / Pause button, unless the person is typing in a field ----
+      const TYPING = { text: 1, number: 1, search: 1, email: 1, tel: 1, url: 1, password: 1, date: 1, month: 1, time: 1, week: 1, 'datetime-local': 1 };
+      function isTyping(el) {
+        if (!el) return false;
+        if (el.isContentEditable) return true;
+        const tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        return tag === 'INPUT' && !!TYPING[(el.type || 'text').toLowerCase()];
+      }
+      let handled = false;
+      document.addEventListener('keydown', function (e) {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+        e.preventDefault(); // no page scroll, and no click on whichever other button has the focus
+        if (e.repeat || btn.disabled) return;
+        handled = true;
+        btn.click();
+      }, true);
+      document.addEventListener('keyup', function (e) {
+        if ((e.code === 'Space' || e.key === ' ') && handled) { e.preventDefault(); handled = false; }
+      }, true);
+
+      // ---- Keep the screen awake while the animation runs (Screen Wake Lock API) ----
+      if (!('wakeLock' in navigator)) return;
+      let lock = null;
+      let pending = false;
+      let want = false;
+      async function acquire() {
+        if (lock || pending || document.visibilityState !== 'visible') return;
+        pending = true;
+        try {
+          const l = await navigator.wakeLock.request('screen');
+          if (!want) { l.release().catch(function () {}); }
+          else { lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; }); }
+        } catch (err) { /* refused (battery saver, policy…): the animation simply runs without it */ }
+        pending = false;
+      }
+      function release() {
+        if (lock) { const l = lock; lock = null; l.release().catch(function () {}); }
+      }
+      function sync() {
+        want = btn.textContent.indexOf('⏸') !== -1; // the button shows « ⏸ Pause » while the animation plays
+        if (want) acquire(); else release();
+      }
+      new MutationObserver(sync).observe(btn, { childList: true, characterData: true, subtree: true });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && want) acquire(); // the browser drops the lock when the tab is hidden
+      });
+      sync();
     })();
   </script>
 </body>

@@ -4191,5 +4191,65 @@
       else window.addEventListener('load', init);
     })();
   </script>
+  <script>
+    /* Gold Rain — Space bar = Start / Pause, and the screen stays awake while the animation plays */
+    (function () {
+      'use strict';
+      const btn = document.getElementById('btnStartPause');
+      if (!btn) return;
+      const fr = (document.documentElement.lang || '').toLowerCase().indexOf('fr') === 0;
+      btn.title = (btn.title ? btn.title + ' ' : '') + (fr ? '(raccourci : barre d’espace)' : '(shortcut: Space bar)');
+
+      // ---- Space bar: press the Start / Pause button, unless the person is typing in a field ----
+      const TYPING = { text: 1, number: 1, search: 1, email: 1, tel: 1, url: 1, password: 1, date: 1, month: 1, time: 1, week: 1, 'datetime-local': 1 };
+      function isTyping(el) {
+        if (!el) return false;
+        if (el.isContentEditable) return true;
+        const tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        return tag === 'INPUT' && !!TYPING[(el.type || 'text').toLowerCase()];
+      }
+      let handled = false;
+      document.addEventListener('keydown', function (e) {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+        e.preventDefault(); // no page scroll, and no click on whichever other button has the focus
+        if (e.repeat || btn.disabled) return;
+        handled = true;
+        btn.click();
+      }, true);
+      document.addEventListener('keyup', function (e) {
+        if ((e.code === 'Space' || e.key === ' ') && handled) { e.preventDefault(); handled = false; }
+      }, true);
+
+      // ---- Keep the screen awake while the animation runs (Screen Wake Lock API) ----
+      if (!('wakeLock' in navigator)) return;
+      let lock = null;
+      let pending = false;
+      let want = false;
+      async function acquire() {
+        if (lock || pending || document.visibilityState !== 'visible') return;
+        pending = true;
+        try {
+          const l = await navigator.wakeLock.request('screen');
+          if (!want) { l.release().catch(function () {}); }
+          else { lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; }); }
+        } catch (err) { /* refused (battery saver, policy…): the animation simply runs without it */ }
+        pending = false;
+      }
+      function release() {
+        if (lock) { const l = lock; lock = null; l.release().catch(function () {}); }
+      }
+      function sync() {
+        want = btn.textContent.indexOf('⏸') !== -1; // the button shows « ⏸ Pause » while the animation plays
+        if (want) acquire(); else release();
+      }
+      new MutationObserver(sync).observe(btn, { childList: true, characterData: true, subtree: true });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && want) acquire(); // the browser drops the lock when the tab is hidden
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
