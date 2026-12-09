@@ -357,7 +357,7 @@
           <button type="button" class="denom-chip" data-denom="50" title="A brass weight for weighing gold, in the shape of a bird: $50">🪙 $50</button>
           <button type="button" class="denom-chip" data-denom="100" title="A roll of royal kente cloth: $100">💵 $100</button>
           <button type="button" class="denom-chip is-ingot" data-denom="500" title="A small slab of Saharan rock salt: $500">🧱 $500</button>
-          <button type="button" class="denom-chip is-ingot" data-denom="1000" title="A slab of rock salt, traded for gold across the Sahara: $1,000">🧱 $1,000</button>
+          <button type="button" class="denom-chip is-ingot" data-denom="1000" title="A ceremonial sword in a golden scabbard, like those Ibn Battuta saw at the court of Mali: $1,000">⚔️ $1,000</button>
           <button type="button" class="denom-chip is-ingot" data-denom="5000" title="A calabash full of gold: $5,000">💰 $5,000</button>
           <button type="button" class="denom-chip is-ingot" data-denom="10000" title="A big clay jar full of gold: $10,000">💰 $10k</button>
           <button type="button" class="denom-chip is-ingot" data-denom="100000" title="A royal chest of carved wood, studded with copper: $100,000">🧈 $100k</button>
@@ -986,7 +986,7 @@
             return; // trop de sons d'un coup : la pluie d'or s'en charge
           }
           switch (kind) {
-            case 'ingot': soundIngot(ac, t, false, strength); break;
+            case 'ingot': soundIngot(ac, t, false, strength, value); break;
             case 'bigIngot': soundIngot(ac, t, true, strength); break;
             case 'pyramid': soundPyramid(ac, t, strength); break;
             case 'chest': soundChest(ac, t, strength); break;
@@ -1492,6 +1492,7 @@
         while (res < need && res < 128) res = Math.ceil(res * 1.12);
         let vKey = 0;
         if (kind === 'gem' || kind === 'iou') vKey = value;
+        if (kind === 'ingot') vKey = value === 1000 ? 1 : 0;
         if (kind === 'jewel') vKey = jewelVariant(value);
         const metal = kind === 'coin' || kind === 'jewel' || kind === 'ingot' || kind === 'bigIngot' || kind === 'pyramid';
         const key = `${kind}|${vKey}|${metal ? styleKey : ''}|${tb}|${res}`;
@@ -1931,6 +1932,61 @@
           c.lineWidth = Math.max(0.4, w * 0.012);
           [-0.28, 0.28].forEach((f) => { for (let y = -th; y < fh; y += Math.max(2, w * 0.05)) { c.beginPath(); c.moveTo(bw * f - w * 0.02, y); c.lineTo(bw * f + w * 0.02, y + w * 0.03); c.stroke(); } });
         }
+        c.restore();
+      }
+
+      // ===== $1,000: a ceremonial sword in a golden scabbard, as Ibn Battuta saw at the court of Mali =====
+      function pSword(c, p, w, tilt) {
+        const L = w * 1.35;                       // overall length
+        const sy = 0.55 + 0.45 * tilt;            // lying down, seen from above at a slant
+        const F = (p && p.face) || ['#fff6c4', '#e6ad25', '#6b4705'];
+        const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, F[0]); g.addColorStop(0.45, F[1]); g.addColorStop(1, F[2]); return g; };
+        const edge = 'rgba(70, 40, 0, 0.75)';
+        const lw = Math.max(0.5, w * 0.014);
+        c.save();
+        c.scale(1, sy);
+        c.rotate(-0.08);
+        c.lineJoin = 'round';
+        const x0 = -L / 2, xg = -L * 0.22, x1 = L / 2, t = w * 0.085; // pommel end, guard, tip; half-thickness of the scabbard
+        // a silk cord (the baldric) trailing under the sword
+        c.strokeStyle = '#a11d16'; c.lineWidth = Math.max(0.8, w * 0.03);
+        c.beginPath(); c.moveTo(xg + L * 0.08, t * 0.6); c.bezierCurveTo(xg + L * 0.2, t * 3.2, xg + L * 0.42, t * 2.4, xg + L * 0.5, t * 0.8); c.stroke();
+        c.fillStyle = '#c0392b'; c.beginPath(); c.ellipse(xg + L * 0.27, t * 2.75, w * 0.03, w * 0.05, 0.3, 0, TAU); c.fill(); // tassel
+        // the scabbard: gold, tapering to the tip, with bands of filigree and red leather panels
+        const S = new Path2D();
+        S.moveTo(xg + w * 0.02, -t); S.lineTo(x1 - w * 0.12, -t * 0.75); S.quadraticCurveTo(x1, -t * 0.4, x1, 0); S.quadraticCurveTo(x1, t * 0.4, x1 - w * 0.12, t * 0.75); S.lineTo(xg + w * 0.02, t); S.closePath();
+        c.fillStyle = gold(-t, t); c.fill(S);
+        c.save(); c.clip(S);
+        const seg = (L * 0.72) / 5;
+        for (let k = 0; k < 5; k++) {
+          const sx = xg + w * 0.06 + k * seg;
+          if (k % 2) { // red leather panels, tooled with gold dots
+            c.fillStyle = '#7a1410'; c.fillRect(sx, -t, seg * 0.8, t * 2);
+            c.fillStyle = F[0]; for (let j = 0; j < 4; j++) { circle(c, sx + seg * (0.15 + j * 0.17), 0, Math.max(0.4, w * 0.008)); c.fill(); }
+          } else { // gold filigree: a lozenge between rows of granulation
+            c.strokeStyle = edge; c.lineWidth = lw;
+            c.beginPath(); c.moveTo(sx, 0); c.lineTo(sx + seg * 0.4, -t * 0.7); c.lineTo(sx + seg * 0.8, 0); c.lineTo(sx + seg * 0.4, t * 0.7); c.closePath(); c.stroke();
+            c.fillStyle = '#1e6fd8'; circle(c, sx + seg * 0.4, 0, Math.max(0.6, w * 0.018)); c.fill(); // a blue glass bead
+          }
+          c.fillStyle = 'rgba(70, 40, 0, 0.5)'; c.fillRect(sx + seg * 0.8, -t, Math.max(0.6, w * 0.01), t * 2);
+        }
+        c.fillStyle = 'rgba(255, 255, 235, 0.55)'; c.fillRect(xg, -t * 0.72, L * 0.7, Math.max(0.5, t * 0.22)); // the shine along it
+        c.restore();
+        c.strokeStyle = edge; c.lineWidth = lw; c.stroke(S);
+        // the chape at the tip
+        c.fillStyle = gold(-t, t); c.beginPath(); c.moveTo(x1 - w * 0.16, -t * 0.72); c.lineTo(x1 - w * 0.12, -t * 0.75); c.quadraticCurveTo(x1 + w * 0.02, -t * 0.4, x1 + w * 0.02, 0); c.quadraticCurveTo(x1 + w * 0.02, t * 0.4, x1 - w * 0.12, t * 0.75); c.lineTo(x1 - w * 0.16, t * 0.72); c.closePath(); c.fill(); c.stroke();
+        // the cross-guard
+        c.fillStyle = gold(-t * 2.4, t * 2.4);
+        c.beginPath(); c.moveTo(xg - w * 0.025, -t * 2.3); c.quadraticCurveTo(xg + w * 0.02, -t * 2.6, xg + w * 0.03, -t * 2.2); c.lineTo(xg + w * 0.03, t * 2.2); c.quadraticCurveTo(xg + w * 0.02, t * 2.6, xg - w * 0.025, t * 2.3); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#b3261e'; circle(c, xg + w * 0.003, 0, Math.max(0.7, w * 0.025)); c.fill(); // a carnelian at the centre
+        // the grip, bound with gold wire, and the pommel
+        c.fillStyle = '#3a1d0a'; c.fillRect(x0 + w * 0.08, -t * 0.65, xg - x0 - w * 0.1, t * 1.3);
+        c.strokeStyle = F[1]; c.lineWidth = Math.max(0.5, w * 0.012);
+        for (let x = x0 + w * 0.1; x < xg - w * 0.03; x += Math.max(1.5, w * 0.035)) { c.beginPath(); c.moveTo(x, -t * 0.65); c.lineTo(x + w * 0.02, t * 0.65); c.stroke(); }
+        c.fillStyle = gold(-t * 1.3, t * 1.3);
+        c.beginPath(); c.ellipse(x0 + w * 0.06, 0, w * 0.06, t * 1.3, 0, 0, TAU); c.fill(); c.strokeStyle = edge; c.lineWidth = lw; c.stroke();
+        c.fillStyle = '#1e6fd8'; circle(c, x0 + w * 0.06, 0, Math.max(0.6, w * 0.02)); c.fill();
+        if (w >= 20) { c.fillStyle = 'rgba(255, 255, 240, 0.9)'; [[xg + L * 0.3, -t * 0.6], [x0 + w * 0.04, -t * 0.8]].forEach(([x, y]) => { circle(c, x, y, Math.max(0.5, w * 0.015)); c.fill(); }); }
         c.restore();
       }
       // a big raw nugget from the mines of Bambouk and Bouré (rare « big ingot »)
@@ -3304,9 +3360,17 @@
         noiseBurst(ac, master.input, t + 0.06, 0.07, 'highpass', 3500, 0.7, 0.03 * s);
       }
       // $500 / $1,000 salt slab: a dry, mineral clack, like a stone tile
-      function soundIngot(ac, t, big, s) {
+      function soundIngot(ac, t, big, s, v) {
         if (big) { soundNugget(ac, t, s * 1.3, true); return; } // the giant nugget
         const dest = master.input;
+        if (v === 1000) { // the sword: a bright metallic ring and the rattle of its fittings
+          partial(ac, dest, t, 1320, 0.06 * s, 0.5, 'sine', 1, 0.001);
+          partial(ac, dest, t, 2140, 0.035 * s, 0.35, 'sine', 1, 0.001);
+          partial(ac, dest, t, 3560, 0.02 * s, 0.22, 'sine', 1, 0.001);
+          noiseBurst(ac, dest, t, 0.02, 'highpass', 4200, 0.8, 0.08 * s);
+          noiseBurst(ac, dest, t + 0.05, 0.03, 'bandpass', 2600, 4, 0.04 * s);
+          return;
+        }
         noiseBurst(ac, dest, t, 0.025, 'bandpass', 2200, 3, 0.16 * s);
         partial(ac, dest, t, 1150, 0.07 * s, 0.04, 'triangle', 1, 0.0006);
         partial(ac, dest, t, 1730, 0.035 * s, 0.03, 'sine', 1, 0.0006);
@@ -5383,6 +5447,8 @@
         emerald:  ['#e2fbef', '#3ad9a0', '#0f7a5a', '#064a37', '#02261c'],
         faience:  ['#e6fffb', '#34cfc0', '#11908a', '#06464d', '#022428'],
         brass:    ['#f8eeb8', '#c9a945', '#83692a', '#4a3c12', '#211a06'],
+        paktong:  ['#f6f8f5', '#c6cdc6', '#858f88', '#414843', '#1b1f1c'],
+        jade:     ['#eefaea', '#7cc79a', '#2f7a55', '#12402a', '#06200f'],
       };
       function useMetal(k) {
         const cs = COIN_STYLES[k];
@@ -5517,7 +5583,7 @@
           case 'bill': artBill(c, w, tilt); break;
           case 'iou': artIOU(c, w, tilt, value); break;
           case 'tax': artTax(c, w, tilt); break;
-          case 'ingot': artIngot(c, p, w, tilt, 1); break;
+          case 'ingot': if (value === 1000) pSword(c, p, w, tilt); else artIngot(c, p, w, tilt, 1); break;
           case 'bigIngot': artIngot(c, p, w, tilt, 1.35); break;
           case 'pyramid': artPyramid(c, p, w, tilt); break;
           case 'chest': artChest(c, w, tilt); break;
@@ -8132,7 +8198,7 @@
         if (k === 'pyramid') return 'Royal chest studded with copper';
         if (k === 'chest') return 'Carved ivory tusks ringed with gold';
         if (k === 'crown') return 'The crown and sceptre of Mansa Musa';
-        if (k === 'ingot') return 'Slab of Saharan rock salt';
+        if (k === 'ingot') return v === 1000 ? 'Ceremonial sword in a golden scabbard' : 'Slab of Saharan rock salt';
         return 'Gold coin with an eight-pointed star';
       }
 
