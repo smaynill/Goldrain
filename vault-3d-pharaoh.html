@@ -431,7 +431,7 @@
         </div>
         <div class="iou-row sparkle-row">
           <span>🏺 Layout</span>
-          <select id="layoutSelect" class="mini-select" title="Arranged: the treasure settles in tidy rows on stepped terraces and gems overflow from coffers. Heap: the classic pile, like a money bin.">
+          <select id="layoutSelect" class="mini-select" title="Arranged: terraces of stacked gold rings (the deben, the Egyptian unit of weight, means ring), a sarcophagus in the middle that turns from raw stone to solid gold as the tomb fills, sealed sacks of gold dust at the foot of each step, and the great treasures on display beside it. Heap: the classic pile, like a money bin.">
             <option value="arranged" selected>Arranged (Pharaoh's order)</option>
             <option value="heap">Heap (classic)</option>
           </select>
@@ -454,10 +454,10 @@
         </label>
         <div class="style-chips-row" id="styleChipsContainer">
           <button type="button" class="style-chip active" data-style="gold"><span class="style-dot" style="background: linear-gradient(135deg, #fff099, #d49b1a);"></span> Gold</button>
+          <button type="button" class="style-chip" data-style="electrum"><span class="style-dot" style="background: linear-gradient(135deg, #fffbea, #b3a35a);"></span> Electrum</button>
           <button type="button" class="style-chip" data-style="silver"><span class="style-dot" style="background: linear-gradient(135deg, #ffffff, #94a3b8);"></span> Silver</button>
           <button type="button" class="style-chip" data-style="bronze"><span class="style-dot" style="background: linear-gradient(135deg, #f5b076, #9c4a1a);"></span> Bronze</button>
-          <button type="button" class="style-chip" data-style="platinum"><span class="style-dot" style="background: linear-gradient(135deg, #e0f2fe, #38bdf8);"></span> Platinum</button>
-          <button type="button" class="style-chip" data-style="emerald"><span class="style-dot" style="background: linear-gradient(135deg, #a7f3d0, #059669);"></span> Emerald</button>
+          <button type="button" class="style-chip" data-style="faience"><span class="style-dot" style="background: linear-gradient(135deg, #d9fbf6, #11908a);"></span> Faience</button>
         </div>
         <div id="styleHint" class="smart-hint">1 active style: Solid gold</div>
       </div>
@@ -648,10 +648,10 @@
       // face: [reflet, ton moyen, ombre]
       const COIN_STYLES = {
         gold:     { name: 'Solid gold',       face: ['#fff6c4', '#f0bf38', '#9a6a08'], edge: '#6e4a03', ring: 'rgba(110, 72, 4, 0.55)', glint: 'rgba(255, 252, 220, 0.8)' },
+        electrum: { name: 'Electrum (gold + silver)', face: ['#fffbea', '#e6dc9c', '#8f8040'], edge: '#4f4620', ring: 'rgba(80, 70, 30, 0.5)', glint: 'rgba(255, 255, 240, 0.9)' },
         silver:   { name: 'Pure silver',      face: ['#ffffff', '#cfd6df', '#66717f'], edge: '#3f4957', ring: 'rgba(51, 65, 85, 0.5)',  glint: 'rgba(255, 255, 255, 0.9)' },
         bronze:   { name: 'Bronze / Copper',  face: ['#ffdcb6', '#cd7f32', '#6c2e12'], edge: '#45190a', ring: 'rgba(69, 26, 7, 0.5)',   glint: 'rgba(255, 228, 200, 0.75)' },
-        platinum: { name: 'Icy platinum',     face: ['#f0f9ff', '#8fd3f4', '#2b6a92'], edge: '#0c4a6e', ring: 'rgba(12, 74, 110, 0.45)', glint: 'rgba(240, 249, 255, 0.9)' },
-        emerald:  { name: 'Royal emerald',    face: ['#e2fbef', '#34d399', '#065f46'], edge: '#053f30', ring: 'rgba(6, 78, 59, 0.5)',   glint: 'rgba(209, 250, 229, 0.85)' }
+        faience:  { name: 'Turquoise faience', face: ['#e6fffb', '#2ec4b6', '#0b6f7a'], edge: '#06464d', ring: 'rgba(6, 70, 77, 0.5)', glint: 'rgba(230, 255, 251, 0.9)' }
       };
 
       function pickRandomCoinStyle() {
@@ -3809,7 +3809,7 @@
           drawMummyHand(p.sx, p.sy + 2, geom.coinWidth * 2.4 * p.sc, h.t, time + i);
         }
       }
-      function drawGlory(geom) {
+      function drawGlory0(geom) {
         if (!state.isCompleted || state.impossible) { state.gloryT = 0; return; }
         state.gloryT = Math.min(1, (state.gloryT || 0) + 0.01);
         const star = state.surfaceItems.find((it) => it.star);
@@ -4191,278 +4191,16 @@
         state.pTorches = torches;
         return cv;
       }
-      function drawVaultBackground(geom) {
+      function drawVaultBackgroundP(geom) {
         drawVaultBackground0(geom);
         pBackFX(geom);
       }
       function pItemPos(it, geom) { const p = itemScreen(it, geom); return { x: p.x, y: p.y }; }
-      function addSurfaceItem(x, z, v, kind, styleKey, geom) {
+      function addSurfaceItemOld(x, z, v, kind, styleKey, geom) {
         if (!state.arranged) { addSurfaceItem0(x, z, v, kind, styleKey, geom); return; }
         const zs = (Math.min(geom.nz - 1, Math.max(0, Math.floor(z * geom.nz))) + 0.5) / geom.nz;
         addSurfaceItem0(snapFree(x, zs, heightAt(x, zs, geom), geom, true), zs, v, kind, styleKey, geom);
         tidyItem(state.surfaceItems[state.surfaceItems.length - 1]);
-      }
-
-      // =====================================================================
-      // ☥ PHARAOH'S ORDER — a tidy treasure instead of a heap
-      //   · the pile settles into crisp steps (a step pyramid), volume conserved
-      //   · items land in free slots of a grid, upright, in neat rows
-      //   · a burst treasure leaves a row of identical jewels
-      //   · inside the pile: shelves of jewels, or coffers overflowing with gems
-      // =====================================================================
-      const layoutSelect = document.getElementById('layoutSelect');
-      state.arranged = !layoutSelect || layoutSelect.value !== 'heap';
-      if (layoutSelect) {
-        layoutSelect.addEventListener('change', () => {
-          state.arranged = layoutSelect.value !== 'heap';
-          state.textureKey = '';
-          showToast(state.arranged
-            ? "🏺 Pharaoh's order: the treasure is laid out in tidy rows on stepped terraces"
-            : '⛰️ Classic heap: everything piles up like in a money bin');
-        });
-      }
-
-      // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
-      function stepField(nx, nz) {
-        const key = `${nx}x${nz}`;
-        if (state.stepKey === key && state.stepF) return state.stepF;
-        const F = new Float32Array(nx * nz);
-        let sum = 0;
-        for (let r = 0; r < nz; r++) {
-          for (let i = 0; i < nx; i++) {
-            const tier = Math.min(4, Math.floor((1 - Math.abs((i + 0.5) / nx - 0.5) * 2) * 5)); // a step pyramid
-            F[r * nx + i] = tier;
-            sum += tier;
-          }
-        }
-        const mean = sum / F.length;
-        let lo = Infinity;
-        let hi = -Infinity;
-        for (let i = 0; i < F.length; i++) { F[i] -= mean; lo = Math.min(lo, F[i]); hi = Math.max(hi, F[i]); }
-        const span = (nz > 1 ? 0.62 : 0.4) / DUNE_AMP;
-        for (let i = 0; i < F.length; i++) F[i] *= span / Math.max(1e-6, hi - lo);
-        state.stepF = F;
-        state.stepKey = key;
-        return F;
-      }
-      function duneField(nx, nz) { return state.arranged ? stepField(nx, nz) : duneField0(nx, nz); }
-      function relaxPile(geom, passes) { if (!state.arranged) relaxPile0(geom, passes); }
-      function settlePool() {
-        if (!state.arranged) { settlePool0(); return; }
-        for (let k = 0; k < 30; k++) settlePool0(); // settles quickly onto the steps (no avalanches)
-      }
-
-      // ---------- slots ----------
-      function slotW(geom) { return geom.coinWidth * 0.95; }
-      function snapFree(x, z, h, geom, hasZ) {
-        const slot = slotW(geom);
-        const W = state.canvasWidth;
-        const nz = geom.nz || 1;
-        const base = Math.round(x / slot - 0.5);
-        const items = state.surfaceItems;
-        for (let d = 0; d < 10; d++) {
-          for (const sg of d ? [1, -1] : [1]) {
-            const cx = (base + sg * d + 0.5) * slot;
-            if (cx < slot * 0.5 || cx > W - slot * 0.5) continue;
-            let busy = false;
-            for (let i = items.length - 1; i >= 0; i--) {
-              const it = items[i];
-              if (Math.abs(it.x - cx) < slot * 0.55 && Math.abs(it.h - h) < 0.05 && (!hasZ || Math.abs(it.z - z) < 0.5 / nz)) { busy = true; break; }
-            }
-            if (!busy) return cx;
-          }
-        }
-        return Math.max(slot * 0.5, Math.min(W - slot * 0.5, (base + 0.5) * slot));
-      }
-      function tidyItem(it) {
-        const paper = it.kind === 'bill' || it.kind === 'iou' || it.kind === 'tax';
-        it.rot = 0;
-        it.tilt = paper ? 0.55 : 0.88;
-        it.size = it.kind === 'gem' && it.from ? 0.55 : 1;
-        it.embed = 0.02;
-      }
-
-      // falling items aim straight at a slot (paper still flutters)
-      function spawnNextCoin(geom) {
-        const n0 = state.fallingCoins.length;
-        spawnNextCoin0(geom);
-        if (!state.arranged || state.fallingCoins.length === n0) return;
-        const c = state.fallingCoins[state.fallingCoins.length - 1];
-        if (c.kind === 'bill' || c.kind === 'iou' || c.kind === 'tax' || c.kind === 'dust') return;
-        const slot = slotW(geom);
-        c.x = (Math.round(c.x / slot - 0.5) + 0.5) * slot;
-        if (c.z !== undefined && geom.nz) c.z = (Math.min(geom.nz - 1, Math.floor(c.z * geom.nz)) + 0.5) / geom.nz;
-        c.vx = 0;
-        c.wobbleAmp *= 0.1;
-        c.vRot *= 0.3;
-        c.rot *= 0.3;
-      }
-
-      // a burst treasure leaves a neat row of identical jewels (or gem shards)
-      function spawnRollers(coin, geom, n, isGem) {
-        if (!state.arranged) { spawnRollers0(coin, geom, n, isGem); return; }
-        const code = isGem ? coin.v : jewelCode();
-        const m = Math.min(n, 5);
-        const slot = slotW(geom);
-        for (let k = 0; k < m; k++) {
-          const x = Math.max(slot * 0.5, Math.min(state.canvasWidth - slot * 0.5, coin.x + (k - (m - 1) / 2) * slot));
-          const it = addItemXZ(x, coin.z, code, isGem ? 'gem' : 'jewel', coin.styleKey, geom);
-          it.from = coin.v;
-          it.fromKind = coin.kind;
-          tidyItem(it);
-        }
-      }
-
-      // ---------- inside the treasure: shelves of jewels, coffers of gems ----------
-      const ARR_SCALE = { jewel: 1.05, coin: 1.3, gem: 0.95, bill: 0.6, ingot: 0.62, bigIngot: 0.55, bag: 0.5, bigBag: 0.46, pyramid: 0.42, chest: 0.4, crown: 0.42 };
-      function arrRowSpec() {
-        const v = sampleDenomForTexture();
-        const kind = itemKind(v);
-        if (kind === 'dust') return { kind: 'jewel', v: JEWEL_BEAD, sc: 0.75 };
-        if (kind === 'gem') return { kind, v, sc: ARR_SCALE.gem };
-        if (state.lookCoins && (BURST_ALWAYS[kind] || BURST_OFTEN[kind] || kind === 'bill' || RARE_IN_TEXTURE[kind])) {
-          return { kind: 'jewel', v: jewelCode(), sc: ARR_SCALE.jewel };
-        }
-        return { kind, v, sc: ARR_SCALE[kind] || 1 };
-      }
-      function drawWrapped(size, x, y, reach, fn) {
-        for (const dx of [0, -size, size]) {
-          if (dx && (x + dx < -reach || x + dx > size + reach)) continue;
-          for (const dy of [0, -size, size]) {
-            if (dy && (y + dy < -reach || y + dy > size + reach)) continue;
-            fn(x + dx, y + dy);
-          }
-        }
-      }
-      function arrJewelRow(t, size, top, rowH, cols, sx, cw, odd, spec) {
-        t.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        t.fillRect(0, top + rowH * 0.8, size, rowH * 0.2);
-        t.fillStyle = 'rgba(255, 220, 120, 0.12)';
-        t.fillRect(0, top + rowH * 0.8, size, 1);
-        const style = pickRandomCoinStyle();
-        const off = odd ? sx / 2 : 0;
-        for (let k = 0; k < cols; k++) {
-          const x = off + (k + 0.5) * sx;
-          const y = top + rowH * 0.52;
-          const s = cw * spec.sc * (0.97 + Math.random() * 0.06);
-          drawWrapped(size, x, y, cw * 1.2, (px, py) => drawItem(t, spec.kind, px, py, s, 0, 0.82, style, false, spec.v));
-        }
-      }
-      function arrCofferRow(t, size, top, H, cw, odd) {
-        const n = Math.max(2, Math.round(size / (cw * 1.5)));
-        const cellW = size / n;
-        const off = odd ? cellW / 2 : 0;
-        for (let k = 0; k < n; k++) {
-          const cx = off + (k + 0.5) * cellW;
-          const bw = cellW * 0.8;
-          const bh = H * 0.36;
-          const chestTop = top + H * 0.6;
-          const gems = [];
-          for (let g = 0; g < 10; g++) {
-            const u = Math.random() * 2 - 1;
-            gems.push({ x: cx + u * bw * 0.48, y: chestTop - Math.sqrt(1 - u * u) * H * (0.15 + Math.random() * 0.3) + H * 0.03, v: sampleDenomForTexture(), s: cw * (0.62 + Math.random() * 0.28) });
-          }
-          for (let g = 0; g < 3; g++) { // spilling over the front and onto the floor
-            gems.push({ x: cx + (Math.random() - 0.5) * bw * 0.9, y: chestTop + bh * (0.35 + Math.random() * 0.9), v: sampleDenomForTexture(), s: cw * (0.55 + Math.random() * 0.2) });
-          }
-          gems.sort((a, b) => a.y - b.y);
-          drawWrapped(size, cx, top + H / 2, cellW, (px, py) => {
-            const dy = py - (top + H / 2);
-            const dxx = px - cx;
-            // the coffer: dark wood with gold trim, mostly hidden by the gems
-            const y0 = chestTop + dy;
-            const g = t.createLinearGradient(0, y0, 0, y0 + bh);
-            g.addColorStop(0, '#5a3818');
-            g.addColorStop(1, '#1c1006');
-            t.fillStyle = g;
-            t.fillRect(px - bw / 2, y0, bw, bh);
-            t.fillStyle = '#e0b02a';
-            t.fillRect(px - bw / 2 - bw * 0.03, y0 - bh * 0.04, bw * 1.06, Math.max(1, bh * 0.12));
-            t.fillStyle = 'rgba(212, 160, 23, 0.8)';
-            t.fillRect(px - bw * 0.3, y0, Math.max(0.8, bw * 0.05), bh);
-            t.fillRect(px + bw * 0.25, y0, Math.max(0.8, bw * 0.05), bh);
-            t.fillRect(px - bw / 2, y0 + bh * 0.92, bw, Math.max(0.8, bh * 0.08));
-            t.fillRect(px - bw * 0.04, y0 + bh * 0.3, bw * 0.08, bh * 0.3);
-            for (const gm of gems) drawItem(t, 'gem', gm.x + dxx, gm.y + dy, gm.s, 0, 0.8, 'gold', false, gm.v);
-          });
-        }
-      }
-      function makePileTile(cw, zoom) {
-        if (!state.arranged) return makePileTile0(cw, zoom);
-        cw = Math.max(6, cw);
-        const dpr = Math.min(3, state.dpr * zoom);
-        let sx = cw * 0.62;
-        const cols = Math.max(4, Math.round(Math.min(480, Math.max(180, cw * 8)) / sx));
-        const size = cols * sx;
-        const rows = Math.max(4, Math.round(size / (cw * 0.52)));
-        const rowH = size / rows;
-        const tile = document.createElement('canvas');
-        tile.width = Math.round(size * dpr);
-        tile.height = Math.round(size * dpr);
-        const t = tile.getContext('2d');
-        t.scale(dpr, dpr);
-        t.fillStyle = theme().tileBg;
-        t.fillRect(0, 0, size, size);
-        const savedZoom = state.renderZoom;
-        state.renderZoom = dpr / state.dpr;
-        const mixP = parseFloat(mixSelect.value) || 0.5;
-        let r = 0;
-        while (r < rows) {
-          const coffer = state.mode === 'gems' || (state.mode === 'mixed' && Math.random() < mixP);
-          if (coffer && r + 2 <= rows) {
-            arrCofferRow(t, size, r * rowH, rowH * 2, cw, (r >> 1) % 2 === 1);
-            r += 2;
-            continue;
-          }
-          arrJewelRow(t, size, r * rowH, rowH, cols, sx, cw, r % 2 === 1, arrRowSpec());
-          r++;
-        }
-        state.renderZoom = savedZoom;
-        const pattern = ctx.createPattern(tile, 'repeat');
-        try {
-          if (pattern.setTransform && typeof DOMMatrix !== 'undefined') pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
-        } catch (e) { /* older browser */ }
-        return pattern;
-      }
-
-      // In Pharaoh's order, gold never forms a mound where it lands: every deposit is laid out over the
-      // whole terraced shape at once (and a scorpion's sting lowers every terrace a little). Volume conserved.
-      function depositMaterial(...a) {
-        if (!state.arranged) { depositMaterial0(...a); return; }
-        const geom = a[a.length - 1];
-        const value = a[a.length - 2];
-        ensureHeightMap(geom);
-        const h = state.heightMap;
-        const n = h.length;
-        let amount = (value / state.targetAmount) * n;
-        if (state.pileDebt > 0) {
-          const pay = Math.min(state.pileDebt, amount);
-          state.pileDebt -= pay;
-          amount -= pay;
-          if (amount <= 0) return;
-        }
-        const nx = state.hmNX || n;
-        const F = duneField(nx, Math.max(1, Math.round(n / nx)));
-        let sw = 0;
-        for (let i = 0; i < n; i++) sw += 1 + DUNE_AMP * F[i];
-        for (let i = 0; i < n; i++) h[i] += (amount * (1 + DUNE_AMP * F[i])) / sw;
-      }
-      function removeMaterial(...a) {
-        if (!state.arranged) { removeMaterial0(...a); return; }
-        const geom = a[a.length - 1];
-        const value = a[a.length - 2];
-        ensureHeightMap(geom);
-        const h = state.heightMap;
-        const n = h.length;
-        let left = (value / state.targetAmount) * n;
-        let total = 0;
-        for (let i = 0; i < n; i++) total += h[i];
-        if (total > 0) {
-          const f = Math.min(1, left / total);
-          for (let i = 0; i < n; i++) h[i] *= 1 - f;
-          left -= Math.min(left, total);
-        }
-        if (left > 1e-9) state.pileDebt += left;
       }
 
 
@@ -4643,6 +4381,8 @@
         });
       }
       function drawFrontFX(geom) {
+        if (typeof drawCenterpieceFront === 'function') drawCenterpieceFront(geom);
+        if (typeof drawMorphs === 'function' && state.arranged) drawMorphs(geom);
         drawHeist(geom);
         drawFrontFX0(geom);
       }
@@ -4669,8 +4409,1314 @@
           noiseBurst(ac, dest, t + 3.2, 0.25, 'lowpass', 1200, 0.7, 0.06, 200);
         } catch (e) { /* audio blocked */ }
       }
+      let M = ['#fff6c2', '#f5c935', '#b8820f', '#5c3d04', '#2e1e02']; // the metal being drawn (set by useMetal)
 
+      // ---------- ☥ Pharaoh: a treasure of stacked gold rings (the deben, « ring », was the unit of weight) ----------
+      function phRing(t, x, y, rx, p) {
+        const ry = rx * 0.42;
+        const lw = rx * 0.34;
+        t.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+        t.lineWidth = lw;
+        t.beginPath(); t.ellipse(x + rx * 0.05, y + ry * 0.35, rx, ry, 0, 0, TAU); t.stroke();
+        const g = t.createLinearGradient(x - rx, y - ry, x + rx, y + ry);
+        g.addColorStop(0, p.face[0]);
+        g.addColorStop(0.45, p.face[1]);
+        g.addColorStop(1, p.face[2]);
+        t.strokeStyle = g;
+        t.beginPath(); t.ellipse(x, y, rx, ry, 0, 0, TAU); t.stroke();
+        t.strokeStyle = 'rgba(255, 252, 220, 0.55)';
+        t.lineWidth = Math.max(0.5, lw * 0.25);
+        t.beginPath(); t.ellipse(x, y - lw * 0.15, rx, ry, 0, Math.PI * 1.1, Math.PI * 1.75); t.stroke();
+      }
+      function phSack(c, x, y, w, seal) { // a sealed linen sack of gold dust
+        const h = w * 1.05;
+        const P = new Path2D();
+        P.moveTo(x - w * 0.16, y - h * 0.72);
+        P.quadraticCurveTo(x - w * 0.5, y - h * 0.45, x - w * 0.46, y - h * 0.12);
+        P.quadraticCurveTo(x - w * 0.42, y, x, y);
+        P.quadraticCurveTo(x + w * 0.42, y, x + w * 0.46, y - h * 0.12);
+        P.quadraticCurveTo(x + w * 0.5, y - h * 0.45, x + w * 0.16, y - h * 0.72);
+        P.closePath();
+        const g = c.createRadialGradient(x - w * 0.15, y - h * 0.45, w * 0.05, x, y - h * 0.35, w * 0.6);
+        g.addColorStop(0, '#efdcae');
+        g.addColorStop(0.6, '#bf9f62');
+        g.addColorStop(1, '#6e5228');
+        c.fillStyle = g;
+        c.fill(P);
+        if (w >= 14) {
+          c.save();
+          c.clip(P);
+          c.strokeStyle = 'rgba(90, 70, 40, 0.18)';
+          c.lineWidth = 1;
+          for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(x + k * w * 0.11, y - h); c.lineTo(x + k * w * 0.11, y); c.stroke(); }
+          c.restore();
+        }
+        c.strokeStyle = 'rgba(70, 50, 25, 0.6)';
+        c.lineWidth = Math.max(0.5, w * 0.03);
+        c.stroke(P);
+        // the gathered neck and its mouth full of gold
+        c.fillStyle = '#b9a272';
+        c.beginPath(); c.ellipse(x, y - h * 0.74, w * 0.2, w * 0.07, 0, 0, TAU); c.fill();
+        c.fillStyle = M[1];
+        c.beginPath(); c.ellipse(x, y - h * 0.78, w * 0.13, w * 0.05, 0, Math.PI, TAU); c.fill();
+        // cord and red clay seal
+        c.strokeStyle = '#7a1d12';
+        c.lineWidth = Math.max(0.8, w * 0.05);
+        c.beginPath(); c.moveTo(x - w * 0.18, y - h * 0.66); c.quadraticCurveTo(x, y - h * 0.6, x + w * 0.18, y - h * 0.66); c.stroke();
+        if (seal) {
+          const sg = c.createRadialGradient(x - w * 0.03, y - h * 0.56, w * 0.01, x, y - h * 0.54, w * 0.1);
+          sg.addColorStop(0, '#e0533f');
+          sg.addColorStop(1, '#6b120c');
+          c.fillStyle = sg;
+          circle(c, x, y - h * 0.54, w * 0.1);
+          c.fill();
+          if (w >= 20) { c.fillStyle = 'rgba(255, 220, 200, 0.75)'; c.fillRect(x - w * 0.012, y - h * 0.6, w * 0.024, w * 0.12); c.fillRect(x - w * 0.045, y - h * 0.565, w * 0.09, w * 0.022); }
+        }
+      }
+            // ---------- ☥ Pharaoh: the grave goods of a royal tomb, half-buried in gold ----------
+      function lgrad(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
+      function rgrad(c, x, y, r0, r1, stops) { const g = c.createRadialGradient(x - r1 * 0.3, y - r1 * 0.3, r0, x, y, r1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
+      const INLAY = { lapis: '#1d3fa8', turq: '#19b3a6', carn: '#c2321f', gold: '#f2c230', black: '#141414', ivory: '#f3e8cc' };
+      function goldBand(c, x, y, w, h) { // a strip of gold with a bright edge
+        c.fillStyle = lgrad(c, 0, y, 0, y + h, M);
+        c.fillRect(x, y, w, h);
+        c.fillStyle = 'rgba(255, 255, 235, 0.7)';
+        c.fillRect(x, y, w, Math.max(0.5, h * 0.18));
+      }
+      function inlayStripes(c, x, y, w, h, order) { // bands of lapis, turquoise and carnelian between gold fillets
+        const n = order.length;
+        for (let k = 0; k < n; k++) {
+          c.fillStyle = INLAY[order[k]];
+          c.fillRect(x, y + (k * h) / n, w, h / n);
+        }
+        c.fillStyle = 'rgba(255, 230, 140, 0.9)';
+        for (let k = 0; k <= n; k++) c.fillRect(x, y + (k * h) / n - Math.max(0.3, h * 0.03), w, Math.max(0.5, h * 0.06));
+      }
+      function goldRing(c, x, y, r, rnd) { // a deben ring or a bead seen from above
+        c.fillStyle = rgrad(c, x, y, r * 0.1, r, M.slice(0, 3));
+        c.beginPath(); c.ellipse(x, y, r, r * 0.58, 0, 0, TAU); c.fill();
+        if (rnd() < 0.7) { c.fillStyle = 'rgba(80, 50, 0, 0.65)'; c.beginPath(); c.ellipse(x, y, r * 0.42, r * 0.22, 0, 0, TAU); c.fill(); }
+        c.fillStyle = 'rgba(255, 255, 235, 0.75)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.22, r * 0.25, r * 0.1, -0.3, 0, TAU); c.fill();
+      }
+      function goldDome(c, x, y, w, h, rnd, gemFrac) { // a heap of rings, beads and a few gems: the content, not the container
+        c.fillStyle = lgrad(c, 0, y - h, 0, y, [M[1], M[3]]);
+        c.beginPath(); c.moveTo(x - w * 0.5, y); c.bezierCurveTo(x - w * 0.4, y - h * 1.05, x + w * 0.4, y - h * 1.05, x + w * 0.5, y); c.closePath(); c.fill();
+        const bits = [];
+        const n = Math.round(10 + w / 3);
+        for (let k = 0; k < n; k++) {
+          const u = rnd() * 2 - 1;
+          const top = (1 - u * u) * h * 0.78;
+          bits.push({ x: x + u * w * 0.44, y: y - rnd() * top - h * 0.05, gem: rnd() < gemFrac, r: w * (0.05 + rnd() * 0.035) });
+        }
+        bits.sort((a, b) => a.y - b.y);
+        for (const b of bits) {
+          if (b.gem) drawItem(c, 'gem', b.x, b.y, b.r * 2.6, (rnd() - 0.5) * 0.6, 0.85, 'gold', false, sampleGemValue(rnd));
+          else goldRing(c, b.x, b.y, b.r, rnd);
+        }
+        sparkles(c, x, y - h * 0.55, w * 0.35, h * 0.35, rnd, 2 + Math.floor(rnd() * 2), w * 0.08);
+      }
+      function phCanopic(c, x, y, w, rnd) {
+        const h = w * 1.6;
+        const kind = Math.floor(rnd() * 4); // Imsety (man), Duamutef (jackal), Qebehsenuef (falcon), Hapy (baboon)
+        const body = new Path2D();
+        body.moveTo(x - w * 0.26, y);
+        body.bezierCurveTo(x - w * 0.5, y - h * 0.3, x - w * 0.46, y - h * 0.62, x - w * 0.3, y - h * 0.66);
+        body.lineTo(x + w * 0.3, y - h * 0.66);
+        body.bezierCurveTo(x + w * 0.46, y - h * 0.62, x + w * 0.5, y - h * 0.3, x + w * 0.26, y);
+        body.closePath();
+        c.fillStyle = lgrad(c, x - w * 0.5, 0, x + w * 0.5, 0, ['#b89f70', '#fbf4e2', '#efe3c4', '#8f784c']);
+        c.fill(body);
+        c.save(); c.clip(body);
+        c.fillStyle = 'rgba(200, 170, 110, 0.18)'; // the veins of the calcite
+        for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + (rnd() - 0.5) * w * 0.5, y - h * rnd() * 0.6, w * 0.4, h * 0.03, rnd() - 0.5, 0, TAU); c.fill(); }
+        inlayStripes(c, x - w, y - h * 0.62, w * 2, h * 0.09, ['lapis', 'carn', 'turq']); // inlaid shoulder collar
+        goldBand(c, x - w, y - h * 0.08, w * 2, h * 0.07);
+        c.fillStyle = lgrad(c, 0, y - h * 0.5, 0, y - h * 0.12, M.slice(0, 3)); // a gold panel of hieroglyphs
+        c.fillRect(x - w * 0.09, y - h * 0.5, w * 0.18, h * 0.38);
+        c.fillStyle = INLAY.lapis;
+        for (let k = 0; k < 4; k++) c.fillRect(x - w * 0.05, y - h * (0.46 - k * 0.085), w * 0.1, h * 0.04);
+        c.fillStyle = 'rgba(255, 255, 255, 0.45)'; c.fillRect(x - w * 0.36, y - h * 0.58, w * 0.05, h * 0.44);
+        c.restore();
+        const hy = y - h * 0.8, hr = w * 0.27;
+        if (kind === 0) { // a gilded face and a striped nemes
+          c.fillStyle = lgrad(c, 0, hy - hr, 0, y - h * 0.62, M.slice(0, 3));
+          c.beginPath(); c.moveTo(x - hr * 1.5, y - h * 0.64); c.lineTo(x - hr * 1.1, hy - hr * 0.7); c.quadraticCurveTo(x, hy - hr * 1.5, x + hr * 1.1, hy - hr * 0.7); c.lineTo(x + hr * 1.5, y - h * 0.64); c.closePath(); c.fill();
+          c.fillStyle = INLAY.lapis;
+          for (let k = 0; k < 4; k++) { c.fillRect(x - hr * 1.45 + k * hr * 0.1, hy - hr * 0.1 + k * hr * 0.3, hr * 0.5, hr * 0.12); c.fillRect(x + hr * 0.95 - k * hr * 0.1, hy - hr * 0.1 + k * hr * 0.3, hr * 0.5, hr * 0.12); }
+        }
+        const face = [M, ['#555', '#222', '#0a0a0a'], ['#8fd6a0', '#2f7a4a', '#0f3a22'], ['#c9b58f', '#8d7d63', '#4a3f2c']][kind];
+        if (kind === 1) { c.fillStyle = '#151515'; c.beginPath(); c.moveTo(x - hr * 0.8, hy - hr * 0.3); c.lineTo(x - hr * 0.55, hy - hr * 2); c.lineTo(x - hr * 0.1, hy - hr * 0.6); c.moveTo(x + hr * 0.8, hy - hr * 0.3); c.lineTo(x + hr * 0.55, hy - hr * 2); c.lineTo(x + hr * 0.1, hy - hr * 0.6); c.fill(); }
+        c.fillStyle = rgrad(c, x, hy, hr * 0.1, hr * 1.1, face.slice(0, 3));
+        c.beginPath(); c.ellipse(x, hy, hr * 0.85, hr, 0, 0, TAU); c.fill();
+        if (kind === 1) { c.beginPath(); c.ellipse(x + hr * 0.5, hy + hr * 0.35, hr * 0.7, hr * 0.35, 0, 0, TAU); c.fill(); c.fillStyle = M[1]; c.fillRect(x - hr * 0.8, hy + hr * 0.75, hr * 1.6, hr * 0.2); }
+        if (kind === 2) { c.fillStyle = M[1]; c.beginPath(); c.moveTo(x + hr * 0.55, hy - hr * 0.1); c.lineTo(x + hr * 1.15, hy + hr * 0.35); c.lineTo(x + hr * 0.5, hy + hr * 0.45); c.fill(); }
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + hr * 0.25, hy - hr * 0.1, hr * 0.2, hr * 0.1, 0, 0, TAU); c.fill();
+        c.fillStyle = '#111'; c.beginPath(); c.ellipse(x + hr * 0.27, hy - hr * 0.1, hr * 0.09, hr * 0.09, 0, 0, TAU); c.fill();
+        c.strokeStyle = '#111'; c.lineWidth = Math.max(0.5, hr * 0.08); c.beginPath(); c.moveTo(x + hr * 0.05, hy - hr * 0.1); c.lineTo(x + hr * 0.6, hy - hr * 0.05); c.stroke(); // kohl line
+      }
+      function phCat(c, x, y, w, rnd) { // a seated bronze cat of Bastet, inlaid with gold
+        const h = w * 2.0;
+        c.fillStyle = lgrad(c, 0, y - h * 0.1, 0, y, ['#1a1a1a', '#050505']); c.fillRect(x - w * 0.5, y - h * 0.1, w, h * 0.1);
+        goldBand(c, x - w * 0.5, y - h * 0.1, w, h * 0.025);
+        c.fillStyle = M[1]; for (let k = 0; k < 4; k++) c.fillRect(x - w * 0.38 + k * w * 0.22, y - h * 0.065, w * 0.12, h * 0.025);
+        c.fillStyle = lgrad(c, x - w * 0.4, 0, x + w * 0.4, 0, ['#5a5a52', '#24241f', '#0b0b0a']);
+        c.beginPath(); c.moveTo(x - w * 0.42, y - h * 0.1);
+        c.bezierCurveTo(x - w * 0.5, y - h * 0.4, x - w * 0.3, y - h * 0.62, x - w * 0.12, y - h * 0.7);
+        c.lineTo(x + w * 0.16, y - h * 0.7);
+        c.bezierCurveTo(x + w * 0.22, y - h * 0.5, x + w * 0.18, y - h * 0.25, x + w * 0.26, y - h * 0.1); c.closePath(); c.fill();
+        c.beginPath(); c.ellipse(x + w * 0.02, y - h * 0.79, w * 0.2, w * 0.18, 0, 0, TAU); c.fill();
+        c.beginPath(); c.moveTo(x - w * 0.16, y - h * 0.8); c.lineTo(x - w * 0.12, y - h * 0.97); c.lineTo(x - w * 0.01, y - h * 0.86);
+        c.moveTo(x + w * 0.05, y - h * 0.86); c.lineTo(x + w * 0.16, y - h * 0.97); c.lineTo(x + w * 0.2, y - h * 0.8); c.fill();
+        c.strokeStyle = '#151513'; c.lineWidth = Math.max(0.8, w * 0.07);
+        c.beginPath(); c.moveTo(x - w * 0.4, y - h * 0.13); c.quadraticCurveTo(x, y - h * 0.07, x + w * 0.34, y - h * 0.13); c.stroke();
+        c.strokeStyle = lgrad(c, x - w * 0.2, 0, x + w * 0.2, 0, M); c.lineWidth = Math.max(0.8, w * 0.07); // broad gold collar
+        c.beginPath(); c.ellipse(x + w * 0.02, y - h * 0.665, w * 0.17, w * 0.07, 0, 0.1, Math.PI - 0.1); c.stroke();
+        c.fillStyle = INLAY.turq; circle(c, x + w * 0.02, y - h * 0.6, w * 0.05); c.fill(); // wedjat amulet
+        c.strokeStyle = M[1]; c.lineWidth = Math.max(0.4, w * 0.015); c.stroke();
+        c.fillStyle = M[1]; circle(c, x + w * 0.15, y - h * 0.755, w * 0.035); c.fill(); // earring
+        c.fillStyle = M[1]; c.beginPath(); c.ellipse(x + w * 0.02, y - h * 0.86, w * 0.05, w * 0.03, 0, 0, TAU); c.fill(); // scarab on the brow
+        c.fillStyle = '#7ef0c8'; c.fillRect(x - w * 0.02, y - h * 0.81, w * 0.05, w * 0.025); c.fillRect(x + w * 0.08, y - h * 0.81, w * 0.05, w * 0.025);
+        c.fillStyle = 'rgba(255, 240, 200, 0.28)'; c.fillRect(x - w * 0.33, y - h * 0.55, w * 0.05, h * 0.35);
+      }
+      function phUshabti(c, x, y, w, rnd) { // three blue faience servants with gilded faces
+        for (let k = 0; k < 3; k++) {
+          const fw = w * 0.3, fh = w * 1.05 * (k === 1 ? 1.1 : 1);
+          const fx = x + (k - 1) * w * 0.32, fy = y;
+          const P = new Path2D();
+          P.moveTo(fx - fw * 0.32, fy); P.lineTo(fx - fw * 0.5, fy - fh * 0.65);
+          P.quadraticCurveTo(fx - fw * 0.55, fy - fh, fx, fy - fh); P.quadraticCurveTo(fx + fw * 0.55, fy - fh, fx + fw * 0.5, fy - fh * 0.65);
+          P.lineTo(fx + fw * 0.32, fy); P.closePath();
+          c.fillStyle = lgrad(c, fx - fw / 2, 0, fx + fw / 2, 0, ['#0f4f9a', '#46b4f0', '#0c3a72']);
+          c.fill(P);
+          c.fillStyle = lgrad(c, 0, fy - fh * 0.9, 0, fy - fh * 0.7, M.slice(0, 3)); c.beginPath(); c.ellipse(fx, fy - fh * 0.8, fw * 0.25, fh * 0.09, 0, 0, TAU); c.fill();
+          inlayStripes(c, fx - fw * 0.42, fy - fh * 0.66, fw * 0.84, fh * 0.06, ['carn', 'gold']);
+          c.fillStyle = 'rgba(10, 20, 40, 0.85)';
+          for (let j = 0; j < 4; j++) c.fillRect(fx - fw * 0.28, fy - fh * (0.14 + j * 0.11), fw * 0.56, Math.max(0.5, fh * 0.025));
+          c.fillStyle = 'rgba(255, 255, 255, 0.4)'; c.fillRect(fx - fw * 0.3, fy - fh * 0.6, fw * 0.08, fh * 0.5);
+        }
+      }
+      function phFaienceJar(c, x, y, w, rnd) { // a turquoise faience jar, gold rim and foot, overflowing with gold
+        const h = w * 1.05;
+        const body = new Path2D();
+        body.moveTo(x - w * 0.2, y - h * 0.06);
+        body.bezierCurveTo(x - w * 0.56, y - h * 0.22, x - w * 0.52, y - h * 0.72, x - w * 0.3, y - h * 0.8);
+        body.lineTo(x + w * 0.3, y - h * 0.8);
+        body.bezierCurveTo(x + w * 0.52, y - h * 0.72, x + w * 0.56, y - h * 0.22, x + w * 0.2, y - h * 0.06); body.closePath();
+        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, ['#07525e', '#26d0c0', '#11a19a', '#053a44']);
+        c.fill(body);
+        c.save(); c.clip(body);
+        c.strokeStyle = 'rgba(8, 25, 45, 0.8)'; c.lineWidth = Math.max(0.6, w * 0.025); // painted lotus petals
+        for (let k = -3; k <= 3; k++) { const px = x + k * w * 0.13; c.beginPath(); c.moveTo(px - w * 0.06, y - h * 0.06); c.quadraticCurveTo(px, y - h * 0.5, px + w * 0.06, y - h * 0.06); c.stroke(); }
+        inlayStripes(c, x - w, y - h * 0.68, w * 2, h * 0.07, ['lapis', 'gold', 'carn']);
+        c.fillStyle = 'rgba(255, 255, 255, 0.4)'; c.beginPath(); c.ellipse(x - w * 0.22, y - h * 0.45, w * 0.06, h * 0.22, 0.1, 0, TAU); c.fill();
+        c.restore();
+        goldBand(c, x - w * 0.24, y - h * 0.08, w * 0.48, h * 0.08);
+        goldBand(c, x - w * 0.33, y - h * 0.84, w * 0.66, h * 0.06);
+        goldDome(c, x, y - h * 0.8, w * 0.7, h * 0.42, rnd, 0.2);
+      }
+      function phCasket(c, x, y, w, rnd, gemFrac) { // an open ebony casket inlaid with ivory and gold, overflowing
+        const h = w * 0.5, bx = x - w / 2, by = y - h;
+        c.fillStyle = lgrad(c, 0, by - h * 0.9, 0, by, ['#6a1410', '#3a0a06']); // the lid, open behind, red inside
+        c.beginPath(); c.moveTo(bx + w * 0.04, by); c.lineTo(bx + w * 0.1, by - h * 0.85); c.lineTo(bx + w * 0.9, by - h * 0.85); c.lineTo(bx + w * 0.96, by); c.closePath(); c.fill();
+        c.strokeStyle = M[1]; c.lineWidth = Math.max(0.7, w * 0.025); c.stroke();
+        goldDome(c, x, by + h * 0.05, w * 0.92, h * 1.0, rnd, gemFrac === undefined ? 0.25 : gemFrac);
+        c.fillStyle = lgrad(c, 0, by, 0, y, ['#2a1608', '#120802']); // ebony
+        c.fillRect(bx, by, w, h);
+        for (let k = 0; k < 4; k++) { // ivory panels with a lapis and carnelian rosette
+          const px = bx + w * (0.06 + k * 0.23), pw = w * 0.2;
+          c.fillStyle = INLAY.ivory; c.fillRect(px, by + h * 0.18, pw, h * 0.6);
+          c.fillStyle = k % 2 ? INLAY.carn : INLAY.lapis; circle(c, px + pw / 2, by + h * 0.48, pw * 0.25); c.fill();
+          c.fillStyle = M[1]; circle(c, px + pw / 2, by + h * 0.48, pw * 0.1); c.fill();
+        }
+        goldBand(c, bx - w * 0.02, by - h * 0.04, w * 1.04, h * 0.12);
+        goldBand(c, bx - w * 0.02, y - h * 0.12, w * 1.04, h * 0.1);
+        c.fillStyle = lgrad(c, 0, y - h * 0.05, 0, y + h * 0.05, M); c.fillRect(bx, y - h * 0.04, w * 0.1, h * 0.08); c.fillRect(bx + w * 0.9, y - h * 0.04, w * 0.1, h * 0.08); // gold feet
+        c.strokeStyle = '#c2321f'; c.lineWidth = Math.max(0.6, w * 0.02); // a necklace spilling over the edge
+        c.beginPath(); c.moveTo(bx + w * 0.7, by); c.quadraticCurveTo(bx + w * 0.82, by + h * 0.6, bx + w * 0.95, by + h * 0.3); c.stroke();
+        c.fillStyle = M[1]; for (let k = 0; k < 5; k++) { circle(c, bx + w * (0.72 + k * 0.05), by + h * (0.12 + Math.sin(k * 0.8) * 0.3), w * 0.018); c.fill(); }
+      }
+      function phLotus(c, x, y, w, rnd) { // an alabaster lotus chalice, gold-rimmed, like Tutankhamun's « wishing cup »
+        const h = w * 1.2;
+        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, ['#cfc2a2', '#fdf8ea', '#c3b48e']);
+        c.beginPath(); c.ellipse(x, y - h * 0.04, w * 0.3, h * 0.045, 0, 0, TAU); c.fill();
+        goldBand(c, x - w * 0.3, y - h * 0.06, w * 0.6, h * 0.04);
+        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, ['#cfc2a2', '#fdf8ea', '#c3b48e']);
+        c.fillRect(x - w * 0.06, y - h * 0.45, w * 0.12, h * 0.4);
+        c.beginPath(); c.moveTo(x - w * 0.08, y - h * 0.45);
+        c.bezierCurveTo(x - w * 0.45, y - h * 0.55, x - w * 0.46, y - h * 0.9, x - w * 0.4, y - h);
+        c.lineTo(x + w * 0.4, y - h); c.bezierCurveTo(x + w * 0.46, y - h * 0.9, x + w * 0.45, y - h * 0.55, x + w * 0.08, y - h * 0.45); c.fill();
+        for (let k = -2; k <= 2; k++) { // inlaid blue petals edged with gold
+          c.fillStyle = 'rgba(29, 63, 168, 0.55)';
+          c.beginPath(); c.moveTo(x + k * w * 0.03, y - h * 0.47); c.quadraticCurveTo(x + k * w * 0.16 - w * 0.04, y - h * 0.74, x + k * w * 0.16, y - h * 0.92); c.quadraticCurveTo(x + k * w * 0.16 + w * 0.04, y - h * 0.74, x + k * w * 0.03, y - h * 0.47); c.fill();
+        }
+        goldBand(c, x - w * 0.41, y - h * 1.02, w * 0.82, h * 0.05);
+        goldDome(c, x, y - h * 1.0, w * 0.72, h * 0.3, rnd, 0.3);
+      }
+      function phCollar(c, x, y, w, rnd) { // a broad usekh collar laid on a mound of gold
+        goldDome(c, x, y, w, w * 0.28, rnd, 0.1);
+        const cy = y - w * 0.22;
+        const bands = ['gold', 'lapis', 'gold', 'carn', 'gold', 'turq', 'gold', 'lapis'];
+        for (let k = bands.length - 1; k >= 0; k--) {
+          const r = w * (0.16 + k * 0.042);
+          c.fillStyle = bands[k] === 'gold' ? lgrad(c, x - r, 0, x + r, 0, M) : INLAY[bands[k]];
+          c.beginPath(); c.ellipse(x, cy, r, r * 0.5, 0, 0, Math.PI); c.lineTo(x - r, cy); c.fill();
+        }
+        c.fillStyle = '#2a1608'; c.beginPath(); c.ellipse(x, cy, w * 0.15, w * 0.07, 0, 0, Math.PI); c.fill();
+        c.fillStyle = M[1]; // drop pendants on the outer edge
+        for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI; const r = w * 0.5; c.beginPath(); c.ellipse(x + Math.cos(a) * r, cy + Math.sin(a) * r * 0.5 + w * 0.015, w * 0.022, w * 0.035, 0, 0, TAU); c.fill(); }
+        for (const s of [-1, 1]) { // falcon-head terminals
+          c.fillStyle = lgrad(c, 0, cy - w * 0.06, 0, cy + w * 0.04, M); c.beginPath(); c.ellipse(x + s * w * 0.48, cy - w * 0.01, w * 0.055, w * 0.045, 0, 0, TAU); c.fill();
+          c.fillStyle = INLAY.black; circle(c, x + s * w * 0.48, cy - w * 0.02, w * 0.012); c.fill();
+        }
+        sparkles(c, x, cy + w * 0.12, w * 0.4, w * 0.08, rnd, 2, w * 0.06);
+      }
+      function phIngots(c, x, y, w, rnd) { // gold ingots like those found at Amarna, stacked 3-2-1
+        const iw = w * 0.32, ih = w * 0.13;
+        for (let row = 0; row < 3; row++) {
+          for (let k = 0; k < 3 - row; k++) {
+            const ix = x + (k - (2 - row) / 2) * iw * 1.02, iy = y - (row + 1) * ih;
+            c.fillStyle = lgrad(c, 0, iy, 0, iy + ih, M);
+            c.beginPath(); c.moveTo(ix - iw * 0.5, iy + ih); c.lineTo(ix - iw * 0.4, iy); c.lineTo(ix + iw * 0.4, iy); c.lineTo(ix + iw * 0.5, iy + ih); c.closePath(); c.fill();
+            c.fillStyle = 'rgba(255, 255, 230, 0.6)'; c.fillRect(ix - iw * 0.36, iy + ih * 0.1, iw * 0.5, Math.max(0.5, ih * 0.12));
+            c.fillStyle = 'rgba(90, 55, 0, 0.5)'; c.fillRect(ix - iw * 0.08, iy + ih * 0.4, iw * 0.16, ih * 0.3); // a stamped cartouche
+          }
+        }
+        sparkles(c, x, y - ih * 2, w * 0.3, ih, rnd, 2, w * 0.08);
+      }
+      function phAnkh(c, x, y, w, rnd) { // a gold ankh inlaid with lapis, on an ebony stand
+        const h = w * 1.9;
+        c.fillStyle = lgrad(c, 0, y - h * 0.08, 0, y, ['#2a1608', '#0a0502']); c.fillRect(x - w * 0.45, y - h * 0.08, w * 0.9, h * 0.08);
+        goldBand(c, x - w * 0.45, y - h * 0.08, w * 0.9, h * 0.02);
+        const G = lgrad(c, x - w / 2, 0, x + w / 2, 0, M);
+        c.fillStyle = G;
+        c.fillRect(x - w * 0.11, y - h * 0.62, w * 0.22, h * 0.54);
+        c.fillRect(x - w * 0.46, y - h * 0.67, w * 0.92, h * 0.11);
+        c.strokeStyle = G; c.lineWidth = w * 0.18;
+        c.beginPath(); c.ellipse(x, y - h * 0.8, w * 0.22, h * 0.14, 0, 0, TAU); c.stroke();
+        c.fillStyle = INLAY.lapis; c.fillRect(x - w * 0.05, y - h * 0.58, w * 0.1, h * 0.46); c.fillRect(x - w * 0.4, y - h * 0.64, w * 0.8, h * 0.05);
+        c.fillStyle = 'rgba(255, 255, 230, 0.6)'; c.fillRect(x - w * 0.1, y - h * 0.6, w * 0.03, h * 0.5);
+      }
+      function phRings(c, x, y, w, rnd) { // two stacks of deben rings
+        const style = COIN_STYLES[pickRandomCoinStyle()] || COIN_STYLES.gold;
+        for (const s of [-1, 1]) { const rx = w * 0.24; const n = 4 + Math.floor(rnd() * 3); for (let j = 0; j < n; j++) phRing(c, x + s * w * 0.24, y - rx * 0.4 - j * rx * 0.36, rx, style); }
+      }
+      function phGemDish(c, x, y, w, rnd) { // a shallow gold dish heaped with stones
+        gemPyramid(c, x, y - w * 0.18, w * 0.8, rnd, 3);
+        c.fillStyle = lgrad(c, 0, y - w * 0.22, 0, y, M);
+        c.beginPath(); c.moveTo(x - w * 0.5, y - w * 0.2); c.quadraticCurveTo(x, y + w * 0.08, x + w * 0.5, y - w * 0.2); c.closePath(); c.fill();
+        inlayStripes(c, x - w * 0.36, y - w * 0.14, w * 0.72, w * 0.04, ['lapis', 'carn']);
+      }
+      function phBackBed(c, size, top, rowH, rnd) { // gold all the way to the back, in shadow
+        useMetal(dominantMetal());
+        c.fillStyle = lgrad(c, 0, top, 0, top + rowH, [M[4], M[3], M[2]]);
+        c.fillRect(0, top, size, rowH);
+        const n = Math.round(size / (rowH * 0.06));
+        for (let k = 0; k < n; k++) {
+          const x = rnd() * size, y = top + rnd() * rowH, r = rowH * (0.04 + rnd() * 0.03), d = (y - top) / rowH;
+          c.globalAlpha = 0.35 + d * 0.45;
+          useMetal(pickRandomCoinStyle());
+          drawWrapped(size, x, y, r * 2, (px, py) => goldRing(c, px, py, r, rnd));
+        }
+        c.globalAlpha = 1;
+      }
+      function phFrontBed(c, size, top, rowH, rnd) { // a bright drift of rings and beads at the feet of the goods
+        const n = Math.round(size / (rowH * 0.05));
+        const bits = [];
+        for (let k = 0; k < n; k++) bits.push({ x: rnd() * size, y: top + rowH * (0.84 + rnd() * 0.15), r: rowH * (0.045 + rnd() * 0.035), gem: rnd() < 0.06, m: pickRandomCoinStyle() });
+        bits.sort((a, b) => a.y - b.y);
+        for (const b of bits) drawWrapped(size, b.x, b.y, b.r * 3, (px, py) => useMetal(b.m) || b.gem ? drawItem(c, 'gem', px, py, b.r * 2.4, 0, 0.85, 'gold', false, sampleGemValue(rnd)) : goldRing(c, px, py, b.r, rnd));
+        for (let k = 0; k < size / (rowH * 1.2); k++) { const sx = rnd() * size; sparkles(c, sx, top + rowH * 0.9, 1, 1, rnd, 1, rowH * 0.07); }
+      }
+      const PH_ITEMS = [
+        { w: 0.62, p: 3, draw: phCanopic },
+        { w: 0.55, p: 2.5, draw: phCat },
+        { w: 0.95, p: 2, draw: phUshabti },
+        { w: 0.75, p: 3, draw: phFaienceJar },
+        { w: 0.85, p: 2.5, draw: phCasket },
+        { w: 0.7, p: 2, draw: phLotus },
+        { w: 1.0, p: 2.5, draw: phCollar },
+        { w: 0.85, p: 2, draw: phIngots },
+        { w: 0.45, p: 1.5, draw: phAnkh },
+        { w: 0.85, p: 1.2, draw: phRings },
+        { w: 1.0, p: 3, draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.45, rnd, 0.22) },
+        { w: 0.85, p: 1.5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 0.7, p: 0.8, draw: (c, x, y, w, rnd) => phSack(c, x, y, w * 0.9, rnd() < 0.6) },
+      ];
+      const PH_GEMS = [
+        { w: 1.0, p: 5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 1.0, p: 2.5, draw: phGemDish },
+        { w: 0.8, p: 1.5, draw: (c, x, y, w, rnd) => phCasket(c, x, y, w, rnd, 0.85) },
+        { w: 0.85, p: 2, draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.42, rnd, 0.7) },
+      ];
+      const ARR = {
+        layout: 'sanctuary', // a sarcophagus in the middle, the treasure arranged on each side
+        unit: 0.9,   // width of one stack, in item widths
+        rowH: 1.5,
+        scale: 2.2,  // the mass is drawn bigger than the grain: fewer, richer pieces
+        bg: '#2a1a05',
+        toastTidy: "⚱️ The pharaoh's tomb: the sarcophagus in the middle turns from raw stone to solid gold as the treasure is laid out around it",
+        toastHeap: '⛰️ Classic heap: everything piles up like in a money bin',
+        accentName: 'Sealed sack of gold dust',
+        accentNote: 'gold from the mines of Nubia, sealed with clay',
+        accentArt(c, w, tilt) { phSack(c, 0, w * 0.42, w * 0.78, true); },
+        items: PH_ITEMS,
+        gemItems: PH_GEMS,
+        backBed: phBackBed,
+        frontBed: phFrontBed,
+        massRow(t, size, top, rowH, unit, cols, cw, r) { furnishRow(t, size, top, rowH, r); },
+        cofferRow(t, size, top, H, cw, odd) { furnishRow(t, size, top, H / 2, odd * 7 + 1, PH_GEMS); furnishRow(t, size, top + H / 2, H / 2, odd * 7 + 2, PH_GEMS); }
+      };
+
+      // =====================================================================
+      // 🏛️ THE TIDY TREASURE — order, mass and luxury
+      //   · the pile settles into crisp terraces (a step pyramid), volume conserved
+      //   · the mass of each terrace is a solid wall of stacked treasure (ARR.massRow)
+      //   · small things never litter the surface: they melt into the mass
+      //   · the great treasures stand upright on the terraces, larger, spaced in mirror pairs
+      //     around the centre; the most precious one sits on the summit, in a beam of light
+      //   · at the foot of every riser, a row of accents (ARR.accentArt)
+      // =====================================================================
+      const layoutSelect = document.getElementById('layoutSelect');
+      state.arranged = !layoutSelect || layoutSelect.value !== 'heap';
+      if (layoutSelect) {
+        layoutSelect.addEventListener('change', () => {
+          state.arranged = layoutSelect.value !== 'heap';
+          state.textureKey = '';
+          syncLook();
+          showToast(state.arranged ? ARR.toastTidy : ARR.toastHeap);
+        });
+      }
+      // the « look » only matters in the heap (in the tidy treasure every falling thing breaks into the arranged goods)
+      function syncLook() {
+        const sel = document.getElementById('lookSelect');
+        if (!sel) return;
+        sel.disabled = state.arranged;
+        const row = sel.closest('.iou-row');
+        if (row) { row.style.opacity = state.arranged ? '0.45' : ''; row.title = state.arranged ? 'Only used with the Heap layout' : ''; }
+      }
+      syncLook();
+
+      // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
+      function stepField(nx, nz) {
+        const key = `${nx}x${nz}`;
+        if (state.stepKey === (ARR.layout === 'sanctuary' ? 's' : '') + key && state.stepF) return state.stepF;
+        const F = new Float32Array(nx * nz);
+        let sum = 0;
+        if (ARR.layout === 'sanctuary') return sanctuaryField(nx, nz);
+        for (let r = 0; r < nz; r++) {
+          for (let i = 0; i < nx; i++) {
+            const tier = Math.min(4, Math.floor((1 - Math.abs((i + 0.5) / nx - 0.5) * 2) * 5)); // a step pyramid
+            F[r * nx + i] = tier;
+            sum += tier;
+          }
+        }
+        const mean = sum / F.length;
+        let lo = Infinity;
+        let hi = -Infinity;
+        for (let i = 0; i < F.length; i++) { F[i] -= mean; lo = Math.min(lo, F[i]); hi = Math.max(hi, F[i]); }
+        const span = (nz > 1 ? 0.62 : 0.4) / DUNE_AMP;
+        for (let i = 0; i < F.length; i++) F[i] *= span / Math.max(1e-6, hi - lo);
+        state.stepF = F;
+        state.stepKey = key;
+        return F;
+      }
+      // the sanctuary: an empty alcove in the middle (for the sarcophagus), terraces climbing toward the walls
+      const ARR_GAP = 0.06; // half-width of the alcove, as a share of the vault's width
+      function sanctTier(u) {
+        const d = Math.abs(u - 0.5);
+        if (d < ARR_GAP) return -1;
+        return Math.min(3, Math.floor(((d - ARR_GAP) / (0.5 - ARR_GAP)) * 4));
+      }
+      function sanctuaryField(nx, nz) {
+        const key = `s${nx}x${nz}`;
+        const T = new Float32Array(nx * nz);
+        const k = nz > 1 ? 0.08 : 0.06; // gentle terraces, so the gold stays inside the vault
+        let sum = 0;
+        for (let r = 0; r < nz; r++) {
+          for (let i = 0; i < nx; i++) {
+            const tier = sanctTier((i + 0.5) / nx);
+            const v = tier < 0 ? 0 : 1 + k * tier;
+            T[r * nx + i] = v;
+            sum += v;
+          }
+        }
+        const mean = sum / T.length;
+        for (let i = 0; i < T.length; i++) T[i] = (T[i] / mean - 1) / DUNE_AMP; // so that 1 + DUNE_AMP·F = the shape
+        state.stepF = T;
+        state.stepKey = key;
+        return T;
+      }
+      function duneField(nx, nz) { return state.arranged ? stepField(nx, nz) : duneField0(nx, nz); }
+      function relaxPile(geom, passes) { if (!state.arranged) relaxPile0(geom, passes); }
+      function settlePool() {
+        if (!state.arranged) { settlePool0(); return; }
+        for (let k = 0; k < 30; k++) settlePool0(); // settles quickly onto the steps (no avalanches)
+      }
+
+      // ---------- the great treasures on display ----------
+      const DISPLAY_SIZE = { crown: 2.5, chest: 2.3, pyramid: 2.25, bigBag: 2.15, bag: 2.0, bigIngot: 2.1, ingot: 2.0, gem: 2.1 };
+      function isDisplay(kind, v) {
+        if (kind === 'gem') return v >= 1000;
+        return DISPLAY_SIZE[kind] !== undefined;
+      }
+      const DISPLAY_Z = 0.42;
+      // tread k (0 = lowest) covers |u − ½| ∈ ((4 − k)/10, (5 − k)/10]; the summit covers |u − ½| ≤ 0.1
+      function accentW(geom) { return geom.coinWidth * 1.25; }
+      function arrSlots(geom) {
+        const W = state.canvasWidth;
+        const key = `${W}|${geom.coinWidth}|${ARR.layout}`;
+        if (state.slotKey === key) return state.slots;
+        const sw = geom.coinWidth * 3.7;
+        const aw = (accentW(geom) * 2.1) / W;
+        const z = DISPLAY_Z;
+        if (ARR.layout === 'sanctuary') { // the most precious treasures guard the sarcophagus, the others climb toward the walls
+          const S2 = [];
+          const span = 0.5 - ARR_GAP;
+          for (let k = 0; k < 4; k++) {
+            const d0 = ARR_GAP + (span * k) / 4 + 0.008;
+            const d1 = ARR_GAP + (span * (k + 1)) / 4 - aw;
+            const n = Math.max(1, Math.min(3, Math.floor(((d1 - d0) * W) / sw)));
+            for (let j = 0; j < n; j++) {
+              const d = d0 + ((d1 - d0) * (j + 0.5)) / n;
+              S2.push({ x: W * (0.5 - d), z, tier: k }, { x: W * (0.5 + d), z, tier: k });
+            }
+          }
+          state.slots = S2;
+          state.slotKey = key;
+          return S2;
+        }
+        const S = [{ x: W / 2, z, tier: 4 }];
+        if (0.1 * W > sw * 1.6) { S.push({ x: W * (0.5 - 0.068), z, tier: 4 }, { x: W * (0.5 + 0.068), z, tier: 4 }); }
+        for (let k = 3; k >= 0; k--) {
+          const d0 = (4 - k) / 10 + aw;
+          const d1 = (5 - k) / 10 - 0.008;
+          const room = (d1 - d0) * W;
+          const n = Math.max(1, Math.min(3, Math.floor(room / sw)));
+          for (let j = 0; j < n; j++) {
+            const d = d0 + ((d1 - d0) * (j + 0.5)) / n;
+            S.push({ x: W * (0.5 - d), z, tier: k }, { x: W * (0.5 + d), z, tier: k });
+          }
+        }
+        state.slots = S;
+        state.slotKey = key;
+        return S;
+      }
+      function slotFor(v) { // the first slot (most prestigious first) that is free or holds a lesser treasure
+        const S = state.slots || [];
+        for (let i = 0; i < S.length; i++) {
+          const occ = state.surfaceItems.find((it) => it.disp && it.slot === i);
+          if (!occ || occ.v < v) return i;
+        }
+        return -1;
+      }
+      function dressDisplay(it, slot) {
+        it.disp = true;
+        it.keep = true;
+        it.star = true;
+        it.slot = slot;
+        it.tx = state.slots[slot].x;
+        it.tz = state.slots[slot].z;
+        it.rot = 0;
+        it.tilt = it.kind === 'gem' ? 0.95 : 0.9;
+        it.size = DISPLAY_SIZE[it.kind] || 1.5;
+        it.embed = -0.06;
+        it.from = undefined;
+        it.alpha = 1;
+      }
+      function placeDisplay(x, z, v, kind, styleKey, geom, is3d) {
+        const S = arrSlots(geom);
+        const s0 = slotFor(v);
+        if (s0 < 0) return null;
+        // the lesser treasures move one place down the hierarchy; the last one is buried
+        let carry = null;
+        for (let i = s0; i < S.length; i++) {
+          const occ = state.surfaceItems.find((it) => it.disp && it.slot === i);
+          if (carry) { carry.slot = i; carry.tx = S[i].x; carry.tz = S[i].z; }
+          if (!occ) { carry = null; break; }
+          carry = occ;
+        }
+        if (carry) {
+          const k = state.surfaceItems.indexOf(carry);
+          if (k >= 0) state.surfaceItems.splice(k, 1);
+          if (state.hoveredItem === carry) state.hoveredItem = null;
+        }
+        if (is3d) addSurfaceItem0(x, z, v, kind, styleKey, geom); else addSurfaceItem0(x, v, kind, styleKey, geom);
+        const it = state.surfaceItems[state.surfaceItems.length - 1];
+        dressDisplay(it, s0);
+        // the summit's treasure is drawn first in the list so the light beam finds it
+        return it;
+      }
+      // small things melt into the mass; a hidden placeholder keeps the engine's « last item » logic happy
+      function pushGhost(v, kind) {
+        state.surfaceItems.push({ x: -9999, z: 0.5, h: -9, v, kind, styleKey: 'gold', rot: 0, tilt: 1, size: 0.01, alpha: 0, embed: 0, ghost: true });
+      }
+      function addSurfaceItem(...a) {
+        const is3d = a.length >= 6;
+        if (!state.arranged) { addSurfaceItem0(...a); return; }
+        state.surfaceItems = state.surfaceItems.filter((it) => !it.ghost);
+        const [x, z, v, kind, styleKey, geom] = is3d ? a : [a[0], DISPLAY_Z, a[1], a[2], a[3], a[4]];
+        if (kind === 'accent' || !isDisplay(kind, v) || !placeDisplay(x, z, v, kind, styleKey, geom, is3d)) {
+          pushGhost(v, kind);
+          if (kind !== 'accent' && kind !== 'dust' && !state.heist) spawnMorph(x, z, v, kind, styleKey);
+        }
+      }
+      // nothing bursts in the tidy treasure: big things stand whole, small things melt into the mass
+      function shouldBurst(kind, v) { return state.arranged ? false : shouldBurst0(kind, v); }
+      function spawnRollers(coin, geom, n, isGem) { if (!state.arranged) spawnRollers0(coin, geom, n, isGem); }
+
+      // falling great treasures aim straight at the place waiting for them
+      function spawnNextCoin(geom) {
+        const n0 = state.fallingCoins.length;
+        spawnNextCoin0(geom);
+        if (!state.arranged || state.fallingCoins.length === n0) return;
+        const c = state.fallingCoins[state.fallingCoins.length - 1];
+        if (ARR.layout === 'sanctuary') { // nothing falls on the sarcophagus: everything lands beside it
+          const W = state.canvasWidth;
+          const half = ARR_GAP * W + geom.coinWidth;
+          if (Math.abs(c.x - W / 2) < half) c.x = W / 2 + (c.x < W / 2 ? -1 : 1) * (half + Math.random() * geom.coinWidth * 3);
+        }
+        if (!isDisplay(c.kind, c.v)) return;
+        arrSlots(geom);
+        const s = slotFor(c.v);
+        if (s < 0) return;
+        c.x = state.slots[s].x;
+        if (c.z !== undefined) c.z = state.slots[s].z;
+        c.vx = 0;
+        c.wobbleAmp = 0;
+        c.vRot *= 0.2;
+        c.rot *= 0.2;
+      }
+
+      // ---------- every frame: glide the treasures to their places, keep the accents at the risers ----------
+      function accentSpots(geom) {
+        const W = state.canvasWidth;
+        const aw = accentW(geom) / W;
+        const S = [];
+        if (ARR.layout === 'sanctuary') { // at the foot of each riser, on the lower terrace
+          const span = 0.5 - ARR_GAP;
+          for (let k = 1; k < 4; k++) {
+            const d0 = ARR_GAP + (span * k) / 4;
+            for (const j of [0.55, 1.6]) S.push({ x: W * (0.5 - d0 + aw * j), z: DISPLAY_Z }, { x: W * (0.5 + d0 - aw * j), z: DISPLAY_Z });
+          }
+          return S;
+        }
+        for (let k = 0; k < 4; k++) {
+          const d0 = (4 - k) / 10;
+          for (const j of [0.55, 1.6]) {
+            S.push({ x: W * (0.5 - d0 - aw * j), z: DISPLAY_Z }, { x: W * (0.5 + d0 + aw * j), z: DISPLAY_Z });
+          }
+        }
+        return S;
+      }
+      function updateSurfaceItems(geom) {
+        const is3d = geom.nz !== undefined;
+        if (state.surfaceItems.some((it) => it.ghost)) state.surfaceItems = state.surfaceItems.filter((it) => !it.ghost);
+        if (!state.arranged) {
+          if (state.surfaceItems.some((it) => it.accent || it.disp)) {
+            state.surfaceItems = state.surfaceItems.filter((it) => !it.accent);
+            state.surfaceItems.forEach((it) => { if (it.disp) { it.disp = false; it.star = false; it.keep = false; } });
+          }
+          updateSurfaceItems0(geom);
+          return;
+        }
+        arrSlots(geom);
+        state.surfaceItems.forEach((it) => {
+          if (!it.disp) return;
+          if (state.slots[it.slot]) { it.tx = state.slots[it.slot].x; it.tz = state.slots[it.slot].z; }
+          it.x += (it.tx - it.x) * 0.12;
+          if (is3d && it.z !== undefined) it.z += (it.tz - it.z) * 0.12;
+        });
+        // treasures that are not on display (heap leftovers) are tidied away
+        if (state.surfaceItems.some((it) => !it.disp && !it.accent)) state.surfaceItems = state.surfaceItems.filter((it) => it.disp || it.accent);
+        // the accents appear once the terraces have formed
+        const h = state.heightMap;
+        let sum = 0;
+        for (let i = 0; i < h.length; i++) sum += h[i];
+        const level = h.length ? sum / h.length : 0;
+        const spots = accentSpots(geom);
+        const have = state.surfaceItems.filter((it) => it.accent).length;
+        if (level > 0.08 && have < spots.length && !state.heist) {
+          state.surfaceItems = state.surfaceItems.filter((it) => !it.accent);
+          spots.forEach((p, k) => {
+            if (is3d) addSurfaceItem0(p.x, p.z, 0, 'accent', 'gold', geom); else addSurfaceItem0(p.x, 0, 'accent', 'gold', geom);
+            const it = state.surfaceItems[state.surfaceItems.length - 1];
+            it.accent = true;
+            it.keep = true;
+            it.rot = 0;
+            it.tilt = 0.9;
+            it.size = 1.05 + (k % 3) * 0.04;
+            it.embed = 0;
+            state.surfaceItems.unshift(state.surfaceItems.pop()); // drawn behind the treasures
+          });
+        } else if (level < 0.03 && have) {
+          state.surfaceItems = state.surfaceItems.filter((it) => !it.accent);
+        }
+        // the summit's treasure first, so the beam of light finds it
+        const top = state.surfaceItems.findIndex((it) => it.disp && it.slot === 0);
+        if (top > 0) state.surfaceItems.unshift(state.surfaceItems.splice(top, 1)[0]);
+        updateSurfaceItems0(geom);
+      }
+      // at the end, the gallery is complete (even after « Fill all »)
+      function showcaseBigItems() {
+        if (!state.arranged) { showcaseBigItems0(); return; }
+        const geom = getVaultGeometry();
+        const S = arrSlots(geom);
+        if (state.surfaceItems.some((it) => it.disp)) return;
+        const big = [...state.planCounts.entries()].filter(([d]) => d > 0).sort((a, b) => b[0] - a[0]);
+        let placed = 0;
+        for (const [d, cnt] of big) {
+          const kind = itemKind(d);
+          if (!isDisplay(kind, d)) continue;
+          for (let k = 0; k < cnt && placed < S.length; k++, placed++) {
+            const p = S[placed];
+            if (geom.nz !== undefined) addSurfaceItem(p.x, p.z, d, kind, pickRandomCoinStyle(), geom);
+            else addSurfaceItem(p.x, d, kind, pickRandomCoinStyle(), geom);
+          }
+        }
+      }
+      // the light of glory on the summit: soft while the treasure grows, full when it is complete
+      function drawGlory(geom) {
+        if (!state.arranged) { drawGlory0(geom); return; }
+        const star = ARR.layout === 'sanctuary'
+          ? (state.sarcoPos ? { x: state.sarcoPos.x, y: state.sarcoPos.top + state.sarcoPos.H * 0.2, fixed: true } : null)
+          : state.surfaceItems.find((it) => it.disp && it.slot === 0);
+        const done = state.isCompleted && !state.impossible;
+        const want = star ? (done ? 1 : (ARR.layout === 'sanctuary' ? 0.15 : 0.4)) : 0;
+        state.gloryT = (state.gloryT || 0) + (want - (state.gloryT || 0)) * 0.03;
+        if (!star || state.gloryT < 0.01) return;
+        const p = star.fixed ? star : pItemPos(star, geom);
+        const t = performance.now() / 1000;
+        const a = state.gloryT * (0.8 + 0.2 * Math.sin(t * 1.5));
+        const wTop = geom.coinWidth * 0.8;
+        const wBot = geom.coinWidth * 3.4;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createLinearGradient(0, 0, 0, p.y);
+        g.addColorStop(0, 'rgba(255, 230, 160, 0)');
+        g.addColorStop(1, `rgba(255, 215, 120, ${0.3 * a})`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(p.x - wTop, 0); ctx.lineTo(p.x + wTop, 0); ctx.lineTo(p.x + wBot, p.y); ctx.lineTo(p.x - wBot, p.y);
+        ctx.closePath();
+        ctx.fill();
+        const r = geom.coinWidth * 3.6;
+        const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        hg.addColorStop(0, `rgba(255, 235, 170, ${0.5 * a})`);
+        hg.addColorStop(1, 'rgba(255, 200, 100, 0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+        ctx.fillStyle = `rgba(255, 245, 210, ${0.8 * a})`;
+        for (let k = 0; k < 14; k++) {
+          const f = ((t * 0.08 + k * 0.071) % 1);
+          ctx.globalAlpha = Math.sin(f * Math.PI);
+          ctx.beginPath(); ctx.arc(p.x + Math.sin(t + k * 2.3) * (wTop + (wBot - wTop) * f) * 0.7, f * p.y, 1.1, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+      // accents have their own art, name and tooltip
       function drawItemArt(c, kind, w, tilt, styleKey, value) {
+        if (kind === 'accent') { ARR.accentArt(c, w, tilt); return; }
+        drawItemArt0(c, kind, w, tilt, styleKey, value);
+      }
+      SPRITE_EXTENT.accent = 0.9;
+      function typeLabelFor(v, kind) { return kind === 'accent' ? ARR.accentName : typeLabelFor0(v, kind); }
+      function handlePointerMove(cx, cy) {
+        handlePointerMove0(cx, cy);
+        const it = state.hoveredItem;
+        if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
+      }
+
+      // ---------- inside the treasure: the mass ----------
+      function drawWrapped(size, x, y, reach, fn) {
+        for (const dx of [0, -size, size]) {
+          if (dx && (x + dx < -reach || x + dx > size + reach)) continue;
+          for (const dy of [0, -size, size]) {
+            if (dy && (y + dy < -reach || y + dy > size + reach)) continue;
+            fn(x + dx, y + dy);
+          }
+        }
+      }
+      function makePileTile(cw, zoom) {
+        if (!state.arranged) return makePileTile0(cw, zoom);
+        cw = Math.max(6, cw) * ARR.scale; // the mass is drawn bigger than the grain: fewer, richer pieces
+        const dpr = Math.min(3, state.dpr * zoom);
+        const unit = cw * ARR.unit;                   // width of one stack / slab
+        const cols = Math.max(4, Math.round(Math.min(1100, Math.max(420, cw * 16)) / unit));
+        const size = cols * unit;
+        const rows = Math.max(4, Math.round(size / (cw * ARR.rowH)));
+        const rowH = size / rows;
+        const tile = document.createElement('canvas');
+        tile.width = Math.round(size * dpr);
+        tile.height = Math.round(size * dpr);
+        const t = tile.getContext('2d');
+        t.scale(dpr, dpr);
+        t.fillStyle = ARR.bg;
+        t.fillRect(0, 0, size, size);
+        const savedZoom = state.renderZoom;
+        state.renderZoom = dpr / state.dpr;
+        const mixP = parseFloat(mixSelect.value) || 0.5;
+        let r = 0;
+        while (r < rows) {
+          const coffer = state.mode === 'gems' || (state.mode === 'mixed' && Math.random() < mixP);
+          if (coffer && r + 2 <= rows) {
+            ARR.cofferRow(t, size, r * rowH, rowH * 2, cw, (r >> 1) % 2 === 1);
+            r += 2;
+            continue;
+          }
+          ARR.massRow(t, size, r * rowH, rowH, unit, cols, cw, r);
+          r++;
+        }
+        state.renderZoom = savedZoom;
+        const pattern = ctx.createPattern(tile, 'repeat');
+        try {
+          if (pattern.setTransform && typeof DOMMatrix !== 'undefined') pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
+        } catch (e) { /* older browser */ }
+        return pattern;
+      }
+
+      // In the tidy treasure, gold never forms a mound where it lands: every deposit is laid out over the
+      // whole terraced shape at once (and a debt lowers every terrace a little). Volume conserved.
+      function depositMaterial(...a) {
+        if (!state.arranged) { depositMaterial0(...a); return; }
+        const geom = a[a.length - 1];
+        const value = a[a.length - 2];
+        ensureHeightMap(geom);
+        const h = state.heightMap;
+        const n = h.length;
+        let amount = (value / state.targetAmount) * n;
+        if (state.pileDebt > 0) {
+          const pay = Math.min(state.pileDebt, amount);
+          state.pileDebt -= pay;
+          amount -= pay;
+          if (amount <= 0) return;
+        }
+        const nx = state.hmNX || n;
+        const F = duneField(nx, Math.max(1, Math.round(n / nx)));
+        let sw = 0;
+        for (let i = 0; i < n; i++) sw += 1 + DUNE_AMP * F[i];
+        for (let i = 0; i < n; i++) h[i] += (amount * (1 + DUNE_AMP * F[i])) / sw;
+      }
+      function removeMaterial(...a) {
+        if (!state.arranged) { removeMaterial0(...a); return; }
+        const geom = a[a.length - 1];
+        const value = a[a.length - 2];
+        ensureHeightMap(geom);
+        const h = state.heightMap;
+        const n = h.length;
+        let left = (value / state.targetAmount) * n;
+        let total = 0;
+        for (let i = 0; i < n; i++) total += h[i];
+        if (total > 0) {
+          const f = Math.min(1, left / total);
+          for (let i = 0; i < n; i++) h[i] *= 1 - f;
+          left -= Math.min(left, total);
+        }
+        if (left > 1e-9) state.pileDebt += left;
+      }
+
+
+      // ---------- a furnished row: a low bed of gold, with a varied line of objects standing on it ----------
+      // ARR.items = [{ w (width in rowH), p (weight), draw(c, x, baseY, w, rnd) }]; ARR.bed(c, size, top, rowH, rnd)
+      function pickFurnish(rnd, prev, items) {
+        items = items || ARR.items;
+        let tot = 0;
+        for (const it of items) if (it !== prev) tot += it.p;
+        let u = rnd() * tot;
+        for (const it of items) { if (it === prev) continue; u -= it.p; if (u <= 0) return it; }
+        return items[0];
+      }
+      // ---------- metal styles: every object of the tidy treasure takes one of the chosen metals ----------
+      const METAL_PAL = {
+        gold:     ['#fff6c2', '#f5c935', '#b8820f', '#5c3d04', '#2e1e02'],
+        electrum: ['#fffbea', '#e6dc9c', '#ad9e55', '#585026', '#28240e'],
+        silver:   ['#ffffff', '#d9dfe7', '#8d98a6', '#454e5a', '#1d2229'],
+        bronze:   ['#ffd9b0', '#d4884a', '#8f4a1c', '#4a220a', '#211006'],
+        emerald:  ['#e2fbef', '#3ad9a0', '#0f7a5a', '#064a37', '#02261c'],
+        faience:  ['#e6fffb', '#34cfc0', '#11908a', '#06464d', '#022428'],
+        brass:    ['#f8eeb8', '#c9a945', '#83692a', '#4a3c12', '#211a06'],
+      };
+      function useMetal(k) {
+        const cs = COIN_STYLES[k];
+        M = METAL_PAL[k] || (cs ? [cs.face[0], cs.face[1], cs.face[2], cs.edge, '#111'] : METAL_PAL.gold);
+      }
+      function dominantMetal() { return state.selectedStyles.includes('gold') || !state.selectedStyles.length ? 'gold' : state.selectedStyles[0]; }
+      function furnishRow(t, size, top, rowH, r, items) {
+        items = items || ARR.items;
+        const rnd = pRand(r * 977 + 13 + Math.floor(Math.random() * 1e5));
+        ARR.backBed(t, size, top, rowH, rnd);   // gold all the way back: no bare shelf
+        const base = top + rowH * 0.97;
+        let x = rnd() * rowH * 0.4;
+        let prev = null;
+        const placed = [];
+        while (x < size - rowH * 0.25) {
+          const it = pickFurnish(rnd, prev, items);
+          prev = it;
+          const w = it.w * rowH * (0.9 + rnd() * 0.2);
+          if (x + w > size + w * 0.4) break; // keep the seam clean
+          placed.push({ it, x: x + w / 2, w, seed: Math.floor(rnd() * 1e6), dy: rnd() * rowH * 0.06, metal: pickRandomCoinStyle() });
+          x += w * (0.84 + rnd() * 0.12);
+        }
+        for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
+        ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
+        useMetal('gold');
+      }
+      // a shining pyramid of small gems, as the jewellers stack them
+      function gemPyramid(c, x, y, w, rnd, rows) {
+        rows = rows || 4 + Math.floor(rnd() * 2);
+        const s = w / (rows * 0.92 + 0.3);
+        const glow = c.createRadialGradient(x, y - s * rows * 0.35, s * 0.2, x, y - s * rows * 0.3, w * 0.7);
+        glow.addColorStop(0, 'rgba(255, 245, 200, 0.35)');
+        glow.addColorStop(1, 'rgba(255, 245, 200, 0)');
+        c.fillStyle = glow;
+        c.fillRect(x - w * 0.7, y - w * 0.9, w * 1.4, w);
+        for (let row = rows - 1; row >= 0; row--) {
+          const n = rows - row;
+          for (let k = 0; k < n; k++) {
+            const gx = x + (k - (n - 1) / 2) * s * 0.92 + (rnd() - 0.5) * s * 0.1;
+            const gy = y - s * 0.4 - row * s * 0.5;
+            drawItem(c, 'gem', gx, gy, s * 1.35, (rnd() - 0.5) * 0.5, 0.85, 'gold', false, sampleGemValue(rnd));
+          }
+        }
+        sparkles(c, x, y - s * rows * 0.3, w * 0.45, s * rows * 0.35, rnd, 3 + Math.floor(rnd() * 3), s * 0.5);
+      }
+      function sampleGemValue(rnd) {
+        if (!sampleGemValue.keys) sampleGemValue.keys = Object.keys(GEMS).map(Number).filter((v) => v > 0 && v <= 100000);
+        const keys = sampleGemValue.keys;
+        return keys[Math.floor(rnd() * keys.length)];
+      }
+      function sparkles(c, x, y, rx, ry, rnd, n, r) { // little four-pointed glints
+        c.fillStyle = 'rgba(255, 255, 240, 0.9)';
+        for (let k = 0; k < n; k++) {
+          const sx = x + (rnd() * 2 - 1) * rx, sy = y + (rnd() * 2 - 1) * ry, q = r * (0.5 + rnd() * 0.7);
+          c.beginPath(); c.moveTo(sx, sy - q); c.lineTo(sx + q * 0.18, sy - q * 0.18); c.lineTo(sx + q, sy); c.lineTo(sx + q * 0.18, sy + q * 0.18);
+          c.lineTo(sx, sy + q); c.lineTo(sx - q * 0.18, sy + q * 0.18); c.lineTo(sx - q, sy); c.lineTo(sx - q * 0.18, sy - q * 0.18); c.closePath(); c.fill();
+        }
+      }
+
+      // ---------- in the tidy treasure, whatever lands cracks open and turns into one of the arranged goods ----------
+      state.morphs = [];
+      function spawnMorph(x, z, v, kind, styleKey) {
+        if (state.morphs.length > 26) state.morphs.shift();
+        const gemy = kind === 'gem';
+        const list = gemy && ARR.gemItems ? ARR.gemItems : ARR.items;
+        const it = pickFurnish(Math.random, null, list);
+        state.morphs.push({ x, z, v, kind, styleKey, it, seed: Math.floor(Math.random() * 1e6), t0: performance.now(), dir: Math.random() < 0.5 ? -1 : 1 });
+      }
+      function drawMorphs(geom) {
+        if (!state.morphs.length) return;
+        const now = performance.now();
+        state.morphs = state.morphs.filter((m) => now - m.t0 < 1100);
+        const c = ctx;
+        for (const m of state.morphs) {
+          const p = (now - m.t0) / 1100;
+          const sp = surfacePos(m.x, m.z === undefined ? 0.5 : m.z, geom);
+          const cw = geom.coinWidth * (sp.sc || 1);
+          const sx = sp.sx, sy = sp.sy;
+          c.save();
+          // 1) the falling piece shivers, cracks and flies apart
+          if (p < 0.28) {
+            const q = p / 0.28;
+            c.globalAlpha = 1 - q * q;
+            const sh = Math.sin(p * 120) * cw * 0.06 * q;
+            drawItem(c, m.kind, sx + sh, sy - cw * 0.35, cw * (m.kind === 'gem' ? 0.9 : 1.1), 0, 1, m.styleKey || 'gold', false, m.v);
+          }
+          if (p > 0.12 && p < 0.7) {
+            const q = (p - 0.12) / 0.58;
+            const rnd = pRand(m.seed);
+            c.globalAlpha = 1 - q;
+            const gem = m.kind === 'gem';
+            for (let k = 0; k < 7; k++) {
+              const a = -Math.PI * (0.1 + 0.8 * rnd()), sp2 = cw * (0.8 + rnd() * 1.2);
+              const fx = sx + Math.cos(a) * sp2 * q * (rnd() < 0.5 ? -1 : 1);
+              const fy = sy - cw * 0.35 + Math.sin(a) * sp2 * q + cw * 2.2 * q * q;
+              const fr = cw * (0.1 + rnd() * 0.12);
+              c.fillStyle = gem ? ['#fca5a5', '#93c5fd', '#86efac', '#fde68a'][k % 4] : ['#fff3b0', '#f2c230', '#d4a017'][k % 3];
+              c.beginPath(); c.moveTo(fx, fy - fr); c.lineTo(fx + fr * 0.8, fy + fr * 0.6); c.lineTo(fx - fr * 0.7, fy + fr * 0.4); c.closePath(); c.fill();
+            }
+            if (q < 0.5) { // flash
+              c.globalAlpha = (0.5 - q) * 1.4;
+              const g = c.createRadialGradient(sx, sy - cw * 0.35, 0, sx, sy - cw * 0.35, cw * 1.4);
+              g.addColorStop(0, 'rgba(255, 250, 220, 0.9)');
+              g.addColorStop(1, 'rgba(255, 220, 120, 0)');
+              c.fillStyle = g;
+              c.fillRect(sx - cw * 1.5, sy - cw * 1.9, cw * 3, cw * 3);
+            }
+          }
+          // 2) the new object rises out of the burst, shines, then settles into the mass
+          if (p > 0.16) {
+            const q = Math.min(1, (p - 0.16) / 0.3);
+            const ease = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); // ease-out-back
+            const sink = p > 0.72 ? (p - 0.72) / 0.28 : 0;
+            const w = geom.coinWidth * ARR.scale * ARR.rowH * m.it.w * (sp.sc || 1) * 0.8;
+            c.globalAlpha = 1 - sink * sink;
+            c.translate(sx, sy + w * 0.35 * sink);
+            c.scale(Math.max(0.01, ease), Math.max(0.01, ease));
+            useMetal(m.styleKey || 'gold');
+            m.it.draw(c, 0, 0, w, pRand(m.seed));
+            useMetal('gold');
+            if (q > 0.6 && sink < 0.5) sparkles(c, 0, -w * 0.5, w * 0.5, w * 0.4, pRand(m.seed + Math.floor(p * 12)), 2, w * 0.12);
+          }
+          c.restore();
+        }
+      }
+
+      // ---------- ⚱️ The sarcophagus in the middle of the tomb: raw stone that turns to solid gold as the tomb fills ----------
+      // p = how full the tomb is (0 → 1). Stages:
+      //   0.00–0.25  a rough block of granite is carved away to reveal the figure of the king
+      //   0.15–0.45  the stone is polished; incised lines appear (collar, crossed arms, wings, hieroglyphs)
+      //   0.30–0.55  paint: blue stripes on the headdress, a coloured collar, a column of hieroglyphs
+      //   0.50–0.95  gold leaf climbs from the feet to the head; the face (the funerary mask) is gilded last
+      //   1.00       solid gold, inlaid with lapis lazuli, carnelian and turquoise, glowing
+      const smooth01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      function sarcoOutline(W, H) {
+        const P = new Path2D();
+        P.moveTo(0, -H);
+        P.bezierCurveTo(W * 0.2, -H, W * 0.3, -H * 0.985, W * 0.33, -H * 0.95);  // top of the headdress
+        P.lineTo(W * 0.5, -H * 0.8);                                              // the lappets of the nemes
+        P.lineTo(W * 0.5, -H * 0.7);                                              // shoulders
+        P.bezierCurveTo(W * 0.5, -H * 0.5, W * 0.38, -H * 0.3, W * 0.34, -H * 0.16);
+        P.bezierCurveTo(W * 0.33, -H * 0.1, W * 0.3, -H * 0.06, W * 0.22, -H * 0.05); // the feet
+        P.quadraticCurveTo(0, -H * 0.035, -W * 0.22, -H * 0.05);
+        P.bezierCurveTo(-W * 0.3, -H * 0.06, -W * 0.33, -H * 0.1, -W * 0.34, -H * 0.16);
+        P.bezierCurveTo(-W * 0.38, -H * 0.3, -W * 0.5, -H * 0.5, -W * 0.5, -H * 0.7);
+        P.lineTo(-W * 0.5, -H * 0.8);
+        P.lineTo(-W * 0.33, -H * 0.95);
+        P.bezierCurveTo(-W * 0.3, -H * 0.985, -W * 0.2, -H, 0, -H);
+        P.closePath();
+        return P;
+      }
+      // the details of the figure; mode 'stone' (incised + painted) or 'gold' (gold with inlays)
+      function sarcoDetails(c, W, H, mode, incise, paint) {
+        const gold = mode === 'gold';
+        const line = gold ? 'rgba(90, 55, 5, 0.85)' : `rgba(40, 30, 20, ${0.55 * incise})`;
+        const lw = Math.max(0.7, W * 0.012);
+        c.lineWidth = lw;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        // the nemes headdress: stripes on the lappets
+        const nemes = new Path2D();
+        nemes.moveTo(-W * 0.33, -H * 0.95); nemes.lineTo(-W * 0.5, -H * 0.8); nemes.lineTo(-W * 0.5, -H * 0.72); nemes.lineTo(-W * 0.24, -H * 0.72);
+        nemes.lineTo(-W * 0.24, -H * 0.9); nemes.lineTo(W * 0.24, -H * 0.9); nemes.lineTo(W * 0.24, -H * 0.72); nemes.lineTo(W * 0.5, -H * 0.72);
+        nemes.lineTo(W * 0.5, -H * 0.8); nemes.lineTo(W * 0.33, -H * 0.95); nemes.closePath();
+        c.save();
+        c.clip(nemes);
+        const stripeA = gold ? 'rgba(30, 58, 160, 0.95)' : `rgba(30, 58, 138, ${0.85 * paint})`;
+        for (let k = 0; k < 9; k++) {
+          const y = -H * (0.95 - k * 0.026);
+          if (k % 2) { c.fillStyle = stripeA; c.fillRect(-W * 0.55, y, W * 1.1, H * 0.013); }
+          else if (incise > 0.05 || gold) { c.strokeStyle = line; c.beginPath(); c.moveTo(-W * 0.55, y); c.lineTo(W * 0.55, y); c.stroke(); }
+        }
+        c.restore();
+        // the face: the funerary mask
+        const fy = -H * 0.83;
+        const face = new Path2D();
+        face.ellipse(0, fy, W * 0.19, H * 0.072, 0, 0, TAU);
+        if (gold) {
+          const fg = c.createRadialGradient(-W * 0.06, fy - H * 0.03, W * 0.02, 0, fy, W * 0.24);
+          fg.addColorStop(0, '#fff8d0');
+          fg.addColorStop(0.5, '#f2c230');
+          fg.addColorStop(1, '#9a6a08');
+          c.fillStyle = fg;
+          c.fill(face);
+        } else if (paint > 0.01) {
+          c.fillStyle = `rgba(170, 90, 50, ${0.55 * paint})`;
+          c.fill(face);
+        }
+        c.strokeStyle = line;
+        c.stroke(face);
+        // eyes outlined in kohl (lapis on the gold mask), brows, nose, mouth
+        for (const s of [-1, 1]) {
+          c.fillStyle = gold ? '#ffffff' : `rgba(240, 230, 210, ${0.8 * paint})`;
+          c.beginPath(); c.ellipse(s * W * 0.075, fy - H * 0.012, W * 0.045, H * 0.009, 0, 0, TAU); c.fill();
+          c.fillStyle = gold ? '#14245a' : `rgba(20, 15, 10, ${Math.max(incise, paint) * 0.9})`;
+          circle(c, s * W * 0.075, fy - H * 0.012, Math.max(0.6, W * 0.018)); c.fill();
+          c.strokeStyle = gold ? '#14245a' : line;
+          c.lineWidth = Math.max(0.7, W * 0.014);
+          c.beginPath(); c.moveTo(s * W * 0.03, fy - H * 0.012); c.lineTo(s * W * 0.13, fy - H * 0.014); c.lineTo(s * W * 0.16, fy - H * 0.004); c.stroke();
+          c.beginPath(); c.moveTo(s * W * 0.03, fy - H * 0.028); c.quadraticCurveTo(s * W * 0.09, fy - H * 0.04, s * W * 0.15, fy - H * 0.028); c.stroke();
+        }
+        c.strokeStyle = line;
+        c.lineWidth = lw;
+        c.beginPath(); c.moveTo(0, fy - H * 0.005); c.lineTo(-W * 0.018, fy + H * 0.025); c.lineTo(W * 0.012, fy + H * 0.027); c.stroke();
+        c.beginPath(); c.moveTo(-W * 0.05, fy + H * 0.045); c.quadraticCurveTo(0, fy + H * 0.052, W * 0.05, fy + H * 0.045); c.stroke();
+        // the false beard
+        const beard = new Path2D();
+        beard.moveTo(-W * 0.035, fy + H * 0.07); beard.lineTo(W * 0.035, fy + H * 0.07); beard.lineTo(W * 0.03, fy + H * 0.13); beard.quadraticCurveTo(0, fy + H * 0.14, -W * 0.03, fy + H * 0.13); beard.closePath();
+        c.fillStyle = gold ? '#1e3a8a' : `rgba(30, 58, 138, ${0.75 * paint})`;
+        c.fill(beard);
+        c.strokeStyle = line;
+        c.stroke(beard);
+        // uraeus (cobra) on the brow
+        c.fillStyle = gold ? '#e0b02a' : line;
+        c.beginPath(); c.ellipse(0, -H * 0.915, W * 0.03, H * 0.02, 0, 0, TAU); c.fill();
+        if (gold) { c.fillStyle = '#b3261e'; circle(c, 0, -H * 0.92, W * 0.012); c.fill(); }
+        // the broad collar
+        const cy = -H * 0.72;
+        const rings = ['#1e3a8a', '#b3261e', '#0f766e', '#1e3a8a', '#e0b02a'];
+        for (let k = 0; k < 5; k++) {
+          const r = W * (0.18 + k * 0.065);
+          c.lineWidth = W * 0.05;
+          c.strokeStyle = gold ? (k % 2 ? '#f5d35a' : rings[k]) : `rgba(${['30, 58, 138', '179, 38, 30', '15, 118, 110', '30, 58, 138', '200, 150, 40'][k]}, ${0.75 * paint})`;
+          if (gold || paint > 0.01) { c.beginPath(); c.ellipse(0, cy, r, r * 0.45, 0, 0.05 * Math.PI, 0.95 * Math.PI); c.stroke(); }
+          c.lineWidth = lw;
+          c.strokeStyle = line;
+          if (gold || incise > 0.05) { c.beginPath(); c.ellipse(0, cy, r + W * 0.025, (r + W * 0.025) * 0.45, 0, 0.05 * Math.PI, 0.95 * Math.PI); c.stroke(); }
+        }
+        // crossed arms holding the crook and the flail
+        const ay = -H * 0.58;
+        c.lineWidth = Math.max(1, W * 0.07);
+        c.strokeStyle = gold ? '#e8b923' : `rgba(150, 120, 90, ${0.6 * incise})`;
+        c.beginPath(); c.moveTo(-W * 0.38, -H * 0.66); c.quadraticCurveTo(-W * 0.2, ay, W * 0.12, ay - H * 0.02); c.stroke();
+        c.beginPath(); c.moveTo(W * 0.38, -H * 0.66); c.quadraticCurveTo(W * 0.2, ay + H * 0.02, -W * 0.12, ay); c.stroke();
+        c.lineWidth = lw;
+        c.strokeStyle = line;
+        c.beginPath(); c.moveTo(-W * 0.38, -H * 0.66); c.quadraticCurveTo(-W * 0.2, ay, W * 0.12, ay - H * 0.02); c.stroke();
+        // crook (blue and gold) and flail
+        c.lineWidth = Math.max(1, W * 0.035);
+        c.strokeStyle = gold ? '#1e3a8a' : `rgba(30, 58, 138, ${0.8 * paint})`;
+        c.beginPath(); c.moveTo(W * 0.08, ay - H * 0.08); c.lineTo(-W * 0.06, ay + H * 0.08); c.stroke();
+        c.beginPath(); c.arc(W * 0.11, ay - H * 0.095, W * 0.04, Math.PI * 0.9, Math.PI * 2.1); c.stroke();
+        c.beginPath(); c.moveTo(-W * 0.08, ay - H * 0.08); c.lineTo(W * 0.06, ay + H * 0.08); c.stroke();
+        for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-W * 0.08, ay - H * 0.08); c.lineTo(-W * (0.14 + k * 0.03), ay - H * (0.04 - k * 0.02)); c.stroke(); }
+        // the wings (rishi feathers) wrapped around the body
+        const wing = (y0, y1) => {
+          for (const s of [-1, 1]) {
+            for (let k = 0; k < 5; k++) {
+              const y = y0 + ((y1 - y0) * k) / 5;
+              c.beginPath(); c.moveTo(s * W * 0.06, y); c.quadraticCurveTo(s * W * 0.25, y - H * 0.025, s * W * 0.42, y - H * 0.01 + (H * 0.02 * k) / 5); c.stroke();
+            }
+          }
+        };
+        if (gold || incise > 0.05) {
+          c.lineWidth = lw;
+          c.strokeStyle = gold ? 'rgba(15, 118, 110, 0.9)' : line;
+          wing(-H * 0.48, -H * 0.36);
+          c.strokeStyle = gold ? 'rgba(179, 38, 30, 0.85)' : line;
+          wing(-H * 0.36, -H * 0.28);
+        }
+        // a column of hieroglyphs down the legs
+        const gx = 0;
+        c.fillStyle = gold ? 'rgba(20, 36, 90, 0.95)' : `rgba(30, 58, 138, ${0.8 * paint})`;
+        if (gold || paint > 0.01) c.fillRect(gx - W * 0.075, -H * 0.27, W * 0.15, H * 0.2);
+        c.strokeStyle = gold ? '#fde68a' : `rgba(250, 230, 180, ${0.9 * paint})`;
+        c.fillStyle = c.strokeStyle;
+        c.lineWidth = Math.max(0.6, W * 0.01);
+        if (gold || paint > 0.01) {
+          for (let k = 0; k < 6; k++) {
+            const y = -H * (0.255 - k * 0.032);
+            switch (k % 4) {
+              case 0: c.beginPath(); c.ellipse(gx, y, W * 0.03, H * 0.008, 0, 0, TAU); c.stroke(); break;            // mouth
+              case 1: c.beginPath(); c.moveTo(gx - W * 0.04, y); c.lineTo(gx + W * 0.04, y); c.stroke(); circle(c, gx, y - H * 0.008, W * 0.01); c.fill(); break; // sun and line
+              case 2: c.beginPath(); c.moveTo(gx - W * 0.035, y + H * 0.008); c.quadraticCurveTo(gx, y - H * 0.012, gx + W * 0.035, y + H * 0.008); c.stroke(); break; // bread loaf
+              default: c.beginPath(); c.moveTo(gx, y - H * 0.012); c.lineTo(gx, y + H * 0.01); c.moveTo(gx - W * 0.02, y - H * 0.004); c.lineTo(gx + W * 0.02, y - H * 0.004); c.stroke(); circle(c, gx, y - H * 0.016, W * 0.012); c.stroke(); // ankh
+            }
+          }
+        } else if (incise > 0.05) {
+          c.strokeStyle = line;
+          c.strokeRect(gx - W * 0.075, -H * 0.27, W * 0.15, H * 0.2);
+        }
+      }
+      function sarcoArt(c, W, H, p) {
+        const out = sarcoOutline(W, H);
+        // the dais
+        const dW = W * 1.35;
+        const dH = H * 0.045;
+        const gd = smooth01(0.55, 0.95, p);
+        const dg = c.createLinearGradient(0, -dH, 0, 0);
+        dg.addColorStop(0, gd > 0.5 ? '#f2c230' : '#9a9384');
+        dg.addColorStop(1, gd > 0.5 ? '#7a5206' : '#4a463e');
+        c.fillStyle = dg;
+        c.fillRect(-dW / 2, -dH, dW, dH + 1);
+        c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        c.fillRect(-dW / 2, -dH, dW, Math.max(1, dH * 0.12));
+        // the rough block of granite, chipped away as the tomb fills
+        const rough = 1 - smooth01(0.02, 0.28, p);
+        if (rough > 0.01) {
+          c.save();
+          c.globalAlpha = rough;
+          const rnd = pRand(4242);
+          c.beginPath();
+          const pts = [[-0.56, -0.04], [-0.6, -0.4], [-0.57, -0.78], [-0.5, -1.04], [0.0, -1.07], [0.52, -1.03], [0.6, -0.7], [0.57, -0.35], [0.58, -0.04]];
+          pts.forEach(([fx, fy], k) => { const x = fx * W + (rnd() - 0.5) * W * 0.06; const y = fy * H + (rnd() - 0.5) * H * 0.02; if (k) c.lineTo(x, y); else c.moveTo(x, y); });
+          c.closePath();
+          const bg = c.createLinearGradient(-W * 0.6, -H, W * 0.6, 0);
+          bg.addColorStop(0, '#8a8478');
+          bg.addColorStop(0.5, '#6b665c');
+          bg.addColorStop(1, '#45413a');
+          c.fillStyle = bg;
+          c.fill();
+          c.fillStyle = 'rgba(255, 255, 255, 0.12)';
+          for (let k = 0; k < 70; k++) { circle(c, (rnd() - 0.5) * W * 1.1, -rnd() * H, Math.max(0.5, W * 0.008)); c.fill(); }
+          c.fillStyle = 'rgba(0, 0, 0, 0.18)';
+          for (let k = 0; k < 40; k++) { circle(c, (rnd() - 0.5) * W * 1.1, -rnd() * H, Math.max(0.5, W * 0.01)); c.fill(); }
+          c.strokeStyle = 'rgba(20, 15, 10, 0.4)'; // chisel marks
+          c.lineWidth = 1;
+          for (let k = 0; k < 18; k++) { const x = (rnd() - 0.5) * W; const y = -rnd() * H; c.beginPath(); c.moveTo(x, y); c.lineTo(x + W * 0.05, y + H * 0.01); c.stroke(); }
+          c.restore();
+        }
+        // the carved figure in stone: granite polishing into smooth stone, then painted
+        const polish = smooth01(0.12, 0.4, p);
+        const incise = smooth01(0.15, 0.45, p);
+        const paint = smooth01(0.3, 0.55, p);
+        c.save();
+        c.globalAlpha = Math.min(1, 0.25 + 0.75 * smooth01(0.0, 0.25, p));
+        const sg = c.createLinearGradient(-W / 2, -H, W / 2, 0);
+        sg.addColorStop(0, polish > 0.5 ? '#d8cdb4' : '#8f897c');
+        sg.addColorStop(0.5, polish > 0.5 ? '#b9ab8c' : '#6e695e');
+        sg.addColorStop(1, polish > 0.5 ? '#7d7058' : '#4a463e');
+        c.fillStyle = sg;
+        c.fill(out);
+        c.save();
+        c.clip(out);
+        if (polish < 1) { // the grain of the granite fades as it is polished
+          const rnd = pRand(99);
+          c.fillStyle = `rgba(255, 255, 255, ${0.14 * (1 - polish)})`;
+          for (let k = 0; k < 60; k++) { circle(c, (rnd() - 0.5) * W, -rnd() * H, Math.max(0.5, W * 0.008)); c.fill(); }
+        }
+        const sh = c.createLinearGradient(-W / 2, 0, W / 2, 0); // roundness of the body
+        sh.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+        sh.addColorStop(0.4, 'rgba(255, 255, 255, 0.08)');
+        sh.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
+        c.fillStyle = sh;
+        c.fillRect(-W / 2, -H, W, H);
+        sarcoDetails(c, W, H, 'stone', incise, paint);
+        c.restore();
+        c.strokeStyle = 'rgba(30, 22, 12, 0.7)';
+        c.lineWidth = Math.max(0.8, W * 0.012);
+        c.stroke(out);
+        c.restore();
+        // gold leaf climbing from the feet to the head; the mask is gilded last
+        const g = smooth01(0.5, 0.95, p);
+        if (g > 0.001) {
+          const yG = -H * 0.03 - (H * 1.0) * Math.min(1, g / 0.86); // the body is covered before the face
+          const faceG = smooth01(0.86, 1, g);
+          c.save();
+          c.beginPath();
+          c.rect(-W, yG, W * 2, H * 1.2);
+          if (faceG > 0) c.rect(-W, -H * 1.1, W * 2, H * 0.3 * faceG);
+          c.clip();
+          const gg = c.createLinearGradient(-W / 2, -H, W / 2, 0);
+          gg.addColorStop(0, '#fff3b0');
+          gg.addColorStop(0.35, '#f2c230');
+          gg.addColorStop(0.7, '#d49b1a');
+          gg.addColorStop(1, '#7a4f05');
+          c.fillStyle = gg;
+          c.fill(out);
+          c.save();
+          c.clip(out);
+          const sh2 = c.createLinearGradient(-W / 2, 0, W / 2, 0);
+          sh2.addColorStop(0, 'rgba(80, 40, 0, 0.35)');
+          sh2.addColorStop(0.35, 'rgba(255, 250, 220, 0.25)');
+          sh2.addColorStop(0.5, 'rgba(255, 250, 220, 0)');
+          sh2.addColorStop(1, 'rgba(60, 30, 0, 0.45)');
+          c.fillStyle = sh2;
+          c.fillRect(-W / 2, -H, W, H);
+          sarcoDetails(c, W, H, 'gold', 1, 1);
+          c.restore();
+          c.strokeStyle = '#6b4705';
+          c.lineWidth = Math.max(0.8, W * 0.012);
+          c.stroke(out);
+          c.restore();
+          if (g < 1) { // the shining edge of the gold leaf
+            c.save();
+            c.clip(out);
+            const eg = c.createLinearGradient(0, yG - H * 0.02, 0, yG + H * 0.02);
+            eg.addColorStop(0, 'rgba(255, 250, 210, 0)');
+            eg.addColorStop(0.5, 'rgba(255, 250, 210, 0.85)');
+            eg.addColorStop(1, 'rgba(255, 250, 210, 0)');
+            c.fillStyle = eg;
+            c.fillRect(-W, yG - H * 0.02, W * 2, H * 0.04);
+            c.restore();
+          }
+        }
+      }
+      // drawn once per small step of p, then copied (the art is detailed)
+      function sarcoSprite(W, H, p) {
+        const q = Math.round(p * 120) / 120;
+        const zoom = state.renderZoom || 1;
+        const key = `${Math.round(W)}|${Math.round(H)}|${q}|${state.dpr}|${zoom}`;
+        if (!state.sarcoCache) state.sarcoCache = {};
+        const hit = state.sarcoCache[zoom];
+        if (hit && hit.key === key) { state.sarcoDim = hit.dim; return hit.cv; }
+        const s = (state.dpr || 1) * zoom;
+        const pad = W * 0.5;
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil((W * 1.6 + pad) * s);
+        cv.height = Math.ceil((H * 1.12 + pad) * s);
+        const c = cv.getContext('2d');
+        c.scale(s, s);
+        c.translate((W * 1.6 + pad) / 2, H * 1.12 + pad / 2);
+        sarcoArt(c, W, H, q);
+        state.sarcoDim = { w: W * 1.6 + pad, h: H * 1.12 + pad };
+        state.sarcoCache[zoom] = { key, cv, dim: state.sarcoDim };
+        return cv;
+      }
+      function sarcoLevel() {
+        const done = !state.impossible && state.landedCoins >= state.totalCoinsNeeded && state.flows.length === 0 && !state.heist;
+        const want = done ? 1 : Math.max(0, Math.min(1, state.landedMoneyTotal / Math.max(1, state.targetAmount)));
+        if (state.renderZoom === 1) state.sarcoP = (state.sarcoP || 0) + (want - (state.sarcoP || 0)) * 0.04;
+        return state.sarcoP || 0;
+      }
+      function drawSarcophagus(x, base, W, H) {
+        const p = sarcoLevel();
+        const cv = sarcoSprite(W, H, p);
+        const d = state.sarcoDim;
+        // a soft shadow and, once gilded, a warm glow
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath(); ctx.ellipse(x, base, W * 0.75, H * 0.03, 0, 0, TAU); ctx.fill();
+        const g = smooth01(0.6, 1, p);
+        if (g > 0.01) {
+          ctx.globalCompositeOperation = 'lighter';
+          const r = H * 0.7;
+          const hg = ctx.createRadialGradient(x, base - H * 0.55, 0, x, base - H * 0.55, r);
+          hg.addColorStop(0, `rgba(255, 210, 110, ${0.22 * g})`);
+          hg.addColorStop(1, 'rgba(255, 200, 100, 0)');
+          ctx.fillStyle = hg;
+          ctx.fillRect(x - r, base - H * 0.55 - r, r * 2, r * 2);
+        }
+        ctx.restore();
+        ctx.drawImage(cv, x - d.w / 2, base - H * 1.12 - (d.h - H * 1.12) / 2, d.w, d.h);
+        if (p > 0.97) { // sparkles on the solid gold
+          const t = performance.now() / 1000;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let k = 0; k < 6; k++) {
+            const a = Math.max(0, Math.sin(t * 2.1 + k * 1.7));
+            if (a < 0.6) continue;
+            const sx = x + Math.sin(k * 2.3) * W * 0.3;
+            const sy = base - H * (0.15 + ((k * 0.37) % 0.8));
+            const s = W * 0.06 * a;
+            ctx.strokeStyle = `rgba(255, 252, 220, ${a})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(sx - s, sy); ctx.lineTo(sx + s, sy); ctx.moveTo(sx, sy - s); ctx.lineTo(sx, sy + s); ctx.stroke();
+          }
+          ctx.restore();
+        }
+        state.sarcoPos = { x, top: base - H, H };
+      }
+      // 2D: behind the gold (it stands in its alcove); 3D: in the middle of the room, in front of the back rows
+      function drawCenterpieceBack(geom) {
+        if (!state.arranged || geom.nz !== undefined) return;
+        const W = state.canvasWidth;
+        const H = geom.maxPoolPx * 1.28;
+        drawSarcophagus(W / 2, geom.floorY, Math.min(H * 0.3, W * 0.12), H);
+      }
+      function drawCenterpieceFront(geom) {
+        if (!state.arranged || geom.nz === undefined) return;
+        const z = 0.5;
+        const x = projX(state.canvasWidth / 2, z, geom);
+        const base = projY(z, 0, geom);
+        const H = base - projY(z, 1.35, geom);
+        const gapW = projX(state.canvasWidth * (0.5 + ARR_GAP), z, geom) - x;
+        drawSarcophagus(x, base, Math.min(H * 0.3, gapW * 1.7), H);
+      }
+      function drawVaultBackground(geom) {
+        drawVaultBackgroundP(geom);
+        drawCenterpieceBack(geom);
+      }
+
+      function drawItemArt0(c, kind, w, tilt, styleKey, value) {
         const p = COIN_STYLES[styleKey] || COIN_STYLES.gold;
         switch (kind) {
           case 'coin': artCoin(c, p, w, tilt); break;
@@ -6140,7 +7186,7 @@
       }
 
       // Objets récents posés en surface : ils se fondent dans la texture une fois recouverts
-      function updateSurfaceItems(geom) {
+      function updateSurfaceItems0(geom) {
         const burial = (geom.coinWidth * 0.6) / geom.maxPoolPx;
         for (let i = state.surfaceItems.length - 1; i >= 0; i--) {
           const it = state.surfaceItems[i];
@@ -6614,7 +7660,7 @@
       }
       function impactValue(coin) { return coin.willBurst ? (coin.kind === 'gem' ? 1 : 2) : coin.v; }
 
-      function shouldBurst(kind, v) {
+      function shouldBurst0(kind, v) {
         if (!state.lookCoins) return false;
         if (BURST_ALWAYS[kind]) return true;
         if (BURST_OFTEN[kind]) return Math.random() < 0.75;
@@ -7198,7 +8244,7 @@
       // À la fin, 1 ou 2 des plus gros objets du trésor restent bien visibles en surface
       // (les autres peuvent rester enfouis sous les pièces).
       const SHOWCASE_KINDS = { crown: 6, chest: 5, pyramid: 4, bigIngot: 3, bigBag: 3, bag: 2, ingot: 1 };
-      function showcaseBigItems() {
+      function showcaseBigItems0() {
         const geom = getVaultGeometry();
         const denoms = [...state.planCounts.keys()].filter((d) => d > 0).sort((a, b) => b - a);
         // les coupures « grosses » du plan, de la plus précieuse à la moins précieuse
@@ -7282,7 +8328,7 @@
       }
 
       // ---------- Interactions ----------
-      function typeLabelFor(v, kind) {
+      function typeLabelFor0(v, kind) {
         const k = kind || itemKind(v);
         if (k === 'gem') return gemFor(v).name;
         if (k === 'jewel') return jewelName(v);
@@ -7298,7 +8344,7 @@
         return 'Coin stamped with an ankh';
       }
 
-      function handlePointerMove(clientX, clientY) {
+      function handlePointerMove0(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         const mouseX = clientX - rect.left;
         const mouseY = clientY - rect.top;
