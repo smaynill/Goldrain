@@ -13,11 +13,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://smaynill.github.io/goldrain/vault-3d.html">
   <meta property="og:url" content="https://smaynill.github.io/goldrain/vault-3d.html">
-  <meta property="og:image" content="https://smaynill.github.io/goldrain/og-image-gold-rain.jpg">
+  <meta property="og:image" content="https://smaynill.github.io/goldrain/og-image-gold-rain-3d.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Gold Rain: bundles of bills and gold coins raining into a vault, with the question how big is a million">
-  <meta name="twitter:image" content="https://smaynill.github.io/goldrain/og-image-gold-rain.jpg">
+  <meta property="og:image:alt" content="The Gold Rain 3D: bills and gold coins piling up in a vault room with a round armoured door, a brass depth gauge and a ladder">
+  <meta name="twitter:image" content="https://smaynill.github.io/goldrain/og-image-gold-rain-3d.jpg">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "The Gold Rain 3D", "description": "A 3D money vault you fill with coins, gold bars and gems: see a million or a billion dollars pile up, with sound and a magnifier. Free and playful.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "How many $100 bills make a million dollars?", "acceptedAnswer": {"@type": "Answer", "text": "Ten thousand. In The Gold Rain, choose $1,000,000 and only the $100 denomination to watch all 10,000 bundles fall."}}, {"@type": "Question", "name": "How much bigger is a billion than a million?", "acceptedAnswer": {"@type": "Answer", "text": "A thousand times bigger. A billion is 1,000 millions, or 10 to the power of 9 compared with 10 to the power of 6."}}, {"@type": "Question", "name": "Is The Gold Rain free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs entirely in your browser, with nothing to install and no data collected."}}, {"@type": "Question", "name": "Can I use it in class?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It works on a projector or interactive whiteboard and is useful for teaching place value, large numbers and powers of ten."}}]}</script>
   <style>
@@ -2663,6 +2663,434 @@
         return pattern;
       }
 
+      // ---------- Décor : porte blindée, échelle, jauge (dessinés une fois dans le fond pré-rendu) ----------
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+      }
+      // une tête de boulon bombée (chromée ou laiton)
+      function boltHead(c, x, y, r, brass) {
+        c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        circle(c, x + r * 0.35, y + r * 0.4, r);
+        c.fill();
+        const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+        if (brass) { g.addColorStop(0, '#fff6c4'); g.addColorStop(0.5, '#d9ae3e'); g.addColorStop(1, '#6b4a08'); }
+        else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#b9c3cf'); g.addColorStop(1, '#3d4654'); }
+        c.fillStyle = g;
+        circle(c, x, y, r);
+        c.fill();
+      }
+      // un boulon à tête hexagonale
+      function hexBolt(c, x, y, r, rot) {
+        const path = () => {
+          c.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = rot + (k * Math.PI) / 3;
+            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+            if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.closePath();
+        };
+        c.save();
+        c.translate(r * 0.3, r * 0.4); path(); c.fillStyle = 'rgba(0, 0, 0, 0.5)'; c.fill();
+        c.restore();
+        const g = c.createLinearGradient(x - r, y - r, x + r, y + r);
+        g.addColorStop(0, '#c7d0dc'); g.addColorStop(0.5, '#6f7a8a'); g.addColorStop(1, '#2a313c');
+        path(); c.fillStyle = g; c.fill();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.5)'; c.lineWidth = Math.max(0.5, r * 0.12); c.stroke();
+        const g2 = c.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x, y, r * 0.6);
+        g2.addColorStop(0, '#eef2f7'); g2.addColorStop(1, '#7d8898');
+        c.fillStyle = g2; circle(c, x, y, r * 0.55); c.fill();
+      }
+      // texte gravé le long d'un arc (centré sur l'angle a0)
+      function arcText(c, txt, cx, cy, rad, a0, size, bottom) {
+        c.save();
+        c.font = `800 ${Math.round(size)}px Georgia, "Times New Roman", serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const sp = size * 0.18;
+        const widths = [...txt].map((ch) => c.measureText(ch).width + sp);
+        const total = widths.reduce((s, v) => s + v, 0) - sp;
+        let a = a0 + (bottom ? 1 : -1) * (total / rad) / 2;
+        [...txt].forEach((ch, i) => {
+          const da = widths[i] / rad;
+          const am = a + (bottom ? -1 : 1) * (widths[i] - sp) / rad / 2;
+          c.save();
+          c.translate(cx + Math.cos(am) * rad, cy + Math.sin(am) * rad);
+          c.rotate(am + (bottom ? -Math.PI / 2 : Math.PI / 2));
+          c.fillStyle = 'rgba(255, 255, 255, 0.35)'; c.fillText(ch, 0, size * 0.06);
+          c.fillStyle = 'rgba(20, 26, 36, 0.8)'; c.fillText(ch, 0, 0);
+          c.restore();
+          a += (bottom ? -1 : 1) * da;
+        });
+        c.restore();
+      }
+
+      // La porte du coffre : cadre blindé boulonné, battant épais en acier tourné,
+      // charnières massives, volant à 3 branches en laiton et cadran de combinaison.
+      function drawVaultDoor(c, cx, cy, R) {
+        c.save();
+        // 1. ombre et halo sombre autour, sur le mur
+        let g = c.createRadialGradient(cx + R * 0.1, cy + R * 0.12, R * 1.15, cx + R * 0.1, cy + R * 0.12, R * 1.6);
+        g.addColorStop(0, 'rgba(0, 0, 0, 0.65)'); g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = g; circle(c, cx + R * 0.1, cy + R * 0.12, R * 1.6); c.fill();
+        // 2. cadre (collier d'acier épais, biseauté)
+        g = c.createLinearGradient(cx - R * 1.3, cy - R * 1.3, cx + R * 1.3, cy + R * 1.3);
+        g.addColorStop(0, '#a7b2c2'); g.addColorStop(0.45, '#566173'); g.addColorStop(1, '#161c25');
+        c.fillStyle = g; circle(c, cx, cy, R * 1.3); c.fill();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.6)'; c.lineWidth = Math.max(1, R * 0.012); c.stroke();
+        g = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R); // marche du biseau (inversée = en creux)
+        g.addColorStop(0, '#1c232d'); g.addColorStop(1, '#8e9aab');
+        c.strokeStyle = g; c.lineWidth = Math.max(1.5, R * 0.035);
+        circle(c, cx, cy, R * 1.13); c.stroke();
+        for (let k = 0; k < 20; k++) { // boulons hexagonaux du cadre
+          const a = (k / 20) * TAU + 0.08;
+          hexBolt(c, cx + Math.cos(a) * R * 1.215, cy + Math.sin(a) * R * 1.215, Math.max(1.6, R * 0.042), a);
+        }
+        // 3. l'embrasure : un tunnel sombre (on devine l'épaisseur du mur blindé)
+        g = c.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 1.11);
+        g.addColorStop(0, '#000000'); g.addColorStop(1, '#151a22');
+        c.fillStyle = g; circle(c, cx, cy, R * 1.11); c.fill();
+        // 4. le battant : un cylindre épais (on voit sa tranche en haut)
+        const t = R * 0.075;
+        const n = 10;
+        for (let k = 0; k <= n; k++) {
+          const f = k / n;
+          const sg = c.createLinearGradient(cx - R, 0, cx + R, 0);
+          const l = 22 + f * 16;
+          sg.addColorStop(0, `hsl(214, 10%, ${l * 0.7}%)`);
+          sg.addColorStop(0.35, `hsl(214, 12%, ${l * 1.6}%)`);
+          sg.addColorStop(1, `hsl(214, 14%, ${l * 0.45}%)`);
+          c.fillStyle = sg;
+          circle(c, cx, cy - t * (1 - f), R);
+          c.fill();
+        }
+        // pênes de verrouillage visibles sur la tranche
+        c.save();
+        c.beginPath(); c.rect(cx - R, cy - R - t, 2 * R, R); c.clip();
+        for (let k = -4; k <= 4; k++) {
+          const a = -Math.PI / 2 + k * 0.28;
+          const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R - t * 0.55;
+          const bw = R * 0.07 * Math.max(0.3, Math.cos(k * 0.28));
+          const bg = c.createLinearGradient(x - bw, 0, x + bw, 0);
+          bg.addColorStop(0, '#5b6575'); bg.addColorStop(0.5, '#e9edf2'); bg.addColorStop(1, '#4b5462');
+          c.fillStyle = bg;
+          roundRectPath(c, x - bw, y - t * 0.35, bw * 2, t * 0.7, bw * 0.4);
+          c.fill();
+        }
+        c.restore();
+        // 5. la face : acier tourné (reflets en éventail + cercles d'usinage)
+        g = c.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx, cy, R);
+        g.addColorStop(0, '#dde3ea'); g.addColorStop(0.55, '#8d97a5'); g.addColorStop(1, '#4a5361');
+        c.fillStyle = g; circle(c, cx, cy, R); c.fill();
+        c.save();
+        circle(c, cx, cy, R); c.clip();
+        if (c.createConicGradient) {
+          const cg = c.createConicGradient(-Math.PI / 4, cx, cy);
+          [[0, 0], [0.08, 0.28], [0.17, 0], [0.33, 0.06], [0.5, 0], [0.58, 0.22], [0.67, 0], [0.83, 0.06], [1, 0]].forEach(([s, a]) => {
+            cg.addColorStop(s, `rgba(255, 255, 255, ${a})`);
+          });
+          c.fillStyle = cg; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+        }
+        c.lineWidth = 1;
+        for (let r = 3, k = 0; r < R; r += 2.2, k++) {
+          c.strokeStyle = k % 2 ? 'rgba(255, 255, 255, 0.045)' : 'rgba(0, 0, 0, 0.05)';
+          circle(c, cx, cy, r); c.stroke();
+        }
+        c.restore();
+        // rebord en relief, puis panneau central en creux
+        g = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        g.addColorStop(0, '#f4f7fa'); g.addColorStop(0.5, '#8a94a3'); g.addColorStop(1, '#2c333e');
+        c.strokeStyle = g; c.lineWidth = R * 0.07;
+        circle(c, cx, cy, R * 0.955); c.stroke();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.5)'; c.lineWidth = Math.max(1, R * 0.012);
+        circle(c, cx, cy, R * 0.915); c.stroke();
+        circle(c, cx, cy, R * 0.995); c.stroke();
+        for (let k = 0; k < 28; k++) {
+          const a = (k / 28) * TAU;
+          boltHead(c, cx + Math.cos(a) * R * 0.955, cy + Math.sin(a) * R * 0.955, Math.max(1.2, R * 0.026), false);
+        }
+        g = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        g.addColorStop(0, '#2d343f'); g.addColorStop(1, '#e6ebf1');
+        c.strokeStyle = g; c.lineWidth = Math.max(1.5, R * 0.025);
+        circle(c, cx, cy, R * 0.74); c.stroke();
+        c.fillStyle = 'rgba(10, 16, 26, 0.06)'; circle(c, cx, cy, R * 0.73); c.fill();
+        // inscriptions gravées sur la couronne
+        if (R >= 45) {
+          arcText(c, 'THE GOLD RAIN VAULT CO.', cx, cy, R * 0.83, -Math.PI / 2, R * 0.068, false);
+          arcText(c, '★ TIME LOCK · EST. 1947 ★', cx, cy, R * 0.83, Math.PI / 2, R * 0.058, true);
+        }
+        // reflet doux sur le haut de la face
+        c.save();
+        circle(c, cx, cy, R); c.clip();
+        g = c.createRadialGradient(cx - R * 0.4, cy - R * 0.55, 0, cx - R * 0.4, cy - R * 0.55, R * 0.75);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.22)'); g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+        c.restore();
+
+        // 6. cadran de la combinaison (en haut à droite)
+        const dx = cx + R * 0.47, dy = cy - R * 0.36, dr = R * 0.15;
+        boltHead(c, dx, dy, dr, true);
+        c.fillStyle = '#10151d'; circle(c, dx, dy, dr * 0.8); c.fill();
+        c.strokeStyle = '#e8edf3'; c.lineCap = 'butt';
+        for (let k = 0; k < 40; k++) {
+          const a = (k / 40) * TAU - Math.PI / 2;
+          const L = k % 5 === 0 ? 0.22 : 0.11;
+          c.lineWidth = k % 5 === 0 ? Math.max(0.8, dr * 0.04) : Math.max(0.5, dr * 0.02);
+          c.beginPath();
+          c.moveTo(dx + Math.cos(a) * dr * 0.78, dy + Math.sin(a) * dr * 0.78);
+          c.lineTo(dx + Math.cos(a) * dr * (0.78 - L), dy + Math.sin(a) * dr * (0.78 - L));
+          c.stroke();
+        }
+        g = c.createRadialGradient(dx - dr * 0.15, dy - dr * 0.2, 0, dx, dy, dr * 0.42);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#aab4c1'); g.addColorStop(1, '#3a4250');
+        c.fillStyle = g; circle(c, dx, dy, dr * 0.42); c.fill();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.35)'; c.lineWidth = Math.max(0.4, dr * 0.02);
+        for (let k = 0; k < 16; k++) { // moletage du bouton
+          const a = (k / 16) * TAU;
+          c.beginPath();
+          c.moveTo(dx + Math.cos(a) * dr * 0.3, dy + Math.sin(a) * dr * 0.3);
+          c.lineTo(dx + Math.cos(a) * dr * 0.42, dy + Math.sin(a) * dr * 0.42);
+          c.stroke();
+        }
+        c.fillStyle = '#dc2626'; // repère
+        c.beginPath(); c.moveTo(dx, dy - dr * 0.82); c.lineTo(dx - dr * 0.12, dy - dr * 1.02); c.lineTo(dx + dr * 0.12, dy - dr * 1.02); c.closePath(); c.fill();
+
+        // 7. volant à 3 branches en laiton poli (avec son ombre portée sur la face)
+        const spokes = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6].map((a) => a + 0.12);
+        const wheel = (shadow) => {
+          const ox = shadow ? R * 0.035 : 0, oy = shadow ? R * 0.05 : 0;
+          spokes.forEach((a) => {
+            const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+            const w0 = R * 0.06, w1 = R * 0.035, L = R * 0.6;
+            c.beginPath();
+            c.moveTo(cx + ox + px * w0, cy + oy + py * w0);
+            c.lineTo(cx + ox + ux * L + px * w1, cy + oy + uy * L + py * w1);
+            c.lineTo(cx + ox + ux * L - px * w1, cy + oy + uy * L - py * w1);
+            c.lineTo(cx + ox - px * w0, cy + oy - py * w0);
+            c.closePath();
+            if (shadow) { c.fillStyle = 'rgba(0, 0, 0, 0.4)'; c.fill(); }
+            else {
+              const sg = c.createLinearGradient(cx + px * w0, cy + py * w0, cx - px * w0, cy - py * w0);
+              sg.addColorStop(0, '#7a5408'); sg.addColorStop(0.45, '#fff0a8'); sg.addColorStop(0.6, '#e2b23a'); sg.addColorStop(1, '#6b4605');
+              c.fillStyle = sg; c.fill();
+              c.strokeStyle = 'rgba(60, 38, 2, 0.6)'; c.lineWidth = Math.max(0.5, R * 0.008); c.stroke();
+            }
+            const kx = cx + ox + ux * R * 0.62, ky = cy + oy + uy * R * 0.62, kr = R * 0.075;
+            if (shadow) { c.fillStyle = 'rgba(0, 0, 0, 0.4)'; circle(c, kx, ky, kr); c.fill(); }
+            else boltHead(c, kx, ky, kr, true);
+          });
+          if (shadow) { c.fillStyle = 'rgba(0, 0, 0, 0.4)'; circle(c, cx + ox, cy + oy, R * 0.18); c.fill(); }
+        };
+        wheel(true);
+        wheel(false);
+        // moyeu : bague chromée, dôme en laiton, 6 vis
+        boltHead(c, cx, cy, R * 0.18, false);
+        boltHead(c, cx, cy, R * 0.12, true);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * TAU + 0.3;
+          c.fillStyle = '#2a313c';
+          circle(c, cx + Math.cos(a) * R * 0.152, cy + Math.sin(a) * R * 0.152, Math.max(0.8, R * 0.012)); c.fill();
+        }
+
+        // 8. charnières massives à gauche : bras boulonnés + gros cylindres à axe
+        const kx = cx - R * 1.36, kw = R * 0.2;
+        [-0.5, 0.5].forEach((f) => {
+          const y = cy + f * R;
+          // bras (posé sur le cadre et le battant)
+          const ah = R * 0.2, ax0 = kx, ax1 = cx - R * 0.62;
+          c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          roundRectPath(c, ax0 + R * 0.03, y - ah / 2 + R * 0.05, ax1 - ax0, ah, ah * 0.3); c.fill();
+          g = c.createLinearGradient(0, y - ah / 2, 0, y + ah / 2);
+          g.addColorStop(0, '#c2ccd8'); g.addColorStop(0.5, '#6b7686'); g.addColorStop(1, '#262d37');
+          c.fillStyle = g;
+          roundRectPath(c, ax0, y - ah / 2, ax1 - ax0, ah, ah * 0.3); c.fill();
+          c.strokeStyle = 'rgba(0, 0, 0, 0.55)'; c.lineWidth = Math.max(0.6, R * 0.01); c.stroke();
+          [0.62, 0.84].forEach((u) => hexBolt(c, ax0 + (ax1 - ax0) * u, y, Math.max(1.4, R * 0.04), 0.3));
+          // cylindre de la charnière
+          const kh = R * 0.36;
+          c.fillStyle = 'rgba(0, 0, 0, 0.5)';
+          roundRectPath(c, kx - kw / 2 + R * 0.04, y - kh / 2 + R * 0.05, kw, kh, kw * 0.25); c.fill();
+          g = c.createLinearGradient(kx - kw / 2, 0, kx + kw / 2, 0);
+          g.addColorStop(0, '#3a4351'); g.addColorStop(0.3, '#e8edf3'); g.addColorStop(0.55, '#8e99a8'); g.addColorStop(1, '#1f252e');
+          c.fillStyle = g;
+          roundRectPath(c, kx - kw / 2, y - kh / 2, kw, kh, kw * 0.25); c.fill();
+          c.strokeStyle = 'rgba(0, 0, 0, 0.6)'; c.stroke();
+          c.fillStyle = 'rgba(0, 0, 0, 0.45)'; // joint entre les deux bagues
+          c.fillRect(kx - kw / 2, y - R * 0.01, kw, Math.max(1, R * 0.02));
+          // capuchon de l'axe en laiton
+          g = c.createLinearGradient(kx - kw * 0.3, 0, kx + kw * 0.3, 0);
+          g.addColorStop(0, '#6b4a08'); g.addColorStop(0.4, '#fff1b0'); g.addColorStop(1, '#7a5208');
+          c.fillStyle = g;
+          roundRectPath(c, kx - kw * 0.3, y - kh / 2 - R * 0.05, kw * 0.6, R * 0.06, R * 0.02); c.fill();
+        });
+        c.restore();
+      }
+
+      // Échelle de service : montants tubulaires chromés, barreaux antidérapants,
+      // pattes d'écartement boulonnées au mur et platines au sol.
+      function drawLadder(c, lx, lw, yb, step) {
+        const rw = Math.max(5, lw * 0.18);
+        const rh = Math.max(3, Math.min(6, step * 0.24));
+        // ombre portée sur le mur (le tout décalé et flou)
+        c.save();
+        c.filter = 'blur(3px)';
+        c.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        const sx = 7, sy = 4;
+        c.fillRect(lx - rw / 2 + sx, 0, rw, yb);
+        c.fillRect(lx + lw - rw / 2 + sx, 0, rw, yb);
+        for (let y = yb - step * 0.6; y > -step; y -= step) c.fillRect(lx + sx, y - rh / 2 + sy, lw, rh);
+        c.restore();
+        // pattes de fixation (derrière les montants)
+        for (let y = yb - step * 2.4; y > 0; y -= step * 5) {
+          [lx - rw * 1.4, lx + lw + rw * 1.4].forEach((px, s) => {
+            const g = c.createLinearGradient(0, y - rw, 0, y + rw);
+            g.addColorStop(0, '#5f6b7c'); g.addColorStop(1, '#1f2630');
+            c.fillStyle = g;
+            roundRectPath(c, px - rw * 0.55, y - rw * 1.3, rw * 1.1, rw * 2.6, rw * 0.25); c.fill();
+            c.strokeStyle = 'rgba(0, 0, 0, 0.6)'; c.lineWidth = 1; c.stroke();
+            boltHead(c, px, y - rw * 0.75, Math.max(1, rw * 0.2), false);
+            boltHead(c, px, y + rw * 0.75, Math.max(1, rw * 0.2), false);
+            c.fillStyle = '#3a4452'; // bras vers le montant
+            const x0 = s ? lx + lw : px, x1 = s ? px : lx;
+            c.fillRect(Math.min(x0, x1), y - rw * 0.28, Math.abs(x1 - x0), rw * 0.56);
+          });
+        }
+        // barreaux : barres rondes moletées
+        for (let y = yb - step * 0.6; y > -step; y -= step) {
+          const g = c.createLinearGradient(0, y - rh / 2, 0, y + rh / 2);
+          g.addColorStop(0, '#f8fafc'); g.addColorStop(0.4, '#c3ccd8'); g.addColorStop(1, '#3d4654');
+          c.fillStyle = g;
+          c.fillRect(lx, y - rh / 2, lw, rh);
+          if (rh >= 3.5) {
+            c.strokeStyle = 'rgba(30, 38, 50, 0.35)'; c.lineWidth = 0.7;
+            for (let x = lx + 3; x < lx + lw - 2; x += 2.5) { c.beginPath(); c.moveTo(x, y - rh * 0.3); c.lineTo(x + 1, y + rh * 0.3); c.stroke(); }
+          }
+        }
+        // montants : tubes chromés
+        const rail = (x) => {
+          const g = c.createLinearGradient(x - rw / 2, 0, x + rw / 2, 0);
+          g.addColorStop(0, '#2d3542'); g.addColorStop(0.3, '#b8c2cf'); g.addColorStop(0.45, '#ffffff');
+          g.addColorStop(0.7, '#6b7686'); g.addColorStop(1, '#232a35');
+          c.fillStyle = g;
+          c.fillRect(x - rw / 2, 0, rw, yb);
+          // bagues de soudure à chaque barreau
+          for (let y = yb - step * 0.6; y > -step; y -= step) {
+            c.fillStyle = g;
+            roundRectPath(c, x - rw * 0.62, y - rh * 0.85, rw * 1.24, rh * 1.7, rw * 0.3); c.fill();
+            c.strokeStyle = 'rgba(0, 0, 0, 0.35)'; c.lineWidth = 0.8; c.stroke();
+          }
+          // platine au sol
+          const pg = c.createLinearGradient(0, yb - rw * 0.5, 0, yb + 2);
+          pg.addColorStop(0, '#7b8798'); pg.addColorStop(1, '#1d232c');
+          c.fillStyle = pg;
+          roundRectPath(c, x - rw * 1.4, yb - rw * 0.45, rw * 2.8, rw * 0.6, rw * 0.15); c.fill();
+          boltHead(c, x - rw * 0.95, yb - rw * 0.15, Math.max(0.8, rw * 0.14), false);
+          boltHead(c, x + rw * 0.95, yb - rw * 0.15, Math.max(0.8, rw * 0.14), false);
+        };
+        rail(lx);
+        rail(lx + lw);
+      }
+
+      // Jauge de profondeur : règle en laiton poli vissée sur une platine d'acier bleui,
+      // graduations gravées, repère « GOAL » émaillé rouge à 100 %.
+      function shortMoney(v) {
+        const f = (x, u) => '$' + (+x.toFixed(2)).toLocaleString('en-CA') + u;
+        if (v >= 1e9) return f(v / 1e9, 'B');
+        if (v >= 1e6) return f(v / 1e6, 'M');
+        if (v >= 1e4) return f(v / 1e3, 'k');
+        return formatMoney(v);
+      }
+      function drawDepthGauge(c, geom, gx, gW, gTop, yb, avail) {
+        const yAt = (lv) => projY(0, lv, geom);
+        const fs = Math.round(Math.max(9, gW * 0.42));
+        c.save();
+        c.font = `800 ${fs}px sans-serif`;
+        // place comptée jusqu'à la porte : en manque de place, « $1,000,000,000 » devient « $1B »
+        const money = c.measureText(formatMoney(state.targetAmount)).width + 30 > avail ? shortMoney : formatMoney;
+        const labW = c.measureText(money(state.targetAmount)).width;
+        // platine de fond
+        const px0 = gx - gW / 2 - 6, px1 = gx + gW / 2 + 12 + labW + 10;
+        const py0 = gTop - 4, py1 = yb;
+        c.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        roundRectPath(c, px0 + 4, py0 + 4, px1 - px0, py1 - py0, 6); c.fill();
+        let g = c.createLinearGradient(px0, py0, px1, py1);
+        g.addColorStop(0, '#26324a'); g.addColorStop(1, '#0c121c');
+        c.fillStyle = g;
+        roundRectPath(c, px0, py0, px1 - px0, py1 - py0, 6); c.fill();
+        c.strokeStyle = 'rgba(212, 175, 55, 0.45)'; c.lineWidth = 1; c.stroke();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        roundRectPath(c, px0 + 2, py0 + 2, px1 - px0 - 4, py1 - py0 - 4, 5); c.stroke();
+        [[px1 - 7, py0 + 7], [px1 - 7, py1 - 7]].forEach(([x, y]) => boltHead(c, x, y, 2.2, true));
+        // règle en laiton
+        const rx0 = gx - gW / 2, rx1 = gx + gW / 2;
+        g = c.createLinearGradient(rx0, 0, rx1, 0);
+        g.addColorStop(0, '#6b4c0c'); g.addColorStop(0.18, '#c9a23a'); g.addColorStop(0.42, '#fbe7a1');
+        g.addColorStop(0.62, '#d9b048'); g.addColorStop(1, '#6b4c0c');
+        c.fillStyle = g;
+        c.fillRect(rx0, gTop, gW, yb - gTop);
+        c.strokeStyle = 'rgba(255, 255, 255, 0.05)'; c.lineWidth = 1; // brossage vertical
+        for (let x = rx0 + 2; x < rx1 - 1; x += 2) { c.beginPath(); c.moveTo(x, gTop); c.lineTo(x, yb); c.stroke(); }
+        c.fillStyle = 'rgba(255, 250, 220, 0.55)'; c.fillRect(rx0, gTop, 1, yb - gTop);
+        c.fillStyle = 'rgba(40, 25, 0, 0.6)'; c.fillRect(rx1 - 1, gTop, 1, yb - gTop);
+        c.strokeStyle = '#3b2a06'; c.strokeRect(rx0, gTop, gW, yb - gTop);
+        // graduations gravées
+        c.textBaseline = 'middle';
+        for (let p = 0; p <= 120; p += 5) {
+          const y = yAt(p / 100);
+          if (y < gTop + 2) break;
+          const major = p % 25 === 0;
+          const L = major ? gW * 0.72 : p % 10 === 0 ? gW * 0.48 : gW * 0.28;
+          c.lineWidth = major ? 2 : 1;
+          c.strokeStyle = 'rgba(255, 245, 200, 0.55)';
+          c.beginPath(); c.moveTo(rx0, y + 1); c.lineTo(rx0 + L, y + 1); c.stroke();
+          c.strokeStyle = '#2a1d04';
+          c.beginPath(); c.moveTo(rx0, y); c.lineTo(rx0 + L, y); c.stroke();
+          if (major && p > 0) {
+            const txt = money(state.targetAmount * p / 100);
+            const tx = rx1 + 10;
+            c.textAlign = 'left';
+            if (p === 100) {
+              const tw = c.measureText(txt).width;
+              g = c.createLinearGradient(0, y - fs * 0.75, 0, y + fs * 0.75);
+              g.addColorStop(0, '#b91c1c'); g.addColorStop(1, '#5f0b0b');
+              c.fillStyle = g;
+              roundRectPath(c, tx - 4, y - fs * 0.72, tw + 8, fs * 1.44, 3); c.fill();
+              c.strokeStyle = '#f5c542'; c.lineWidth = 1; c.stroke();
+              c.fillStyle = '#b91c1c'; // la flèche du repère vers la règle
+              c.beginPath(); c.moveTo(tx - 4, y - fs * 0.35); c.lineTo(rx1 + 1, y); c.lineTo(tx - 4, y + fs * 0.35); c.closePath(); c.fill();
+              c.fillStyle = '#fde68a';
+              c.fillText(txt, tx, y + 0.5);
+            } else {
+              c.fillStyle = 'rgba(0, 0, 0, 0.7)';
+              c.fillText(txt, tx + 1, y + 1.5);
+              c.fillStyle = 'rgba(240, 208, 112, 0.92)';
+              c.fillText(txt, tx, y + 0.5);
+            }
+          }
+        }
+        // vis de la règle
+        boltHead(c, gx, gTop + 6, Math.max(1.8, gW * 0.13), true);
+        boltHead(c, gx, yb - 6, Math.max(1.8, gW * 0.13), true);
+        // plaque titre gravée
+        c.font = `900 ${Math.round(Math.max(8, gW * 0.36))}px sans-serif`;
+        const label = 'DEPTH';
+        const tw = c.measureText(label).width + 22;
+        const ty0 = gTop - 19;
+        g = c.createLinearGradient(0, ty0, 0, ty0 + 15);
+        g.addColorStop(0, '#fbe7a1'); g.addColorStop(0.5, '#d9b048'); g.addColorStop(1, '#7a5a12');
+        c.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        roundRectPath(c, gx - tw / 2 + 2, ty0 + 2, tw, 15, 3); c.fill();
+        c.fillStyle = g;
+        roundRectPath(c, gx - tw / 2, ty0, tw, 15, 3); c.fill();
+        c.strokeStyle = '#3b2a06'; c.lineWidth = 1; c.stroke();
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(255, 250, 220, 0.6)'; c.fillText(label, gx, ty0 + 8.5);
+        c.fillStyle = '#3b2a06'; c.fillText(label, gx, ty0 + 7.5);
+        [gx - tw / 2 + 5, gx + tw / 2 - 5].forEach((x) => { c.fillStyle = '#5a4510'; circle(c, x, ty0 + 7.5, 1.6); c.fill(); });
+        c.restore();
+      }
+
       // ---------- Rendu ----------
       // ---------- Décor de la salle du coffre (pré-rendu une seule fois, puis copié) ----------
       // Murs en plaques d'acier rivetées (bleu nuit), plancher en dalles, porte de coffre-fort
@@ -2776,162 +3204,20 @@
         const R = Math.min(bw * 0.13, yb * 0.36);
         const dcx = xbL + bw * 0.5;
         const dcy = Math.max(R + 6, yb * 0.5);
-        // ombre portée et cadre
-        c.fillStyle = 'rgba(0, 0, 0, 0.55)';
-        c.beginPath(); c.arc(dcx + 4, dcy + 5, R * 1.16, 0, TAU); c.fill();
-        const frame = c.createLinearGradient(dcx - R, dcy - R, dcx + R, dcy + R);
-        frame.addColorStop(0, '#5b6678');
-        frame.addColorStop(0.5, '#2b3442');
-        frame.addColorStop(1, '#151b25');
-        c.fillStyle = frame;
-        c.beginPath(); c.arc(dcx, dcy, R * 1.15, 0, TAU); c.fill();
-        // charnières à gauche
-        [-0.55, 0.55].forEach((f) => {
-          const hy = dcy + f * R - R * 0.11;
-          const hg = c.createLinearGradient(0, hy, 0, hy + R * 0.22);
-          hg.addColorStop(0, '#8a95a6');
-          hg.addColorStop(1, '#2c3440');
-          c.fillStyle = hg;
-          c.fillRect(dcx - R * 1.3, hy, R * 0.34, R * 0.22);
-          c.strokeStyle = 'rgba(0, 0, 0, 0.6)';
-          c.lineWidth = 1;
-          c.strokeRect(dcx - R * 1.3, hy, R * 0.34, R * 0.22);
-          c.fillStyle = '#d4af37';
-          c.fillRect(dcx - R * 1.36, hy + R * 0.04, R * 0.07, R * 0.14);
-        });
-        // battant (acier brossé)
-        const disc = c.createRadialGradient(dcx - R * 0.35, dcy - R * 0.4, R * 0.1, dcx, dcy, R);
-        disc.addColorStop(0, '#c3cbd6');
-        disc.addColorStop(0.55, '#7d8796');
-        disc.addColorStop(1, '#434c5a');
-        c.fillStyle = disc;
-        c.beginPath(); c.arc(dcx, dcy, R, 0, TAU); c.fill();
-        // cercles d'usinage
-        c.strokeStyle = 'rgba(255, 255, 255, 0.07)';
-        c.lineWidth = 1;
-        for (let k = 1; k <= 6; k++) { c.beginPath(); c.arc(dcx, dcy, (R * k) / 7, 0, TAU); c.stroke(); }
-        c.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-        c.lineWidth = Math.max(1.5, R * 0.03);
-        c.beginPath(); c.arc(dcx, dcy, R * 0.82, 0, TAU); c.stroke();
-        // couronne de boulons dorés
-        const nb = 16;
-        for (let k = 0; k < nb; k++) {
-          const a = (k / nb) * TAU;
-          const bx = dcx + Math.cos(a) * R * 0.91;
-          const by = dcy + Math.sin(a) * R * 0.91;
-          const gb = c.createRadialGradient(bx - 1, by - 1, 0.5, bx, by, R * 0.05);
-          gb.addColorStop(0, '#fff3b0');
-          gb.addColorStop(1, '#8a6410');
-          c.fillStyle = gb;
-          c.beginPath(); c.arc(bx, by, Math.max(1.5, R * 0.045), 0, TAU); c.fill();
-        }
-        // volant à 4 rayons
-        c.strokeStyle = '#d4af37';
-        c.lineCap = 'round';
-        c.lineWidth = Math.max(2, R * 0.07);
-        c.beginPath(); c.arc(dcx, dcy, R * 0.45, 0, TAU); c.stroke();
-        for (let k = 0; k < 4; k++) {
-          const a = Math.PI / 4 + (k * Math.PI) / 2;
-          c.beginPath();
-          c.moveTo(dcx, dcy);
-          c.lineTo(dcx + Math.cos(a) * R * 0.58, dcy + Math.sin(a) * R * 0.58);
-          c.stroke();
-          c.fillStyle = '#f3d36b';
-          c.beginPath(); c.arc(dcx + Math.cos(a) * R * 0.58, dcy + Math.sin(a) * R * 0.58, Math.max(2, R * 0.06), 0, TAU); c.fill();
-        }
-        const hub = c.createRadialGradient(dcx - R * 0.04, dcy - R * 0.04, 1, dcx, dcy, R * 0.14);
-        hub.addColorStop(0, '#fff6c4');
-        hub.addColorStop(1, '#9a6a08');
-        c.fillStyle = hub;
-        c.beginPath(); c.arc(dcx, dcy, R * 0.13, 0, TAU); c.fill();
-        // cadran de la combinaison
-        c.fillStyle = '#1e2530';
-        c.beginPath(); c.arc(dcx + R * 0.62, dcy - R * 0.5, R * 0.1, 0, TAU); c.fill();
-        c.strokeStyle = '#d4af37';
-        c.lineWidth = 1;
-        c.stroke();
+        drawVaultDoor(c, dcx, dcy, R);
 
         // --- échelle métallique fixée au mur, du plafond jusqu'au plancher ---
         const lx = xbL + bw * 0.76;
         const lw = Math.max(18, bw * 0.045);
-        const rail = (x) => {
-          const g = c.createLinearGradient(x - 3, 0, x + 3, 0);
-          g.addColorStop(0, '#5f6b7c');
-          g.addColorStop(0.5, '#d7dee8');
-          g.addColorStop(1, '#4a5563');
-          c.fillStyle = g;
-          c.fillRect(x - 2.5, 0, 5, yb + 2);
-        };
-        c.fillStyle = 'rgba(0, 0, 0, 0.4)';               // ombre sur le mur
-        c.fillRect(lx + 4, 0, 4, yb);
-        c.fillRect(lx + lw + 4, 0, 4, yb);
         const step = Math.max(10, M * bs * 0.075);
-        for (let y = yb - step * 0.6; y > -step; y -= step) { // barreaux
-          c.fillStyle = 'rgba(0, 0, 0, 0.35)';
-          c.fillRect(lx, y + 3, lw, 3);
-          const g = c.createLinearGradient(0, y - 2, 0, y + 2);
-          g.addColorStop(0, '#e2e8f0');
-          g.addColorStop(1, '#5b6676');
-          c.fillStyle = g;
-          c.fillRect(lx, y - 1.5, lw, 3.5);
-        }
-        rail(lx);
-        rail(lx + lw);
-        // pattes de fixation
-        c.fillStyle = '#2b3340';
-        for (let y = yb - step * 3; y > 0; y -= step * 5) {
-          c.fillRect(lx - 6, y, 4, 6);
-          c.fillRect(lx + lw + 2, y, 4, 6);
-        }
+        drawLadder(c, lx, lw, yb, step);
 
         // --- jauge de profondeur (règle en laiton graduée) sur le mur du fond ---
         const gx = xbL + bw * 0.1;
         const gW = Math.max(16, bw * 0.03);
         const yAt = (lv) => projY(0, lv, geom);
         const gTop = Math.max(6, yAt(1.2));
-        const plate = c.createLinearGradient(gx - gW / 2, 0, gx + gW / 2, 0);
-        plate.addColorStop(0, '#7a5a12');
-        plate.addColorStop(0.45, '#e8c55a');
-        plate.addColorStop(1, '#6b4c0c');
-        c.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        c.fillRect(gx - gW / 2 + 4, gTop + 4, gW, yb - gTop);
-        c.fillStyle = plate;
-        c.fillRect(gx - gW / 2, gTop, gW, yb - gTop);
-        c.strokeStyle = '#3b2a06';
-        c.lineWidth = 1;
-        c.strokeRect(gx - gW / 2, gTop, gW, yb - gTop);
-        c.font = `800 ${Math.round(Math.max(9, gW * 0.42))}px sans-serif`;
-        c.textBaseline = 'middle';
-        for (let p = 0; p <= 120; p += 5) {
-          const y = yAt(p / 100);
-          if (y < gTop + 1) break;
-          const major = p % 25 === 0;
-          c.strokeStyle = '#2a1d04';
-          c.lineWidth = major ? 2 : 1;
-          c.beginPath();
-          c.moveTo(gx - gW / 2, y);
-          c.lineTo(gx - gW / 2 + (major ? gW * 0.75 : p % 10 === 0 ? gW * 0.5 : gW * 0.3), y);
-          c.stroke();
-          if (major && p > 0) {
-            c.textAlign = 'left';
-            c.fillStyle = 'rgba(0, 0, 0, 0.6)';
-            c.fillText(formatMoney(state.targetAmount * p / 100), gx + gW / 2 + 7, y + 1);
-            c.fillStyle = p === 100 ? '#fde68a' : 'rgba(232, 197, 90, 0.85)';
-            c.fillText(formatMoney(state.targetAmount * p / 100), gx + gW / 2 + 6, y);
-          }
-        }
-        // plaque titre au sommet
-        c.save();
-        c.translate(gx, gTop - 2);
-        c.font = `900 ${Math.round(Math.max(8, gW * 0.36))}px sans-serif`;
-        const label = 'DEPTH';
-        const tw = c.measureText(label).width + 10;
-        c.fillStyle = '#2a1d04';
-        c.fillRect(-tw / 2, -14, tw, 13);
-        c.fillStyle = '#f3d36b';
-        c.textAlign = 'center';
-        c.fillText(label, 0, -7);
-        c.restore();
+        drawDepthGauge(c, geom, gx, gW, gTop, yb, dcx - R * 1.5 - (gx + gW / 2));
 
         // --- arêtes dorées de la salle ---
         c.strokeStyle = 'rgba(212, 175, 55, 0.4)';
