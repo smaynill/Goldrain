@@ -4413,21 +4413,54 @@
         c.fillStyle = '#7ef0c8'; c.fillRect(x - w * 0.02, y - h * 0.81, w * 0.05, w * 0.025); c.fillRect(x + w * 0.08, y - h * 0.81, w * 0.05, w * 0.025);
         c.fillStyle = 'rgba(255, 240, 200, 0.28)'; c.fillRect(x - w * 0.33, y - h * 0.55, w * 0.05, h * 0.35);
       }
-      function phUshabti(c, x, y, w, rnd) { // three blue faience servants with gilded faces
+      function phUshabti(c, x, y, w, rnd) { // three ushabti servants in deep lapis faience, gilded faces, on an ebony base
+        c.fillStyle = lgrad(c, 0, y - w * 0.09, 0, y, ['#2a1608', '#0a0502']);
+        c.fillRect(x - w * 0.5, y - w * 0.09, w, w * 0.09);
+        goldBand(c, x - w * 0.5, y - w * 0.095, w, w * 0.025);
+        goldBand(c, x - w * 0.5, y - w * 0.02, w, w * 0.02);
         for (let k = 0; k < 3; k++) {
-          const fw = w * 0.3, fh = w * 1.05 * (k === 1 ? 1.1 : 1);
-          const fx = x + (k - 1) * w * 0.32, fy = y;
-          const P = new Path2D();
-          P.moveTo(fx - fw * 0.32, fy); P.lineTo(fx - fw * 0.5, fy - fh * 0.65);
-          P.quadraticCurveTo(fx - fw * 0.55, fy - fh, fx, fy - fh); P.quadraticCurveTo(fx + fw * 0.55, fy - fh, fx + fw * 0.5, fy - fh * 0.65);
-          P.lineTo(fx + fw * 0.32, fy); P.closePath();
-          c.fillStyle = lgrad(c, fx - fw / 2, 0, fx + fw / 2, 0, ['#0f4f9a', '#46b4f0', '#0c3a72']);
+          const fw = w * 0.3, fh = w * 1.1 * (k === 1 ? 1.08 : 1);
+          const fx = x + (k - 1) * w * 0.32, fy = y - w * 0.09;
+          const P = new Path2D(); // a mummiform body: wig, shoulders, then tapering to the feet
+          P.moveTo(fx - fw * 0.26, fy);
+          P.quadraticCurveTo(fx - fw * 0.36, fy - fh * 0.3, fx - fw * 0.48, fy - fh * 0.62);
+          P.quadraticCurveTo(fx - fw * 0.56, fy - fh * 0.98, fx, fy - fh);
+          P.quadraticCurveTo(fx + fw * 0.56, fy - fh * 0.98, fx + fw * 0.48, fy - fh * 0.62);
+          P.quadraticCurveTo(fx + fw * 0.36, fy - fh * 0.3, fx + fw * 0.26, fy);
+          P.closePath();
+          c.fillStyle = lgrad(c, fx - fw / 2, 0, fx + fw / 2, 0, ['#050d2e', '#14307a', '#2a52b8', '#0b1d52', '#030820']);
           c.fill(P);
-          c.fillStyle = lgrad(c, 0, fy - fh * 0.9, 0, fy - fh * 0.7, M.slice(0, 3)); c.beginPath(); c.ellipse(fx, fy - fh * 0.8, fw * 0.25, fh * 0.09, 0, 0, TAU); c.fill();
-          inlayStripes(c, fx - fw * 0.42, fy - fh * 0.66, fw * 0.84, fh * 0.06, ['carn', 'gold']);
-          c.fillStyle = 'rgba(10, 20, 40, 0.85)';
-          for (let j = 0; j < 4; j++) c.fillRect(fx - fw * 0.28, fy - fh * (0.14 + j * 0.11), fw * 0.56, Math.max(0.5, fh * 0.025));
-          c.fillStyle = 'rgba(255, 255, 255, 0.4)'; c.fillRect(fx - fw * 0.3, fy - fh * 0.6, fw * 0.08, fh * 0.5);
+          c.save(); c.clip(P);
+          // the tripartite wig, striped gold and black, its lappets on the chest
+          for (const s of [-1, 1]) {
+            c.fillStyle = '#0a0a12';
+            c.beginPath(); c.moveTo(fx + s * fw * 0.22, fy - fh * 0.92); c.lineTo(fx + s * fw * 0.5, fy - fh * 0.85); c.lineTo(fx + s * fw * 0.42, fy - fh * 0.6); c.lineTo(fx + s * fw * 0.24, fy - fh * 0.62); c.closePath(); c.fill();
+            c.fillStyle = M[1];
+            for (let j = 0; j < 4; j++) c.fillRect(fx + s * fw * 0.24 - (s < 0 ? fw * 0.22 : 0), fy - fh * (0.82 - j * 0.055), fw * 0.22, Math.max(0.5, fh * 0.014));
+          }
+          c.fillStyle = '#0a0a12'; c.beginPath(); c.ellipse(fx, fy - fh * 0.93, fw * 0.34, fh * 0.07, 0, Math.PI, Math.PI * 2); c.fill();
+          // crossed arms with the gold hoes, and a column of gold hieroglyphs below
+          c.fillStyle = lgrad(c, 0, fy - fh * 0.6, 0, fy - fh * 0.5, M);
+          c.beginPath(); c.moveTo(fx - fw * 0.36, fy - fh * 0.6); c.lineTo(fx + fw * 0.12, fy - fh * 0.52); c.lineTo(fx + fw * 0.1, fy - fh * 0.49); c.lineTo(fx - fw * 0.38, fy - fh * 0.57); c.closePath(); c.fill();
+          c.beginPath(); c.moveTo(fx + fw * 0.36, fy - fh * 0.6); c.lineTo(fx - fw * 0.12, fy - fh * 0.52); c.lineTo(fx - fw * 0.1, fy - fh * 0.49); c.lineTo(fx + fw * 0.38, fy - fh * 0.57); c.closePath(); c.fill();
+          for (const s of [-1, 1]) { c.beginPath(); c.moveTo(fx + s * fw * 0.28, fy - fh * 0.62); c.lineTo(fx + s * fw * 0.34, fy - fh * 0.72); c.lineTo(fx + s * fw * 0.4, fy - fh * 0.7); c.closePath(); c.fill(); }
+          c.fillStyle = 'rgba(0, 0, 0, 0.35)'; c.fillRect(fx - fw * 0.11, fy - fh * 0.46, fw * 0.22, fh * 0.42);
+          c.fillStyle = M[1];
+          for (let j = 0; j < 6; j++) {
+            const gy = fy - fh * (0.43 - j * 0.065), kind = (j + k) % 3;
+            if (kind === 0) c.fillRect(fx - fw * 0.07, gy, fw * 0.14, Math.max(0.5, fh * 0.015));
+            else if (kind === 1) { c.beginPath(); c.arc(fx, gy + fh * 0.012, Math.max(0.6, fw * 0.045), 0, TAU); c.fill(); }
+            else { c.fillRect(fx - fw * 0.015, gy - fh * 0.008, fw * 0.03, fh * 0.035); c.fillRect(fx - fw * 0.06, gy, fw * 0.12, Math.max(0.5, fh * 0.012)); }
+          }
+          c.fillStyle = 'rgba(160, 200, 255, 0.35)'; c.beginPath(); c.ellipse(fx - fw * 0.22, fy - fh * 0.35, fw * 0.05, fh * 0.22, 0.05, 0, TAU); c.fill(); // the glaze shine
+          c.restore();
+          // the gilded face
+          c.fillStyle = rgrad(c, fx, fy - fh * 0.8, fw * 0.02, fw * 0.24, M.slice(0, 3));
+          c.beginPath(); c.ellipse(fx, fy - fh * 0.79, fw * 0.21, fh * 0.095, 0, 0, TAU); c.fill();
+          c.fillStyle = '#0a0a12';
+          for (const s of [-1, 1]) { c.beginPath(); c.ellipse(fx + s * fw * 0.08, fy - fh * 0.805, fw * 0.045, fh * 0.012, 0, 0, TAU); c.fill(); }
+          c.fillRect(fx - fw * 0.05, fy - fh * 0.745, fw * 0.1, Math.max(0.5, fh * 0.008));
+          c.strokeStyle = M[2]; c.lineWidth = Math.max(0.5, fw * 0.03); c.stroke(P);
         }
       }
       function phFaienceJar(c, x, y, w, rnd) { // a turquoise faience jar, gold rim and foot, overflowing with gold
@@ -4470,22 +4503,45 @@
         c.beginPath(); c.moveTo(bx + w * 0.7, by); c.quadraticCurveTo(bx + w * 0.82, by + h * 0.6, bx + w * 0.95, by + h * 0.3); c.stroke();
         c.fillStyle = M[1]; for (let k = 0; k < 5; k++) { circle(c, bx + w * (0.72 + k * 0.05), by + h * (0.12 + Math.sin(k * 0.8) * 0.3), w * 0.018); c.fill(); }
       }
-      function phLotus(c, x, y, w, rnd) { // an alabaster lotus chalice, gold-rimmed, like Tutankhamun's « wishing cup »
+      function phLotus(c, x, y, w, rnd) { // a gold lotus chalice inlaid with lapis, turquoise and carnelian, gems on its rim
         const h = w * 1.2;
-        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, ['#cfc2a2', '#fdf8ea', '#c3b48e']);
-        c.beginPath(); c.ellipse(x, y - h * 0.04, w * 0.3, h * 0.045, 0, 0, TAU); c.fill();
-        goldBand(c, x - w * 0.3, y - h * 0.06, w * 0.6, h * 0.04);
-        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, ['#cfc2a2', '#fdf8ea', '#c3b48e']);
-        c.fillRect(x - w * 0.06, y - h * 0.45, w * 0.12, h * 0.4);
-        c.beginPath(); c.moveTo(x - w * 0.08, y - h * 0.45);
-        c.bezierCurveTo(x - w * 0.45, y - h * 0.55, x - w * 0.46, y - h * 0.9, x - w * 0.4, y - h);
-        c.lineTo(x + w * 0.4, y - h); c.bezierCurveTo(x + w * 0.46, y - h * 0.9, x + w * 0.45, y - h * 0.55, x + w * 0.08, y - h * 0.45); c.fill();
-        for (let k = -2; k <= 2; k++) { // inlaid blue petals edged with gold
-          c.fillStyle = 'rgba(29, 63, 168, 0.55)';
-          c.beginPath(); c.moveTo(x + k * w * 0.03, y - h * 0.47); c.quadraticCurveTo(x + k * w * 0.16 - w * 0.04, y - h * 0.74, x + k * w * 0.16, y - h * 0.92); c.quadraticCurveTo(x + k * w * 0.16 + w * 0.04, y - h * 0.74, x + k * w * 0.03, y - h * 0.47); c.fill();
+        c.fillStyle = lgrad(c, x - w * 0.3, 0, x + w * 0.3, 0, [M[3], M[1], M[0], M[2]]);
+        c.beginPath(); c.ellipse(x, y - h * 0.035, w * 0.3, h * 0.045, 0, 0, TAU); c.fill(); // the foot
+        inlayStripes(c, x - w * 0.22, y - h * 0.07, w * 0.44, h * 0.03, ['lapis', 'carn']);
+        c.fillStyle = lgrad(c, x - w * 0.08, 0, x + w * 0.08, 0, [M[3], M[0], M[2]]);
+        c.fillRect(x - w * 0.055, y - h * 0.45, w * 0.11, h * 0.39); // the stem
+        for (const t of [0.2, 0.32]) goldBand(c, x - w * 0.08, y - h * t, w * 0.16, h * 0.025);
+        for (const s of [-1, 1]) { // lotus-bud handles
+          c.strokeStyle = M[1]; c.lineWidth = Math.max(1, w * 0.035);
+          c.beginPath(); c.moveTo(x + s * w * 0.3, y - h * 0.88); c.quadraticCurveTo(x + s * w * 0.55, y - h * 0.82, x + s * w * 0.48, y - h * 0.58); c.stroke();
+          c.fillStyle = INLAY.turq; c.beginPath(); c.ellipse(x + s * w * 0.48, y - h * 0.56, w * 0.035, w * 0.05, 0, 0, TAU); c.fill();
+          c.strokeStyle = M[1]; c.lineWidth = Math.max(0.5, w * 0.012); c.stroke();
         }
-        goldBand(c, x - w * 0.41, y - h * 1.02, w * 0.82, h * 0.05);
-        goldDome(c, x, y - h * 1.0, w * 0.72, h * 0.3, rnd, 0.3);
+        const cup = new Path2D();
+        cup.moveTo(x - w * 0.08, y - h * 0.45);
+        cup.bezierCurveTo(x - w * 0.45, y - h * 0.55, x - w * 0.46, y - h * 0.9, x - w * 0.4, y - h);
+        cup.lineTo(x + w * 0.4, y - h); cup.bezierCurveTo(x + w * 0.46, y - h * 0.9, x + w * 0.45, y - h * 0.55, x + w * 0.08, y - h * 0.45); cup.closePath();
+        c.fillStyle = lgrad(c, x - w / 2, 0, x + w / 2, 0, [M[3], M[1], M[0], M[1], M[3]]);
+        c.fill(cup);
+        c.save(); c.clip(cup);
+        const cols = ['lapis', 'turq', 'carn', 'turq', 'lapis'];
+        for (let k = -2; k <= 2; k++) { // cloisonné petals: coloured stone in gold cells
+          const P = new Path2D();
+          const bx = x + k * w * 0.03, tx = x + k * w * 0.17;
+          P.moveTo(bx, y - h * 0.47); P.quadraticCurveTo(tx - w * 0.07, y - h * 0.72, tx, y - h * 0.95); P.quadraticCurveTo(tx + w * 0.07, y - h * 0.72, bx, y - h * 0.47);
+          c.fillStyle = INLAY[cols[k + 2]]; c.fill(P);
+          c.strokeStyle = M[0]; c.lineWidth = Math.max(0.6, w * 0.016); c.stroke(P);
+          c.fillStyle = 'rgba(255, 255, 255, 0.35)'; c.beginPath(); c.ellipse(tx - w * 0.02, y - h * 0.8, w * 0.012, h * 0.05, 0, 0, TAU); c.fill();
+        }
+        c.fillStyle = 'rgba(255, 255, 235, 0.45)'; c.fillRect(x - w * 0.36, y - h * 0.95, w * 0.04, h * 0.3);
+        c.restore();
+        goldBand(c, x - w * 0.42, y - h * 1.025, w * 0.84, h * 0.05);
+        for (let k = 0; k < 7; k++) { // cabochons on the rim
+          const gx = x - w * 0.36 + k * w * 0.12;
+          c.fillStyle = rgrad(c, gx, y - h * 1.0, w * 0.002, w * 0.025, ['#ffffff', k % 2 ? INLAY.carn : INLAY.lapis, '#120404']);
+          circle(c, gx, y - h * 1.0, Math.max(0.8, w * 0.022)); c.fill();
+        }
+        goldDome(c, x, y - h * 1.02, w * 0.72, h * 0.3, rnd, 0.3);
       }
       function phCollar(c, x, y, w, rnd) { // a broad usekh collar laid on a mound of gold
         goldDome(c, x, y, w, w * 0.28, rnd, 0.1);
@@ -4563,25 +4619,25 @@
         for (let k = 0; k < size / (rowH * 1.2); k++) { const sx = rnd() * size; sparkles(c, sx, top + rowH * 0.9, 1, 1, rnd, 1, rowH * 0.07); }
       }
       const PH_ITEMS = [
-        { w: 0.62, p: 3, draw: phCanopic },
-        { w: 0.55, p: 2.5, draw: phCat },
-        { w: 0.95, p: 2, draw: phUshabti },
-        { w: 0.75, p: 3, draw: phFaienceJar },
-        { w: 0.85, p: 2.5, draw: phCasket },
-        { w: 0.7, p: 2, draw: phLotus },
-        { w: 1.0, p: 2.5, draw: phCollar },
-        { w: 0.85, p: 2, draw: phIngots },
-        { w: 0.45, p: 1.5, draw: phAnkh },
-        { w: 0.85, p: 1.2, draw: phRings },
-        { w: 1.0, p: 3, draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.45, rnd, 0.22) },
-        { w: 0.85, p: 1.5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 0.7, p: 0.8, draw: (c, x, y, w, rnd) => phSack(c, x, y, w * 0.9, rnd() < 0.6) },
+        { w: 0.62, p: 3, name: 'Canopic jar', note: 'it kept an organ of the king, guarded by a son of Horus', draw: phCanopic },
+        { w: 0.55, p: 2.5, name: 'Bronze cat of Bastet', note: 'the cat goddess, protector of the home', draw: phCat },
+        { w: 0.95, p: 2, name: 'Ushabti figurines', note: 'servants who will work the fields for the king in the afterlife', draw: phUshabti },
+        { w: 0.75, p: 3, name: 'Faience jar of gold', note: 'turquoise glazed ceramic, rimmed with gold', draw: phFaienceJar },
+        { w: 0.85, p: 2.5, name: 'Inlaid ebony casket', note: 'ebony, ivory and gold, full to the brim', draw: phCasket },
+        { w: 0.7, p: 2, name: 'Lotus chalice', note: 'in the spirit of Tutankhamun’s “wishing cup”', draw: phLotus },
+        { w: 1.0, p: 2.5, name: 'Usekh broad collar', note: 'rows of gold, lapis, carnelian and turquoise', draw: phCollar },
+        { w: 0.85, p: 2, name: 'Gold ingots', note: 'like those found at Amarna', draw: phIngots },
+        { w: 0.45, p: 1.5, name: 'Gilded ankh', note: 'the sign of life', draw: phAnkh },
+        { w: 0.85, p: 1.2, name: 'Deben rings', note: 'gold was weighed in rings: deben means “ring”', draw: phRings },
+        { w: 1.0, p: 3, name: 'Heap of gold rings and beads', note: 'the loose wealth of the tomb', draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.45, rnd, 0.22) },
+        { w: 0.85, p: 1.5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 0.7, p: 0.8, name: 'Sealed sack of gold', note: 'tied and stamped with a seal', draw: (c, x, y, w, rnd) => phSack(c, x, y, w * 0.9, rnd() < 0.6) },
       ];
       const PH_GEMS = [
-        { w: 1.0, p: 5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 1.0, p: 2.5, draw: phGemDish },
-        { w: 0.8, p: 1.5, draw: (c, x, y, w, rnd) => phCasket(c, x, y, w, rnd, 0.85) },
-        { w: 0.85, p: 2, draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.42, rnd, 0.7) },
+        { w: 1.0, p: 5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 1.0, p: 2.5, name: 'Gold dish of gems', note: 'inlaid with lapis and carnelian', draw: phGemDish },
+        { w: 0.8, p: 1.5, name: 'Casket of gems', note: 'ebony, ivory and gold', draw: (c, x, y, w, rnd) => phCasket(c, x, y, w, rnd, 0.85) },
+        { w: 0.85, p: 2, name: 'Heap of gems and gold', note: 'the loose wealth of the tomb', draw: (c, x, y, w, rnd) => goldDome(c, x, y, w, w * 0.42, rnd, 0.7) },
       ];
       const ARR = {
         layout: 'sanctuary', // a sarcophagus in the middle, the treasure arranged on each side
@@ -4594,6 +4650,7 @@
         accentName: 'Sealed sack of gold dust',
         accentNote: 'gold from the mines of Nubia, sealed with clay',
         accentArt(c, w, tilt) { phSack(c, 0, w * 0.42, w * 0.78, true); },
+        bedName: 'Loose gold rings and beads',
         items: PH_ITEMS,
         gemItems: PH_GEMS,
         backBed: phBackBed,
@@ -4959,6 +5016,44 @@
         handlePointerMove0(cx, cy);
         const it = state.hoveredItem;
         if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
+        if (!it && state.arranged) { if (typeof sarcoTooltip === 'function' && sarcoTooltip(cx, cy)) return; massTooltip(cx, cy); }
+      }
+      // ---------- names for the goods painted into the tidy mass ----------
+      let FURN_LOG = null;
+      const TILE_MAPS = new WeakMap();
+      const HIT = document.createElement('canvas').getContext('2d');
+      state.hitPaths = [];
+      function noteHit(path, pattern, stroke) { if (state.arranged && pattern && typeof pattern === 'object') state.hitPaths.push({ path, pattern, stroke }); }
+      function massTooltip(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        let hit = null;
+        for (let i = state.hitPaths.length - 1; i >= 0 && !hit; i--) { // the last drawn is on top
+          const h = state.hitPaths[i];
+          if (h.stroke) { HIT.lineWidth = h.stroke; HIT.lineJoin = 'round'; if (HIT.isPointInStroke(h.path, x, y)) hit = h; }
+          else if (HIT.isPointInPath(h.path, x, y)) hit = h;
+        }
+        if (!hit) return;
+        const map = TILE_MAPS.get(hit.pattern);
+        if (!map) return;
+        const S = map.size;
+        const tx = ((x % S) + S) % S, ty = ((y % S) + S) % S;
+        let best = null, bd = Infinity;
+        for (const o of map.items) {
+          for (const dx of [0, -S, S]) for (const dy of [0, -S, S]) {
+            const ox = o.x + dx, oy = o.y + dy, hh = o.w * 1.25;
+            if (tx < ox - o.w * 0.5 || tx > ox + o.w * 0.5 || ty > oy + map.rowH * 0.08 || ty < oy - hh) continue;
+            const d = Math.abs(tx - ox) + Math.abs(ty - (oy - hh * 0.4)) * 0.6;
+            if (d < bd) { bd = d; best = o; }
+          }
+        }
+        const name = best ? (best.it.name || ARR.bedName) : ARR.bedName;
+        const note = best ? best.it.note : 'the treasure is laid out in tiers';
+        if (!name) return;
+        stackTooltip.innerHTML = `<strong>${name}</strong>` + (note ? `<br>${note}` : '');
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
       }
 
       // ---------- inside the treasure: the mass ----------
@@ -4985,6 +5080,7 @@
         tile.height = Math.round(size * dpr);
         const t = tile.getContext('2d');
         t.scale(dpr, dpr);
+        FURN_LOG = [];
         t.fillStyle = ARR.bg;
         t.fillRect(0, 0, size, size);
         const savedZoom = state.renderZoom;
@@ -5006,6 +5102,8 @@
         try {
           if (pattern.setTransform && typeof DOMMatrix !== 'undefined') pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
         } catch (e) { /* older browser */ }
+        TILE_MAPS.set(pattern, { size, rowH, items: FURN_LOG });
+        FURN_LOG = null;
         return pattern;
       }
 
@@ -5093,6 +5191,7 @@
           placed.push({ it, x: x + w / 2, w, seed: Math.floor(rnd() * 1e6), dy: rnd() * rowH * 0.06, metal: pickRandomCoinStyle() });
           x += w * (0.84 + rnd() * 0.12);
         }
+        if (FURN_LOG) for (const o of placed) FURN_LOG.push({ x: o.x, y: base + o.dy, w: o.w, it: o.it });
         for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
         ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
         useMetal('gold');
@@ -5571,6 +5670,7 @@
         const p = sarcoLevel();
         const cv = sarcoSprite(W, H, p);
         const d = state.sarcoDim;
+        state.sarcoBox = { x0: x - W * 0.55, x1: x + W * 0.55, y0: base - H * 1.05, y1: base };
         // a soft shadow and, once gilded, a warm glow
         ctx.save();
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
@@ -5624,6 +5724,23 @@
       function drawVaultBackground(geom) {
         drawVaultBackgroundP(geom);
         drawCenterpieceBack(geom);
+      }
+
+      // hovering the sarcophagus tells how far its transformation has come
+      function sarcoTooltip(clientX, clientY) {
+        const b = state.sarcoBox;
+        if (!state.arranged || !b) return false;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
+        const p = state.sarcoP || 0;
+        const stage = p < 0.15 ? 'Raw granite, barely roughed out' : p < 0.4 ? 'Carved and polished stone' : p < 0.65 ? 'Painted: lapis, carnelian and turquoise' : p < 0.97 ? 'Gold leaf rising from the feet' : 'Solid gold, from the feet to the mask';
+        const tail = p >= 0.97 ? 'the tomb is full' : `it turns to solid gold as the tomb fills (${Math.round(p * 100)}%)`;
+        stackTooltip.innerHTML = `<strong>Sarcophagus of the king</strong><br>${stage} — ${tail}`;
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
+        return true;
       }
 
       function drawItemArt0(c, kind, w, tilt, styleKey, value) {
@@ -6822,6 +6939,7 @@
         const T = getTex(geom);
         ctx.fillStyle = T ? T.fine : '#8f6510';
         ctx.fill(body);
+        if (typeof noteHit === 'function') { state.hitPaths = []; noteHit(body, T && T.fine); }
 
         ctx.save();
         ctx.clip(body);
@@ -6836,6 +6954,7 @@
           ctx.globalAlpha = 1;
           ctx.lineWidth = geom.coinWidth * 2.2;
           ctx.stroke(surface);
+          if (typeof noteHit === 'function') noteHit(surface, T.mid, geom.coinWidth * 3.3);
         }
 
         // 2. Occlusion : plus sombre vers le fond du tas

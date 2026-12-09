@@ -425,7 +425,7 @@
           </select>
         </div>
         <div class="iou-row sparkle-row">
-          <span>👀 Heap look</span>
+          <span>👀 Look</span>
           <select id="lookSelect" class="mini-select" title="Cash coins: most ingots, discs and cauldrons burst into cash coins, solid gold and a few jewels when they land; vases tip over and pour out their treasure; big gems shatter into shards. Real denominations: every item stays as it is. The value never changes.">
             <option value="gold" selected>Cash coins (realistic)</option>
             <option value="real">Real denominations</option>
@@ -3889,16 +3889,6 @@
       // a vase that lands tips over gently, pours out its treasure, and stays whole
       function placeLandedItem(coin, geom) {
         const burst = placeLandedItem0(coin, geom);
-        if (!burst && state.arranged && (coin.kind === 'bag' || coin.kind === 'bigBag')) {
-          // in the tidy treasure the vase keeps its place on display, but it still tips over and pours out
-          const it = state.surfaceItems[state.surfaceItems.length - 1];
-          if (it && it.disp && it.kind === coin.kind && it.v === coin.v && it.tipTo === undefined) {
-            it.tipTo = (Math.random() < 0.5 ? -1 : 1) * (1.35 + Math.random() * 0.15);
-            it.embed = -0.22;
-            it.tipped = true;
-            spawnPour(it, coin.kind === 'bigBag' ? 12 : 9);
-          }
-        }
         if (burst && (coin.kind === 'bag' || coin.kind === 'bigBag')) {
           const it = addItemXZ(coin.x, coin.z, coin.v, coin.kind, coin.styleKey, geom);
           it.rot = 0;
@@ -3909,48 +3899,6 @@
           it.tipped = true;
         }
         return burst;
-      }
-      // a tipped vase pours out a little stream of cash coins, gold and jewels that melts into the treasure
-      function spawnPour(it, n) {
-        if (!state.pours) state.pours = [];
-        if (state.pours.length > 6) state.pours.shift();
-        const bits = [];
-        for (let k = 0; k < n; k++) bits.push({ v: jewelCode(), t: 0.32 + k * 0.07 + Math.random() * 0.05, sp: 0.7 + Math.random() * 0.7, up: 0.6 + Math.random() * 0.8, rot: (Math.random() - 0.5) * 1.2, land: Math.random() });
-        state.pours.push({ it, t0: performance.now(), bits });
-      }
-      function drawPours(geom) {
-        const P = state.pours;
-        if (!P || !P.length) return;
-        const now = performance.now();
-        state.pours = P.filter((p) => now - p.t0 < 2200 && state.surfaceItems.includes(p.it));
-        for (const p of state.pours) {
-          const it = p.it;
-          const sp = surfacePos(it.x, it.z === undefined ? 0.5 : it.z, geom);
-          const sc = sp.sc || 1;
-          const cw = geom.coinWidth * sc;
-          const w = cw * (it.size || 1);
-          const ix = it.x !== undefined && it.z === undefined ? it.x : sp.sx;
-          const iy = sp.sy + (it.embed || 0) * w;
-          const dir = Math.sign(it.tipTo) || 1;
-          const L = w * (it.kind === 'bigBag' ? 0.5 : 0.56);
-          const mx = ix + Math.sin(it.rot) * L;
-          const my = iy - Math.cos(it.rot) * L;
-          const T = (now - p.t0) / 1000;
-          for (const b of p.bits) {
-            const dt = T - b.t;
-            if (dt <= 0) continue;
-            const ground = sp.sy - cw * 0.1 + b.land * cw * 0.25;
-            const fall = Math.min(dt, 0.7);
-            let x = mx + dir * cw * 2.4 * b.sp * fall;
-            let y = my - cw * 1.6 * b.up * fall + 0.5 * cw * 16 * fall * fall;
-            let a = 1;
-            if (y >= ground) { y = ground; a = Math.max(0, 1 - (dt - 0.35) / 0.5); }
-            if (a <= 0) continue;
-            ctx.globalAlpha = a;
-            drawItem(ctx, 'jewel', x, y, cw * 0.95, b.rot + dt * 6 * dir, 0.7, it.styleKey || 'gold', false, b.v);
-          }
-          ctx.globalAlpha = 1;
-        }
       }
       function tipVases() {
         const S = state.surfaceItems;
@@ -4926,24 +4874,24 @@
         for (let k = 0; k < size / (rowH * 1.2); k++) { const sx = rnd() * size; sparkles(c, sx, top + rowH * 0.9, 1, 1, rnd, 1, rowH * 0.07); }
       }
       const CN_ITEMS = [
-        { w: 0.95, p: 3, draw: cnSycee },
-        { w: 0.85, p: 2, draw: cnCash },
-        { w: 0.8, p: 3, draw: cnPorcelain },
-        { w: 0.85, p: 2.5, draw: (c, x, y, w, rnd) => cnLacquer(c, x, y, w, rnd) },
-        { w: 0.9, p: 2.5, draw: cnDing },
-        { w: 0.7, p: 2, draw: cnBi },
-        { w: 0.65, p: 2, draw: cnLion },
-        { w: 0.6, p: 2.5, draw: cnCloisonne },
-        { w: 0.9, p: 1.5, draw: cnRuyi },
-        { w: 0.95, p: 1.5, draw: cnSilk },
-        { w: 1.0, p: 3, draw: (c, x, y, w, rnd) => cnHeap(c, x, y, w, w * 0.45, rnd, 0.2) },
-        { w: 0.85, p: 1.5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 0.95, p: 3, name: 'Sycee ingots', note: 'boat-shaped ingots, weighed in taels', draw: cnSycee },
+        { w: 0.85, p: 2, name: 'Strings of cash coins', note: 'round coins with a square hole', draw: cnCash },
+        { w: 0.8, p: 3, name: 'Ming blue-and-white jar', note: 'cobalt on porcelain, with a gilded rim', draw: cnPorcelain },
+        { w: 0.85, p: 2.5, name: 'Cinnabar lacquer box', note: 'carved red lacquer with gilt fittings', draw: (c, x, y, w, rnd) => cnLacquer(c, x, y, w, rnd) },
+        { w: 0.9, p: 2.5, name: 'Bronze ding cauldron', note: 'an ancient ritual vessel', draw: cnDing },
+        { w: 0.7, p: 2, name: 'Jade bi disc', note: 'on a rosewood stand', draw: cnBi },
+        { w: 0.65, p: 2, name: 'Guardian lion', note: 'gilded, with its brocade ball', draw: cnLion },
+        { w: 0.6, p: 2.5, name: 'Cloisonné vase', note: 'enamel in “Jingtai blue” between gold wires', draw: cnCloisonne },
+        { w: 0.9, p: 1.5, name: 'Jade ruyi sceptre', note: 'a symbol of good fortune', draw: cnRuyi },
+        { w: 0.95, p: 1.5, name: 'Silk brocade', note: 'bolts woven with dragon roundels', draw: cnSilk },
+        { w: 1.0, p: 3, name: 'Heap of coins and sycee', note: 'the loose wealth of the treasury', draw: (c, x, y, w, rnd) => cnHeap(c, x, y, w, w * 0.45, rnd, 0.2) },
+        { w: 0.85, p: 1.5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
       ];
       const CN_GEMS = [
-        { w: 1.0, p: 5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 1.0, p: 2.5, draw: cnJadeBowl },
-        { w: 0.8, p: 1.5, draw: (c, x, y, w, rnd) => cnLacquer(c, x, y, w, rnd, 0.85) },
-        { w: 0.85, p: 2, draw: (c, x, y, w, rnd) => cnHeap(c, x, y, w, w * 0.42, rnd, 0.7) },
+        { w: 1.0, p: 5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 1.0, p: 2.5, name: 'Jade bowl of gems', note: 'with a gilded rim', draw: cnJadeBowl },
+        { w: 0.8, p: 1.5, name: 'Lacquer box of gems', note: 'carved red lacquer with gilt fittings', draw: (c, x, y, w, rnd) => cnLacquer(c, x, y, w, rnd, 0.85) },
+        { w: 0.85, p: 2, name: 'Heap of gems and coins', note: 'the loose wealth of the treasury', draw: (c, x, y, w, rnd) => cnHeap(c, x, y, w, w * 0.42, rnd, 0.7) },
       ];
       const ARR = {
         layout: 'pyramid',
@@ -4956,6 +4904,7 @@
         accentName: 'Sycee ingot',
         accentNote: 'a boat-shaped ingot, weighed in taels',
         accentArt(c, w, tilt) { sycee(c, 0, w * 0.2, w * 0.9); },
+        bedName: 'Cash coins',
         items: CN_ITEMS,
         gemItems: CN_GEMS,
         backBed: cnBackBed,
@@ -5321,6 +5270,44 @@
         handlePointerMove0(cx, cy);
         const it = state.hoveredItem;
         if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
+        if (!it && state.arranged) massTooltip(cx, cy);
+      }
+      // ---------- names for the goods painted into the tidy mass ----------
+      let FURN_LOG = null;
+      const TILE_MAPS = new WeakMap();
+      const HIT = document.createElement('canvas').getContext('2d');
+      state.hitPaths = [];
+      function noteHit(path, pattern, stroke) { if (state.arranged && pattern && typeof pattern === 'object') state.hitPaths.push({ path, pattern, stroke }); }
+      function massTooltip(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        let hit = null;
+        for (let i = state.hitPaths.length - 1; i >= 0 && !hit; i--) { // the last drawn is on top
+          const h = state.hitPaths[i];
+          if (h.stroke) { HIT.lineWidth = h.stroke; HIT.lineJoin = 'round'; if (HIT.isPointInStroke(h.path, x, y)) hit = h; }
+          else if (HIT.isPointInPath(h.path, x, y)) hit = h;
+        }
+        if (!hit) return;
+        const map = TILE_MAPS.get(hit.pattern);
+        if (!map) return;
+        const S = map.size;
+        const tx = ((x % S) + S) % S, ty = ((y % S) + S) % S;
+        let best = null, bd = Infinity;
+        for (const o of map.items) {
+          for (const dx of [0, -S, S]) for (const dy of [0, -S, S]) {
+            const ox = o.x + dx, oy = o.y + dy, hh = o.w * 1.25;
+            if (tx < ox - o.w * 0.5 || tx > ox + o.w * 0.5 || ty > oy + map.rowH * 0.08 || ty < oy - hh) continue;
+            const d = Math.abs(tx - ox) + Math.abs(ty - (oy - hh * 0.4)) * 0.6;
+            if (d < bd) { bd = d; best = o; }
+          }
+        }
+        const name = best ? (best.it.name || ARR.bedName) : ARR.bedName;
+        const note = best ? best.it.note : 'the treasure is laid out in tiers';
+        if (!name) return;
+        stackTooltip.innerHTML = `<strong>${name}</strong>` + (note ? `<br>${note}` : '');
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
       }
 
       // ---------- inside the treasure: the mass ----------
@@ -5347,6 +5334,7 @@
         tile.height = Math.round(size * dpr);
         const t = tile.getContext('2d');
         t.scale(dpr, dpr);
+        FURN_LOG = [];
         t.fillStyle = ARR.bg;
         t.fillRect(0, 0, size, size);
         const savedZoom = state.renderZoom;
@@ -5368,6 +5356,8 @@
         try {
           if (pattern.setTransform && typeof DOMMatrix !== 'undefined') pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
         } catch (e) { /* older browser */ }
+        TILE_MAPS.set(pattern, { size, rowH, items: FURN_LOG });
+        FURN_LOG = null;
         return pattern;
       }
 
@@ -5455,6 +5445,7 @@
           placed.push({ it, x: x + w / 2, w, seed: Math.floor(rnd() * 1e6), dy: rnd() * rowH * 0.06, metal: pickRandomCoinStyle() });
           x += w * (0.84 + rnd() * 0.12);
         }
+        if (FURN_LOG) for (const o of placed) FURN_LOG.push({ x: o.x, y: base + o.dy, w: o.w, it: o.it });
         for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
         ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
         useMetal('gold');
@@ -5562,7 +5553,6 @@
       // whatever lands in the tidy treasury cracks open and turns into one of the arranged goods
       function drawFrontFX(geom) {
         if (state.arranged) drawMorphs(geom);
-        drawPours(geom);
         drawFrontFX0(geom);
       }
 
@@ -6763,6 +6753,7 @@
         const T = getTex(geom);
         ctx.fillStyle = T ? T.fine : '#8f6510';
         ctx.fill(body);
+        if (typeof noteHit === 'function') { state.hitPaths = []; noteHit(body, T && T.fine); }
 
         ctx.save();
         ctx.clip(body);
@@ -6777,6 +6768,7 @@
           ctx.globalAlpha = 1;
           ctx.lineWidth = geom.coinWidth * 2.2;
           ctx.stroke(surface);
+          if (typeof noteHit === 'function') noteHit(surface, T.mid, geom.coinWidth * 3.3);
         }
 
         // 2. Occlusion : plus sombre vers le fond du tas

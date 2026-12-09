@@ -2336,22 +2336,7 @@
           c.strokeStyle = '#d61f26'; c.lineWidth = Math.max(1.2, s * 0.16); c.setLineDash([s * 0.12, s * 0.12]); cane(); c.stroke(); c.setLineDash([]);
         }
         // presents under the tree
-        const GIFTS = [['#c81e1e', '#f5c542'], ['#15803d', '#dc2626'], ['#e0b02a', '#b91c1c'], ['#1e40af', '#f8fafc']];
-        [[-0.62, 0.11, 0.1], [0.55, 0.09, 0.08], [-0.25, 0.075, 0.07], [0.22, 0.12, 0.09]].forEach(([fx, gw, gh], k) => {
-          const bw = H * gw;
-          const bh = H * gh;
-          const gx = x + fx * half - bw / 2;
-          const gy = baseY - bh - H * 0.01;
-          const [col, rib] = GIFTS[k];
-          const g = c.createLinearGradient(gx, gy, gx + bw, gy + bh);
-          g.addColorStop(0, col); g.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
-          c.fillStyle = col; c.fillRect(gx, gy, bw, bh);
-          c.fillStyle = g; c.fillRect(gx, gy, bw, bh);
-          c.fillStyle = rib;
-          c.fillRect(gx + bw * 0.44, gy, bw * 0.12, bh);
-          c.fillRect(gx, gy + bh * 0.38, bw, bh * 0.14);
-          bow(c, gx + bw * 0.5, gy - 1, Math.max(4, bw * 0.22), rib, 'rgba(0, 0, 0, 0.45)');
-        });
+        drawPresents(c, x, baseY, H, half);
         c.restore();
         // fairy lights spiralling round the tree (warm white with a few colours, blinking)
         const rows = 6;
@@ -2370,29 +2355,426 @@
         // the star on top
         bulbs.push({ x, y: top - H * 0.02, r: Math.max(6, H * 0.06), col: '#ffe37a', ph: 0, sp: 1.2, star: true });
       }
-      // a wreath around a round door
-      function drawWreath(c, cx, cy, R, bulbs, rnd) {
-        const n = Math.round(R * 2.2);
-        for (let k = 0; k < n; k++) {
-          const a = (k / n) * TAU + rnd() * 0.1;
-          const rr = R * (0.94 + rnd() * 0.14);
-          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      // ===== Fancy décor shared by the tree, the wreath and the stockings =====
+      // A satin pom-pom bow: rows of shiny loops, a knot and two V-cut tails
+      function satinBow(c, x, y, s, col, dark, light, tails) {
+        c.save();
+        c.translate(x, y);
+        const loop = (ang, L, W) => {
           c.save();
-          c.translate(x, y);
-          c.rotate(a + (rnd() - 0.5) * 1.6);
-          c.fillStyle = ['#0b3d1f', '#155e30', '#22783f'][k % 3];
-          c.beginPath(); c.ellipse(0, 0, R * 0.12, R * 0.035, 0, 0, TAU); c.fill();
+          c.rotate(ang);
+          const g = c.createLinearGradient(0, -W, 0, W);
+          g.addColorStop(0, dark); g.addColorStop(0.3, col); g.addColorStop(0.5, light);
+          g.addColorStop(0.7, col); g.addColorStop(1, dark);
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.bezierCurveTo(L * 0.35, -W, L * 1.05, -W * 1.15, L, 0);
+          c.bezierCurveTo(L * 1.05, W * 1.15, L * 0.35, W, 0, 0);
+          c.fill();
+          c.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+          c.lineWidth = Math.max(0.4, s * 0.03);
+          c.stroke();
+          // the opening of the loop
+          c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          c.beginPath(); c.ellipse(L * 0.72, 0, L * 0.16, W * 0.35, 0, 0, TAU); c.fill();
+          c.restore();
+        };
+        if (tails !== false) {
+          [-1, 1].forEach((d) => {
+            const g = c.createLinearGradient(d * s * 0.1, 0, d * s * 0.6, 0);
+            g.addColorStop(0, light); g.addColorStop(0.5, col); g.addColorStop(1, dark);
+            c.fillStyle = g;
+            const L = s * (tails === 'long' ? 1.45 : 1.05);
+            c.beginPath();
+            c.moveTo(-s * 0.08 * d, 0);
+            c.bezierCurveTo(d * s * 0.25, L * 0.35, d * s * 0.05, L * 0.6, d * s * 0.42, L);
+            c.lineTo(d * s * 0.3, L * 0.9);
+            c.lineTo(d * s * 0.62, L * 0.93);
+            c.bezierCurveTo(d * s * 0.3, L * 0.6, d * s * 0.55, L * 0.3, d * s * 0.16, 0);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = 'rgba(0, 0, 0, 0.3)'; c.lineWidth = Math.max(0.4, s * 0.03); c.stroke();
+          });
+        }
+        // back row, side loops lying flat, then the front row
+        [-2.75, -2.2, -1.57, -0.94, -0.39].forEach((a) => loop(a, s, s * 0.36));
+        loop(Math.PI - 0.25, s * 0.85, s * 0.3); loop(0.25, s * 0.85, s * 0.3);
+        [-2.45, -1.9, -1.25, -0.7].forEach((a) => loop(a, s * 0.72, s * 0.3));
+        [-1.9, -1.25].forEach((a) => loop(a + 0.3, s * 0.48, s * 0.24));
+        const kg = c.createRadialGradient(-s * 0.06, -s * 0.08, 0.2, 0, 0, s * 0.2);
+        kg.addColorStop(0, light); kg.addColorStop(0.6, col); kg.addColorStop(1, dark);
+        c.fillStyle = kg;
+        c.beginPath(); c.ellipse(0, -s * 0.04, s * 0.2, s * 0.16, 0, 0, TAU); c.fill();
+        c.restore();
+      }
+
+      // A wrapped present seen slightly from above: front, top and right faces,
+      // patterned paper, satin ribbon all round, pom-pom bow and maybe a tag
+      function drawGift(c, gx, gy, w, h, d, o) {
+        const dx = d * 0.62, dy = -d * 0.5;
+        const rw = Math.max(1.5, Math.min(w, h) * 0.13);
+        // shadow on the floor
+        const sg = c.createRadialGradient(gx + w * 0.55, gy + h, 0, gx + w * 0.55, gy + h, w * 0.85);
+        sg.addColorStop(0, 'rgba(0, 0, 0, 0.45)'); sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = sg;
+        c.beginPath(); c.ellipse(gx + w * 0.55, gy + h, w * 0.85, Math.max(3, h * 0.16), 0, 0, TAU); c.fill();
+        const satin = (x0, y0, x1, y1) => {
+          const g = c.createLinearGradient(x0, y0, x1, y1);
+          g.addColorStop(0, o.ribDark); g.addColorStop(0.35, o.rib); g.addColorStop(0.5, o.ribLight);
+          g.addColorStop(0.65, o.rib); g.addColorStop(1, o.ribDark);
+          return g;
+        };
+        const pattern = (lw, lh) => {
+          const s = Math.max(3, Math.min(w, h) * 0.2);
+          c.fillStyle = o.pat; c.strokeStyle = o.pat;
+          if (o.style === 'stripes') {
+            c.lineWidth = s * 0.32;
+            for (let k = -lh; k < lw + lh; k += s) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + lh, lh); c.stroke(); }
+          } else if (o.style === 'dots') {
+            for (let yy = s * 0.4, r = 0; yy < lh; yy += s * 0.75, r++)
+              for (let xx = (r % 2) * s * 0.4; xx < lw + s; xx += s * 0.8) { circle(c, xx, yy, s * 0.14); c.fill(); }
+          } else if (o.style === 'stars') {
+            for (let yy = s * 0.5, r = 0; yy < lh + s; yy += s * 0.9, r++)
+              for (let xx = (r % 2) * s * 0.5; xx < lw + s; xx += s) { starPath(c, xx, yy, s * 0.24, s * 0.1); c.fill(); }
+          } else if (o.style === 'plaid') {
+            c.globalAlpha = 0.35;
+            for (let k = 0; k < lw; k += s * 1.2) c.fillRect(k, 0, s * 0.45, lh);
+            for (let k = 0; k < lh; k += s * 1.2) c.fillRect(0, k, lw, s * 0.45);
+            c.globalAlpha = 0.6; c.lineWidth = Math.max(0.5, s * 0.06);
+            for (let k = s * 0.6; k < lw; k += s * 1.2) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, lh); c.stroke(); }
+            for (let k = s * 0.6; k < lh; k += s * 1.2) { c.beginPath(); c.moveTo(0, k); c.lineTo(lw, k); c.stroke(); }
+            c.globalAlpha = 1;
+          }
+        };
+        // paints one face in local coordinates (0..lw, 0..lh), already transformed
+        const face = (lw, lh, shade, bands) => {
+          c.save();
+          c.beginPath(); c.rect(0, 0, lw, lh); c.clip();
+          c.fillStyle = o.col; c.fillRect(0, 0, lw, lh);
+          pattern(lw, lh);
+          bands.forEach(([vertical, at]) => {
+            if (vertical) { c.fillStyle = satin(at - rw / 2, 0, at + rw / 2, 0); c.fillRect(at - rw / 2, 0, rw, lh); }
+            else { c.fillStyle = satin(0, at - rw / 2, 0, at + rw / 2); c.fillRect(0, at - rw / 2, lw, rw); }
+          });
+          c.fillStyle = shade; c.fillRect(0, 0, lw, lh);
+          c.restore();
+        };
+        // front face (light from the top-left)
+        c.save(); c.translate(gx, gy);
+        const fg = c.createLinearGradient(0, 0, w, h);
+        fg.addColorStop(0, 'rgba(255, 255, 255, 0.1)'); fg.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        face(w, h, fg, [[true, w / 2]]);
+        c.restore();
+        // right face (in shadow), ribbon band at mid-depth
+        c.save(); c.transform(dx / d, dy / d, 0, 1, gx + w, gy);
+        face(d, h, 'rgba(0, 0, 0, 0.42)', [[true, d / 2]]);
+        c.restore();
+        // top face (catching the light), both ribbons crossing
+        c.save(); c.transform(1, 0, dx / d, dy / d, gx, gy);
+        face(w, d, 'rgba(255, 245, 220, 0.16)', [[true, w / 2], [false, d / 2]]);
+        c.restore();
+        // crisp edges
+        c.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        c.lineWidth = Math.max(0.5, w * 0.012);
+        c.beginPath(); c.moveTo(gx, gy + h); c.lineTo(gx, gy); c.lineTo(gx + w, gy); c.lineTo(gx + w + dx, gy + dy); c.stroke();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+        c.beginPath(); c.moveTo(gx + w, gy); c.lineTo(gx + w, gy + h); c.stroke();
+        // a gift tag hanging off the front ribbon
+        if (o.tag) {
+          const tx = gx + w * 0.5 + rw * 0.4, ty = gy + h * 0.12, ts = Math.max(5, Math.min(w, h) * 0.32);
+          c.strokeStyle = o.ribDark; c.lineWidth = Math.max(0.5, ts * 0.04);
+          c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + ts * 0.3, ty + ts * 0.2, tx + ts * 0.45, ty + ts * 0.45); c.stroke();
+          c.save(); c.translate(tx + ts * 0.45, ty + ts * 0.45); c.rotate(0.35);
+          c.fillStyle = '#fbf3dc';
+          c.beginPath();
+          c.moveTo(0, -ts * 0.18); c.lineTo(ts * 0.18, -ts * 0.32); c.lineTo(ts * 0.85, -ts * 0.32);
+          c.lineTo(ts * 0.85, ts * 0.32); c.lineTo(ts * 0.18, ts * 0.32); c.lineTo(0, ts * 0.18); c.closePath();
+          c.fill();
+          c.strokeStyle = '#b08a3a'; c.lineWidth = Math.max(0.4, ts * 0.03); c.stroke();
+          c.fillStyle = '#5a4520'; circle(c, ts * 0.14, 0, ts * 0.05); c.fill();
+          c.fillStyle = '#c81e1e';
+          c.font = `bold ${Math.max(5, ts * 0.42)}px Georgia, serif`;
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('$', ts * 0.52, ts * 0.02);
           c.restore();
         }
-        for (let k = 0; k < 12; k++) {
-          const a = (k / 12) * TAU + 0.2;
-          holly(c, cx + Math.cos(a) * R, cy + Math.sin(a) * R, R * 0.13, a + Math.PI / 2);
+        // the bow on the centre of the lid
+        satinBow(c, gx + w / 2 + dx / 2, gy + dy / 2, Math.max(4, Math.min(w, d * 2.2) * 0.3), o.rib, o.ribDark, o.ribLight);
+      }
+
+      // A round hat box: striped wall, lid with a lip, ribbon and bow
+      function drawHatBox(c, cx, baseY, r, h, o) {
+        const ry = r * 0.36;
+        const sg = c.createRadialGradient(cx, baseY, 0, cx, baseY, r * 1.4);
+        sg.addColorStop(0, 'rgba(0, 0, 0, 0.45)'); sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = sg;
+        c.beginPath(); c.ellipse(cx + r * 0.15, baseY, r * 1.4, ry * 1.1, 0, 0, TAU); c.fill();
+        const top = baseY - h;
+        c.save();
+        c.beginPath();
+        c.moveTo(cx - r, top); c.lineTo(cx - r, baseY); c.ellipse(cx, baseY, r, ry, 0, Math.PI, 0, true); c.lineTo(cx + r, top); c.closePath();
+        c.clip();
+        c.fillStyle = o.col; c.fillRect(cx - r, top - ry, 2 * r, h + 2 * ry);
+        c.fillStyle = o.pat;
+        const n = 12;
+        for (let k = 0; k < n; k++) { // stripes wrap round the cylinder
+          const a0 = Math.PI - (k / n) * Math.PI, a1 = Math.PI - ((k + 0.5) / n) * Math.PI;
+          const x0 = cx + Math.cos(a0) * r, x1 = cx + Math.cos(a1) * r;
+          c.fillRect(Math.min(x0, x1), top, Math.abs(x1 - x0), h + ry);
         }
+        const wg = c.createLinearGradient(cx - r, 0, cx + r, 0);
+        wg.addColorStop(0, 'rgba(255, 255, 255, 0.15)'); wg.addColorStop(0.35, 'rgba(255, 255, 255, 0.05)');
+        wg.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+        c.fillStyle = wg; c.fillRect(cx - r, top - ry, 2 * r, h + 2 * ry);
+        // ribbon going down the front
+        const rw = Math.max(1.5, r * 0.18);
+        const rg = c.createLinearGradient(cx - rw / 2, 0, cx + rw / 2, 0);
+        rg.addColorStop(0, o.ribDark); rg.addColorStop(0.5, o.ribLight); rg.addColorStop(1, o.ribDark);
+        c.fillStyle = rg; c.fillRect(cx - rw / 2, top, rw, h + ry);
+        c.restore();
+        // lid: a lip band and the top ellipse
+        const lip = h * 0.2;
+        c.fillStyle = o.lid;
+        c.beginPath();
+        c.moveTo(cx - r * 1.04, top - ry * 0.05); c.lineTo(cx - r * 1.04, top + lip);
+        c.ellipse(cx, top + lip, r * 1.04, ry * 1.04, 0, Math.PI, 0, true); c.lineTo(cx + r * 1.04, top); c.closePath();
+        c.fill();
+        c.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        c.fillRect(cx + r * 0.2, top, r * 0.84, lip + ry * 0.6);
+        const tg = c.createLinearGradient(cx - r, top - ry, cx + r, top + ry);
+        tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, o.lid);
+        c.fillStyle = tg;
+        c.beginPath(); c.ellipse(cx, top, r * 1.04, ry * 1.04, 0, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.2)'; c.lineWidth = Math.max(0.5, r * 0.02); c.stroke();
+        satinBow(c, cx, top, r * 0.55, o.rib, o.ribDark, o.ribLight);
+      }
+
+      // The pile of presents under the tree (back ones first)
+      function drawPresents(c, x, baseY, H, half) {
+        const RED = { rib: '#d61f26', ribDark: '#6b0a10', ribLight: '#ff8a8a' };
+        const GOLD = { rib: '#e8b730', ribDark: '#7a5208', ribLight: '#fff1b0' };
+        const SILVER = { rib: '#dfe6ee', ribDark: '#6b7785', ribLight: '#ffffff' };
+        const GREEN = { rib: '#1f9d4d', ribDark: '#0a4020', ribLight: '#8ef0b0' };
+        const box = (fx, gw, gh, gd, lift, o) => {
+          const w = H * gw, h = H * gh, d = H * gd;
+          drawGift(c, x + fx * half - w / 2, baseY - h - H * lift, w, h, d, o);
+        };
+        box(-0.92, 0.12, 0.1, 0.07, 0.02, Object.assign({ col: '#a3121c', pat: '#f2c94c', style: 'stars' }, GOLD));
+        box(0.6, 0.095, 0.15, 0.065, 0.02, Object.assign({ col: '#14532d', pat: '#dc2626', style: 'plaid' }, GOLD));
+        drawHatBox(c, x + 0.9 * half, baseY - H * 0.005, H * 0.065, H * 0.085,
+          Object.assign({ col: '#fdf6ec', pat: '#c81e1e', lid: '#f3e3c3' }, GREEN));
+        box(-0.55, 0.16, 0.085, 0.075, 0, Object.assign({ col: '#1e3a8a', pat: '#cbd5e1', style: 'dots' }, SILVER));
+        box(-0.6, 0.075, 0.06, 0.05, 0.085, Object.assign({ col: '#e6b422', pat: '#b91c1c', style: 'stripes' }, RED));
+        box(0.2, 0.115, 0.095, 0.07, 0, Object.assign({ col: '#7f1d3a', pat: '#f2c94c', style: 'stripes', tag: true }, GOLD));
+        box(-0.12, 0.07, 0.05, 0.05, -0.002, Object.assign({ col: '#f8fafc', pat: '#dc2626', style: 'dots' }, GREEN));
+      }
+
+      // A lush wreath around a round door: layered needle sprigs, snow, a gold
+      // ribbon wound round, pinecones, holly berries, baubles, lights and a velvet bow
+      function drawWreath(c, cx, cy, R, bulbs, rnd) {
+        const W = R * 0.17; // half thickness of the ring
+        c.save();
+        c.lineCap = 'round';
+        // drop shadow on the wall, then a dark core
+        c.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+        c.lineWidth = W * 2.3;
+        c.beginPath(); c.arc(cx + R * 0.02, cy + R * 0.04, R, 0, TAU); c.stroke();
+        c.strokeStyle = '#06210f';
+        c.lineWidth = W * 1.7;
+        c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+        // needle sprigs in three passes, dark to light, lit from the top-left
+        const passes = [['#0a3318', '#0f4421'], ['#145a2c', '#1d7038'], ['#2a8a46', '#4fae62']];
+        const n = Math.round(R * 3.2);
+        const nl = Math.max(2, R * 0.075);
+        passes.forEach(([dark, lite], p) => {
+          c.lineWidth = Math.max(0.7, R * 0.011);
+          for (let k = 0; k < n; k++) {
+            const a = rnd() * TAU;
+            const rr = R + (rnd() - 0.5) * W * (2 - p * 0.45);
+            const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+            const lit = 0.5 + 0.5 * Math.cos(a + 2.3) * ((rr - R) / W + 0.6);
+            c.strokeStyle = lit > 0.55 ? lite : dark;
+            const dir = a + Math.PI / 2 + (rnd() - 0.5) * 1.3; // roughly along the ring
+            const L = nl * (0.7 + rnd() * 0.6);
+            for (let j = -1; j <= 1; j++) {
+              const da = dir + j * 0.45;
+              c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(da) * L, y + Math.sin(da) * L); c.stroke();
+            }
+          }
+        });
+        // a dusting of snow on the upper outer rim
+        c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (let k = 0; k < R * 0.9; k++) {
+          const a = Math.PI + rnd() * Math.PI;
+          const rr = R + W * (0.1 + rnd() * 0.75) * (rnd() < 0.7 ? 1 : -1);
+          circle(c, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, Math.max(0.6, R * (0.006 + rnd() * 0.01)));
+          c.fill();
+        }
+        // a gold satin ribbon wound round the ring
+        const turns = 14;
+        for (let k = 0; k < turns; k++) {
+          const a = (k / turns) * TAU + 0.12;
+          if (Math.abs(a - Math.PI / 2) < 0.35) continue; // leave room for the bow
+          const da = 0.16, wid = 0.055;
+          const p = (ang, rad) => [cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad];
+          const [ax, ay] = p(a, R - W * 0.95), [bx, by] = p(a + wid, R - W * 0.95);
+          const [cx2, cy2] = p(a + da + wid, R + W * 0.95), [dx2, dy2] = p(a + da, R + W * 0.95);
+          const g = c.createLinearGradient(ax, ay, cx2, cy2);
+          g.addColorStop(0, '#7a5208'); g.addColorStop(0.45, '#f5cf55'); g.addColorStop(0.55, '#fff1b0'); g.addColorStop(1, '#a8770f');
+          c.fillStyle = g;
+          c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(cx2, cy2); c.lineTo(dx2, dy2); c.closePath(); c.fill();
+        }
+        // pinecones
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * TAU + 0.75;
+          const px = cx + Math.cos(a) * (R + W * 0.25), py = cy + Math.sin(a) * (R + W * 0.25);
+          const pl = R * 0.13, pw = R * 0.075;
+          c.save(); c.translate(px, py); c.rotate(a + Math.PI / 2 + 0.5);
+          const g = c.createRadialGradient(-pw * 0.3, -pl * 0.3, 0.5, 0, 0, pl);
+          g.addColorStop(0, '#a0673a'); g.addColorStop(0.6, '#6b3e1e'); g.addColorStop(1, '#3a200d');
+          c.fillStyle = g;
+          c.beginPath(); c.ellipse(0, 0, pw, pl, 0, 0, TAU); c.fill();
+          c.strokeStyle = 'rgba(30, 14, 4, 0.8)'; c.lineWidth = Math.max(0.5, R * 0.006);
+          for (let r = 0; r < 6; r++) { // rows of scales
+            const yy = -pl * 0.8 + (r / 5) * pl * 1.5, hw = pw * Math.sqrt(Math.max(0, 1 - (yy / pl) ** 2));
+            for (let j = -1; j <= 1; j++) {
+              c.beginPath(); c.arc(j * hw * 0.55 + (r % 2) * hw * 0.25, yy, hw * 0.4, 0.2, Math.PI - 0.2); c.stroke();
+            }
+          }
+          c.fillStyle = 'rgba(255, 255, 255, 0.7)'; // snowy tips
+          c.beginPath(); c.ellipse(-pw * 0.2, -pl * 0.75, pw * 0.4, pl * 0.12, -0.3, 0, TAU); c.fill();
+          c.restore();
+        }
+        // holly with berry clusters
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU + 0.35;
+          if (Math.abs(a - Math.PI / 2) < 0.3) continue;
+          holly(c, cx + Math.cos(a) * (R - W * 0.2), cy + Math.sin(a) * (R - W * 0.2), R * 0.12, a + Math.PI / 2);
+        }
+        // small gold and red baubles nestled in
         for (let k = 0; k < 10; k++) {
-          const a = (k / 10) * TAU + 0.5;
-          bulbs.push({ x: cx + Math.cos(a) * R * 1.05, y: cy + Math.sin(a) * R * 1.05, r: Math.max(2, R * 0.04), col: BULB_COLS[k % BULB_COLS.length], ph: rnd() * TAU, sp: 2 });
+          const a = (k / 10) * TAU + 0.05;
+          const rr = R + (k % 2 ? W * 0.5 : -W * 0.45);
+          const bx = cx + Math.cos(a) * rr, by = cy + Math.sin(a) * rr, r = R * 0.04;
+          const g = c.createRadialGradient(bx - r * 0.4, by - r * 0.4, 0.2, bx, by, r);
+          if (k % 3 === 0) { g.addColorStop(0, '#ffd7d7'); g.addColorStop(0.5, '#d61f26'); g.addColorStop(1, '#5f0b0b'); }
+          else { g.addColorStop(0, '#fff6c4'); g.addColorStop(0.5, '#e0a81e'); g.addColorStop(1, '#6b4605'); }
+          c.fillStyle = g; circle(c, bx, by, r); c.fill();
         }
-        bow(c, cx, cy + R * 1.02, R * 0.26, '#dc2626', '#5f0b0b');
+        c.restore();
+        // warm fairy lights woven through
+        for (let k = 0; k < 18; k++) {
+          const a = (k / 18) * TAU + 0.2;
+          const rr = R + (k % 2 ? W * 0.6 : -W * 0.6);
+          bulbs.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, r: Math.max(1.8, R * 0.032), col: k % 4 === 0 ? '#ff6b6b' : '#ffe2a0', ph: rnd() * TAU, sp: 1 + rnd() * 1.5 });
+        }
+        // the big red velvet bow at the bottom, with long tails
+        satinBow(c, cx, cy + R * 1.0, R * 0.3, '#c8141f', '#4d050a', '#ff7a7a', 'long');
+      }
+
+      // A knitted velvet stocking hung on a gold hook. Local origin: top centre of the cuff.
+      function drawStocking(c, s, o) {
+        // what's peeking out (drawn first, behind the cuff)
+        if (o.peek === 'cane') {
+          c.lineCap = 'round';
+          const cane = () => { c.beginPath(); c.moveTo(s * 0.12, s * 0.2); c.lineTo(s * 0.12, -s * 0.38); c.arc(s * 0.27, -s * 0.38, s * 0.15, Math.PI, 0); };
+          c.strokeStyle = '#ffffff'; c.lineWidth = s * 0.1; cane(); c.stroke();
+          c.strokeStyle = '#d61f26'; c.setLineDash([s * 0.07, s * 0.07]); cane(); c.stroke(); c.setLineDash([]);
+          c.save(); c.translate(-s * 0.15, -s * 0.12); c.rotate(-0.25);
+          c.fillStyle = '#1e40af'; c.fillRect(-s * 0.14, -s * 0.14, s * 0.28, s * 0.3);
+          c.fillStyle = '#e8b730'; c.fillRect(-s * 0.03, -s * 0.14, s * 0.06, s * 0.3);
+          c.restore();
+          satinBow(c, -s * 0.19, -s * 0.26, s * 0.1, '#e8b730', '#7a5208', '#fff1b0', false);
+        } else {
+          // a little stack of gold coins and a rolled-up banknote
+          c.save(); c.translate(s * 0.14, -s * 0.05); c.rotate(0.35);
+          c.fillStyle = '#86b37a'; c.fillRect(-s * 0.06, -s * 0.42, s * 0.12, s * 0.5);
+          c.fillStyle = '#4c7a44'; c.fillRect(-s * 0.06, -s * 0.3, s * 0.12, s * 0.06);
+          c.restore();
+          for (let k = 0; k < 4; k++) {
+            const x = -s * 0.12 + k * s * 0.04, y = -s * 0.02 - k * s * 0.07, r = s * 0.13;
+            const g = c.createLinearGradient(x - r, 0, x + r, 0);
+            g.addColorStop(0, '#8a5a07'); g.addColorStop(0.4, '#ffe48a'); g.addColorStop(1, '#a8770f');
+            c.fillStyle = g;
+            c.beginPath(); c.ellipse(x, y, r, r * 0.38, -0.15, 0, TAU); c.fill();
+            c.strokeStyle = '#6b4605'; c.lineWidth = Math.max(0.4, s * 0.012); c.stroke();
+          }
+        }
+        // the stocking body
+        const body = () => {
+          c.beginPath();
+          c.moveTo(-s * 0.33, s * 0.2); c.lineTo(s * 0.33, s * 0.2);
+          c.lineTo(s * 0.36, s * 1.08);
+          c.bezierCurveTo(s * 0.38, s * 1.52, s * 0.1, s * 1.56, -s * 0.15, s * 1.55);
+          c.lineTo(-s * 0.62, s * 1.52);
+          c.bezierCurveTo(-s * 0.98, s * 1.5, -s * 0.98, s * 1.1, -s * 0.62, s * 1.08);
+          c.lineTo(-s * 0.36, s * 1.04);
+          c.closePath();
+        };
+        c.save();
+        body();
+        c.shadowColor = 'rgba(0, 0, 0, 0.45)'; c.shadowBlur = s * 0.12; c.shadowOffsetX = s * 0.05; c.shadowOffsetY = s * 0.06;
+        c.fillStyle = o.col; c.fill();
+        c.restore();
+        c.save();
+        body(); c.clip();
+        // knit texture: rows of little Vs
+        c.strokeStyle = 'rgba(255, 255, 255, 0.09)'; c.lineWidth = Math.max(0.5, s * 0.018);
+        const kv = s * 0.07;
+        for (let y = s * 0.22; y < s * 1.6; y += kv)
+          for (let x = -s; x < s * 0.45; x += kv) {
+            c.beginPath(); c.moveTo(x, y); c.lineTo(x + kv * 0.5, y + kv * 0.6); c.lineTo(x + kv, y); c.stroke();
+          }
+        // a Nordic band: two thin stripes framing a row of snowflakes / diamonds
+        const by = s * 0.6;
+        c.fillStyle = o.band; c.fillRect(-s, by - s * 0.15, s * 2, s * 0.05); c.fillRect(-s, by + s * 0.1, s * 2, s * 0.05);
+        for (let k = -2; k <= 2; k++) {
+          const x = k * s * 0.17;
+          c.save(); c.translate(x, by + s * 0.02);
+          c.strokeStyle = o.band; c.lineWidth = Math.max(0.6, s * 0.022);
+          for (let j = 0; j < 3; j++) {
+            c.rotate(Math.PI / 3);
+            c.beginPath(); c.moveTo(-s * 0.055, 0); c.lineTo(s * 0.055, 0); c.stroke();
+          }
+          c.restore();
+        }
+        // zigzag row
+        c.strokeStyle = o.band; c.lineWidth = Math.max(0.6, s * 0.03);
+        c.beginPath();
+        for (let k = 0; k <= 12; k++) { const x = -s * 0.4 + k * s * 0.07; c.lineTo(x, s * 0.86 + (k % 2 ? s * 0.05 : -s * 0.02)); }
+        c.stroke();
+        // heel and toe patches
+        c.fillStyle = o.patch;
+        c.beginPath(); c.ellipse(s * 0.38, s * 1.32, s * 0.24, s * 0.27, 0, 0, TAU); c.fill();
+        c.beginPath(); c.ellipse(-s * 0.85, s * 1.32, s * 0.28, s * 0.3, 0, 0, TAU); c.fill();
+        // embroidered gold monogram
+        c.fillStyle = '#f5cf55';
+        c.font = `bold ${s * 0.32}px Georgia, serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(o.mono, -s * 0.02, s * 1.22);
+        // velvet shading: lit from the left, round on the edges
+        const vg = c.createLinearGradient(-s, 0, s * 0.4, 0);
+        vg.addColorStop(0, 'rgba(0, 0, 0, 0.35)'); vg.addColorStop(0.45, 'rgba(255, 255, 255, 0.12)');
+        vg.addColorStop(0.7, 'rgba(255, 255, 255, 0.02)'); vg.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+        c.fillStyle = vg; c.fillRect(-s, 0, s * 1.5, s * 1.7);
+        c.restore();
+        body();
+        c.strokeStyle = 'rgba(0, 0, 0, 0.45)'; c.lineWidth = Math.max(0.6, s * 0.02); c.stroke();
+        // the hanging loop and the gold hook
+        c.strokeStyle = o.patch; c.lineWidth = Math.max(1, s * 0.04);
+        c.beginPath(); c.moveTo(s * 0.28, s * 0.05); c.quadraticCurveTo(s * 0.42, -s * 0.3, s * 0.3, -s * 0.42); c.stroke();
+        const hg = c.createRadialGradient(s * 0.28, -s * 0.46, 0, s * 0.3, -s * 0.44, s * 0.07);
+        hg.addColorStop(0, '#fff1b0'); hg.addColorStop(1, '#8a5a07');
+        c.fillStyle = hg; circle(c, s * 0.3, -s * 0.44, s * 0.06); c.fill();
+        // a thick fluffy fur cuff, two rows of puffs
+        c.save();
+        c.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        c.fillRect(-s * 0.38, s * 0.2, s * 0.76, s * 0.06);
+        c.restore();
+        fur(c, -s * 0.38, s * 0.38, s * 0.03, s * 0.2);
+        fur(c, -s * 0.36, s * 0.36, s * 0.15, s * 0.2);
+        holly(c, -s * 0.24, s * 0.1, s * 0.22, -0.3);
       }
       function drawStar(c, x, y, R, a) {
         const t = performance.now() / 1000;
@@ -2493,7 +2875,7 @@
           const bulbs = [];
           const rnd = xRand(1225);
           const H = Math.min(geom.floorY - 40, geom.maxPoolPx * 1.2);
-          drawTree(c, Math.min(w * 0.87, w - H * 0.42), geom.floorY, H, bulbs, rnd);
+          drawTree(c, Math.min(w * 0.87, w - H * 0.46), geom.floorY, H, bulbs, rnd);
           drawGarland(c, -10, w + 10, 6, 9, bulbs, rnd, 1);
           state.xCv = cv;
           state.xBulbs = bulbs;

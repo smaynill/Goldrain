@@ -5176,42 +5176,42 @@
         metalBand(c, x - w * 0.37, y - w * 0.03, w * 0.74, w * 0.03);
       }
       const WA_ITEMS_LUX = [
-        { w: 1.0, p: 1, draw: waSalt },
-        { w: 1.0, p: 2.5, draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w * 1.05, rnd, 0.18) },
-        { w: 0.95, p: 2.5, draw: waCalabash },
-        { w: 0.9, p: 3, draw: waDjenneJar },
-        { w: 1.05, p: 2.5, draw: waChest },
-        { w: 0.85, p: 1.5, draw: waCowries },
-        { w: 1.0, p: 2, draw: waTusks },
-        { w: 0.7, p: 1.5, draw: waBracelets },
-        { w: 0.75, p: 1, draw: waFigure },
-        { w: 1.0, p: 2, draw: waBeadStrands },
-        { w: 0.85, p: 1.5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 1.0, p: 1.2, draw: waCloth },
-        { w: 1.05, p: 1.5, draw: waGuimbri },
-        { w: 0.75, p: 2, draw: waEwer },
-        { w: 1.1, p: 1.5, draw: waSwordHeap },
+        { w: 1.0, p: 1, name: 'Slab of Saharan rock salt', note: 'traded for gold across the Sahara', draw: waSalt },
+        { w: 1.0, p: 2.5, name: 'Heap of gold dust and nuggets', note: 'gold from Bambouk and Bouré', draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w * 1.05, rnd, 0.18) },
+        { w: 0.95, p: 2.5, name: 'Calabash of gold', note: 'a carved gourd with a metal rim', draw: waCalabash },
+        { w: 0.9, p: 3, name: 'Jar from Jenne', note: 'burnished red clay with white kaolin', draw: waDjenneJar },
+        { w: 1.05, p: 2.5, name: 'Carved chest', note: 'bound in metal, with the copper crosses of Takedda', draw: waChest },
+        { w: 0.85, p: 1.5, name: 'Basket of cowries', note: 'shells used as the small change of the market', draw: waCowries },
+        { w: 1.0, p: 2, name: 'Ivory tusks', note: 'ringed with metal and carnelian', draw: waTusks },
+        { w: 0.7, p: 1.5, name: 'Gold bracelets', note: 'on a carved wooden stand', draw: waBracelets },
+        { w: 0.75, p: 1, name: 'Terracotta figure of Jenne-jeno', note: 'decked in gold jewellery', draw: waFigure },
+        { w: 1.0, p: 2, name: 'Strands of trade beads', note: 'carnelian, glass and gold', draw: waBeadStrands },
+        { w: 0.85, p: 1.5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 1.0, p: 1.2, name: 'Bolts of fine cloth', note: 'woven with gold thread', draw: waCloth },
+        { w: 1.05, p: 1.5, name: 'Gold-plated guimbri (lute)', note: 'like those of the mansa’s musicians, seen by Ibn Battuta', draw: waGuimbri },
+        { w: 0.75, p: 2, name: 'Inlaid ewer from Cairo', note: 'Mamluk metalwork, bought with the gold of Mali', draw: waEwer },
+        { w: 1.1, p: 1.5, name: 'Ceremonial sword', note: 'in a golden scabbard, as at the court of Mali', draw: waSwordHeap },
       ];
       const WA_ITEMS = [
-        { w: 1.05, p: 2, draw: waSalt },
+        { w: 1.05, p: 2, name: 'Slab of Saharan rock salt', note: 'traded for gold across the Sahara', draw: waSalt },
         { w: 1.0, p: 1.5, draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w * 1.05, rnd, 0.15) },
-        { w: 0.95, p: 2.5, draw: waCalabash },
-        { w: 0.9, p: 3, draw: waDjenneJar },
+        { w: 0.95, p: 2.5, name: 'Calabash of gold', note: 'a carved gourd with a metal rim', draw: waCalabash },
+        { w: 0.9, p: 3, name: 'Jar from Jenne', note: 'burnished red clay with white kaolin', draw: waDjenneJar },
         { w: 1.05, p: 2, draw: waCopper },
-        { w: 0.8, p: 2, draw: waCowries },
-        { w: 1.0, p: 2, draw: waTusks },
-        { w: 0.7, p: 2, draw: waBracelets },
-        { w: 0.75, p: 2, draw: waFigure },
-        { w: 1.0, p: 2, draw: waBeadStrands },
-        { w: 0.85, p: 1.5, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 1.0, p: 1.2, draw: waCloth },
+        { w: 0.8, p: 2, name: 'Basket of cowries', note: 'shells used as the small change of the market', draw: waCowries },
+        { w: 1.0, p: 2, name: 'Ivory tusks', note: 'ringed with metal and carnelian', draw: waTusks },
+        { w: 0.7, p: 2, name: 'Gold bracelets', note: 'on a carved wooden stand', draw: waBracelets },
+        { w: 0.75, p: 2, name: 'Terracotta figure of Jenne-jeno', note: 'decked in gold jewellery', draw: waFigure },
+        { w: 1.0, p: 2, name: 'Strands of trade beads', note: 'carnelian, glass and gold', draw: waBeadStrands },
+        { w: 0.85, p: 1.5, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 1.0, p: 1.2, name: 'Bolts of fine cloth', note: 'woven with gold thread', draw: waCloth },
         { w: 0.85, p: 1, draw: waKola },
       ];
       const WA_GEMS = [
-        { w: 1.15, p: 7, draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
-        { w: 0.95, p: 2.5, draw: waGemCalabash },
-        { w: 0.9, p: 1, draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w, rnd, 0.8) },
-        { w: 0.9, p: 1.2, draw: waBeadStrands },
+        { w: 1.15, p: 7, name: 'Pyramid of precious stones', note: 'stacked as a jeweller would', draw: (c, x, y, w, rnd) => gemPyramid(c, x, y, w, rnd, 3 + Math.floor(rnd() * 2)) },
+        { w: 0.95, p: 2.5, name: 'Calabash of stones', note: 'a carved gourd with a metal rim', draw: waGemCalabash },
+        { w: 0.9, p: 1, name: 'Heap of stones and gold', note: 'gold dust crowned with gems', draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w, rnd, 0.8) },
+        { w: 0.9, p: 1.2, name: 'Strands of trade beads', note: 'carnelian, glass and gold', draw: waBeadStrands },
       ];
       const ARR = {
         unit: 1.8,   // width of one salt slab, in item widths
@@ -5223,6 +5223,7 @@
         accentName: 'Mound of gold dust',
         accentNote: 'gold from the mines of Bambouk and Bouré, ready to be weighed',
         accentArt(c, w, tilt) { waDustMound(c, 0, w * 0.22, w * 0.95, pRand(7)); },
+        bedName: 'Gold dust',
         items: WA_ITEMS_LUX,
         gemItems: WA_GEMS,
         backBed: waBackBed,
@@ -5588,6 +5589,44 @@
         handlePointerMove0(cx, cy);
         const it = state.hoveredItem;
         if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
+        if (!it && state.arranged) massTooltip(cx, cy);
+      }
+      // ---------- names for the goods painted into the tidy mass ----------
+      let FURN_LOG = null;
+      const TILE_MAPS = new WeakMap();
+      const HIT = document.createElement('canvas').getContext('2d');
+      state.hitPaths = [];
+      function noteHit(path, pattern, stroke) { if (state.arranged && pattern && typeof pattern === 'object') state.hitPaths.push({ path, pattern, stroke }); }
+      function massTooltip(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        let hit = null;
+        for (let i = state.hitPaths.length - 1; i >= 0 && !hit; i--) { // the last drawn is on top
+          const h = state.hitPaths[i];
+          if (h.stroke) { HIT.lineWidth = h.stroke; HIT.lineJoin = 'round'; if (HIT.isPointInStroke(h.path, x, y)) hit = h; }
+          else if (HIT.isPointInPath(h.path, x, y)) hit = h;
+        }
+        if (!hit) return;
+        const map = TILE_MAPS.get(hit.pattern);
+        if (!map) return;
+        const S = map.size;
+        const tx = ((x % S) + S) % S, ty = ((y % S) + S) % S;
+        let best = null, bd = Infinity;
+        for (const o of map.items) {
+          for (const dx of [0, -S, S]) for (const dy of [0, -S, S]) {
+            const ox = o.x + dx, oy = o.y + dy, hh = o.w * 1.25;
+            if (tx < ox - o.w * 0.5 || tx > ox + o.w * 0.5 || ty > oy + map.rowH * 0.08 || ty < oy - hh) continue;
+            const d = Math.abs(tx - ox) + Math.abs(ty - (oy - hh * 0.4)) * 0.6;
+            if (d < bd) { bd = d; best = o; }
+          }
+        }
+        const name = best ? (best.it.name || ARR.bedName) : ARR.bedName;
+        const note = best ? best.it.note : 'the treasure is laid out in tiers';
+        if (!name) return;
+        stackTooltip.innerHTML = `<strong>${name}</strong>` + (note ? `<br>${note}` : '');
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
       }
 
       // ---------- inside the treasure: the mass ----------
@@ -5614,6 +5653,7 @@
         tile.height = Math.round(size * dpr);
         const t = tile.getContext('2d');
         t.scale(dpr, dpr);
+        FURN_LOG = [];
         t.fillStyle = ARR.bg;
         t.fillRect(0, 0, size, size);
         const savedZoom = state.renderZoom;
@@ -5635,6 +5675,8 @@
         try {
           if (pattern.setTransform && typeof DOMMatrix !== 'undefined') pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
         } catch (e) { /* older browser */ }
+        TILE_MAPS.set(pattern, { size, rowH, items: FURN_LOG });
+        FURN_LOG = null;
         return pattern;
       }
 
@@ -5722,6 +5764,7 @@
           placed.push({ it, x: x + w / 2, w, seed: Math.floor(rnd() * 1e6), dy: rnd() * rowH * 0.06, metal: pickRandomCoinStyle() });
           x += w * (0.84 + rnd() * 0.12);
         }
+        if (FURN_LOG) for (const o of placed) FURN_LOG.push({ x: o.x, y: base + o.dy, w: o.w, it: o.it });
         for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
         ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
         useMetal('gold');
@@ -7162,6 +7205,8 @@
       const SHADE_LEVELS = 6;
       // Une rangée de la piscine : dessus (vu en plongée) + face avant (falaise ou coupe à la vitre)
       function drawPileRow(r, geom) {
+        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
+        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         const E = state.edges;
         if (!E || E.rowMax[r] < 0.0008) return;
         const nx = state.hmNX;
@@ -7191,6 +7236,8 @@
         top.closePath();
         ctx.fillStyle = fillStyle;
         ctx.fill(top);
+        if (typeof noteHit === 'function') noteHit(top, fillStyle);
+        if (typeof noteHit === 'function') noteHit(top, fillStyle);
 
         // éclairage selon la pente (lumière en haut à gauche, devant) : cellules regroupées par teinte
         const h = state.heightMap;
@@ -7248,6 +7295,8 @@
         front.closePath();
         ctx.fillStyle = T ? T.fine : '#8f6510'; // la coupe : la masse au grain fin
         ctx.fill(front);
+        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
+        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         {
           // coupe vue à travers la vitre : occlusion qui s'assombrit vers le bas
           let minY = baseY;
