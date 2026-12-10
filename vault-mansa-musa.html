@@ -2161,23 +2161,27 @@
         c.restore();
       }
 
-      // ===== $10M: the crown and sceptre of Mansa Musa, with his great nugget (as in the Catalan Atlas of 1375) =====
+      // USER_MALI: Serge's version
+      // ==================== artCrown  (line 2164 — couronne & sceptre de Mansa Musa enrichis) ====================
       function artCrown(c, w, tilt) {
         const W = w * BIG_SCALE;
         const u = W * 0.7;
         c.save();
         c.scale(1, 0.85 + 0.15 * tilt);
-        // the sceptre, behind
+
+        // Sceptre à l'arrière
         c.save();
         c.translate(u * 0.05, u * 0.05);
         c.rotate(0.55);
         c.fillStyle = metalGrad(c, -u * 0.05, -u, u * 0.05, u);
         c.fillRect(-u * 0.035, -u * 0.75, u * 0.07, u * 1.5);
         c.strokeStyle = '#6b4705';
-        c.lineWidth = Math.max(0.5, u * 0.012);
+        c.lineWidth = Math.max(0.5, u * 0.013);
         c.strokeRect(-u * 0.035, -u * 0.75, u * 0.07, u * 1.5);
-        for (let k = 0; k < 4; k++) { c.fillStyle = '#fff1a8'; c.fillRect(-u * 0.05, -u * 0.4 + k * u * 0.32, u * 0.1, u * 0.035); }
-        // fleur-de-lis finial
+        for (let k = 0; k < 4; k++) {
+          c.fillStyle = '#fff3b0';
+          c.fillRect(-u * 0.05, -u * 0.4 + k * u * 0.32, u * 0.1, u * 0.036);
+        }
         c.fillStyle = metalGrad(c, -u * 0.15, -u * 1.0, u * 0.15, -u * 0.7);
         c.beginPath();
         c.moveTo(0, -u * 1.02);
@@ -2193,7 +2197,8 @@
         });
         c.fillRect(-u * 0.07, -u * 0.79, u * 0.14, u * 0.04);
         c.restore();
-        // the crown: a gold band with three fleurons
+
+        // Couronne à trois fleurons
         const y0 = -u * 0.1;
         const cw = u * 1.0;
         const bandH = u * 0.22;
@@ -2213,40 +2218,44 @@
         crown.lineTo(cw / 2, y0 + bandH);
         crown.closePath();
         c.fill(crown);
+
         c.strokeStyle = '#5c3a03';
-        c.lineWidth = Math.max(0.6, u * 0.018);
+        c.lineWidth = Math.max(0.65, u * 0.019);
         c.stroke(crown);
-        c.fillStyle = 'rgba(80, 45, 0, 0.25)';
+
+        c.fillStyle = 'rgba(80, 45, 0, 0.26)';
         c.fillRect(-cw / 2, y0, cw, bandH);
         c.strokeRect(-cw / 2, y0, cw, bandH);
+
         [[-0.32, '#b3261e'], [0, '#1d4ed8'], [0.32, '#1d7a3a']].forEach(([f, col]) => {
           const x = f * cw;
-          const jg = c.createRadialGradient(x - u * 0.02, y0 + bandH * 0.4, u * 0.005, x, y0 + bandH / 2, u * 0.07);
+          const jg = c.createRadialGradient(x - u * 0.02, y0 + bandH * 0.38, u * 0.005, x, y0 + bandH / 2, u * 0.072);
           jg.addColorStop(0, '#ffffff');
           jg.addColorStop(0.35, col);
           jg.addColorStop(1, '#100808');
           c.fillStyle = metalGrad(c, x - u * 0.08, y0, x + u * 0.08, y0 + bandH);
-          c.beginPath(); c.ellipse(x, y0 + bandH / 2, u * 0.085, bandH * 0.42, 0, 0, TAU); c.fill();
+          c.beginPath(); c.ellipse(x, y0 + bandH / 2, u * 0.088, bandH * 0.43, 0, 0, TAU); c.fill();
           c.fillStyle = jg;
-          c.beginPath(); c.ellipse(x, y0 + bandH / 2, u * 0.06, bandH * 0.3, 0, 0, TAU); c.fill();
+          c.beginPath(); c.ellipse(x, y0 + bandH / 2, u * 0.062, bandH * 0.31, 0, 0, TAU); c.fill();
         });
-        // pearls on the fleurons
+
         [-0.5, 0, 0.5].forEach((f, k) => {
           const x = f * cw * 0.86;
           const tip = y0 - u * (k === 1 ? 0.5 : 0.38);
-          const pg = c.createRadialGradient(x - u * 0.015, tip - u * 0.02, u * 0.004, x, tip - u * 0.01, u * 0.04);
+          const pg = c.createRadialGradient(x - u * 0.015, tip - u * 0.02, u * 0.004, x, tip - u * 0.01, u * 0.042);
           pg.addColorStop(0, '#ffffff');
           pg.addColorStop(1, '#c7c2b4');
           c.fillStyle = pg;
-          circle(c, x, tip - u * 0.01, u * 0.04);
+          circle(c, x, tip - u * 0.01, u * 0.042);
           c.fill();
         });
-        // the great nugget, held out as on the map
+
         c.save();
         c.translate(u * 0.52, y0 + bandH * 0.7);
-        pNugget(c, u * 0.2, null, 1375);
+        pNugget(c, u * 0.21, null, 1375);
         c.restore();
-        if (w >= 26) gemGlint(c, -cw * 0.25, y0 - u * 0.2, u * 0.08);
+
+        if (w >= 26) gemGlint(c, -cw * 0.25, y0 - u * 0.2, u * 0.085);
         c.restore();
       }
 
@@ -2319,12 +2328,15 @@
         c.beginPath(); c.moveTo(-u * 0.95, rimY); c.lineTo(u * 0.95, rimY); c.stroke();
         c.restore();
       }
+      // USER_MALI: Serge's version
+      // ==================== pClayJar  (line 2322 — terre cuite chaude, chevrons nets & éclat de kaolin) ====================
       function pClayJar(c, w, tilt) {
         const W = w * BIG_SCALE;
         const u = W * 0.52;
         c.save();
         c.scale(1, 0.86 + 0.14 * tilt);
         c.translate(0, u * 0.15);
+
         const J = new Path2D();
         J.moveTo(-u * 0.3, -u * 0.78);
         J.lineTo(-u * 0.27, -u * 0.62);
@@ -2333,17 +2345,18 @@
         J.bezierCurveTo(u * 0.98, u * 0.55, u * 0.95, -u * 0.48, u * 0.27, -u * 0.62);
         J.lineTo(u * 0.3, -u * 0.78);
         J.closePath();
-        const g = c.createRadialGradient(-u * 0.3, -u * 0.2, u * 0.05, 0, 0, u * 0.95);
-        g.addColorStop(0, '#d98a5a');
-        g.addColorStop(0.55, '#9e4f2a');
-        g.addColorStop(1, '#4a1f0c');
+
+        const g = c.createRadialGradient(-u * 0.32, -u * 0.22, u * 0.05, 0, 0, u * 0.96);
+        g.addColorStop(0, '#e39664');
+        g.addColorStop(0.55, '#a3522b');
+        g.addColorStop(1, '#481d0a');
         c.fillStyle = g;
         c.fill(J);
+
         c.save();
         c.clip(J);
-        // incised chevrons and a band of white kaolin dots
-        c.strokeStyle = 'rgba(40, 12, 2, 0.6)';
-        c.lineWidth = Math.max(0.6, u * 0.025);
+        c.strokeStyle = 'rgba(40, 12, 2, 0.65)';
+        c.lineWidth = Math.max(0.6, u * 0.026);
         for (const by of [-u * 0.35, u * 0.35]) {
           c.beginPath();
           for (let k = 0; k <= 18; k++) {
@@ -2354,29 +2367,33 @@
           c.stroke();
         }
         if (w >= 18) {
-          c.fillStyle = 'rgba(245, 235, 215, 0.85)';
-          for (let k = -6; k <= 6; k++) { circle(c, k * u * 0.13, 0, Math.max(0.5, u * 0.035)); c.fill(); }
+          c.fillStyle = 'rgba(248, 240, 222, 0.9)';
+          for (let k = -6; k <= 6; k++) {
+            circle(c, k * u * 0.13, 0, Math.max(0.55, u * 0.036));
+            c.fill();
+          }
         }
         const sh = c.createLinearGradient(-u, 0, u, 0);
         sh.addColorStop(0, 'rgba(30, 8, 0, 0.3)');
-        sh.addColorStop(0.4, 'rgba(255, 220, 180, 0.08)');
-        sh.addColorStop(1, 'rgba(30, 8, 0, 0.45)');
+        sh.addColorStop(0.38, 'rgba(255, 226, 188, 0.12)');
+        sh.addColorStop(1, 'rgba(30, 8, 0, 0.46)');
         c.fillStyle = sh;
         c.fillRect(-u, -u, 2 * u, 2 * u);
         c.restore();
+
         c.strokeStyle = '#3a1606';
-        c.lineWidth = Math.max(0.7, u * 0.025);
+        c.lineWidth = Math.max(0.75, u * 0.026);
         c.stroke(J);
-        // rim and gold spilling over
+
         c.fillStyle = '#7a3414';
         c.beginPath(); c.ellipse(0, -u * 0.78, u * 0.34, u * 0.08, 0, 0, TAU); c.fill(); c.stroke();
         if (w >= 14) pGoldHeap(c, 0, -u * 0.8, u * 0.3, u * 0.22, 6, 21);
-        if (w >= 20) { // a strand of gold beads hanging over the lip
+        if (w >= 20) {
           for (let k = 0; k < 6; k++) {
             const x = u * 0.28 + k * u * 0.05;
             const y = -u * 0.75 + k * k * u * 0.025;
             c.fillStyle = metalGrad(c, x - 3, y - 3, x + 3, y + 3);
-            circle(c, x, y, u * 0.035);
+            circle(c, x, y, u * 0.036);
             c.fill();
           }
         }
@@ -3993,52 +4010,59 @@
 
       const WA_SCENE = '2d';
       // ---------- 🐪 The royal tent of the caravan, at night (2D) ----------
-      // painted desert seen through the raised door of the tent: stars, a crescent moon and dunes
+      // USER_MALI: Serge's version
+      // ==================== waNightDesert  (line 3995 — ciel profond, lune mise en valeur & dunes veloutées) ====================
       function waNightDesert(c, op) {
         const { cx, ow, yTop, F, hz } = op;
         const x0 = cx - ow / 2;
         const sky = c.createLinearGradient(0, yTop, 0, hz);
-        sky.addColorStop(0, '#060a24');
-        sky.addColorStop(0.7, '#17224e');
-        sky.addColorStop(1, '#3a3d6e');
+        sky.addColorStop(0, '#04071a');
+        sky.addColorStop(0.58, '#14204c');
+        sky.addColorStop(1, '#3b3e73');
         c.fillStyle = sky;
         c.fillRect(x0, yTop - 2, ow, F - yTop + 2);
+
         const rnd = pRand(1324);
-        const nStars = Math.round((ow * (hz - yTop)) / 260);
+        const nStars = Math.round((ow * (hz - yTop)) / 240);
         for (let k = 0; k < nStars; k++) {
           const x = x0 + rnd() * ow;
-          const y = yTop + rnd() * (hz - yTop) * 0.95;
-          const r = 0.35 + rnd() * rnd() * 1.4;
-          c.fillStyle = `rgba(${rnd() < 0.2 ? '255, 230, 190' : '235, 240, 255'}, ${0.45 + rnd() * 0.55})`;
+          const y = yTop + rnd() * (hz - yTop) * 0.94;
+          const r = 0.35 + rnd() * rnd() * 1.45;
+          c.fillStyle = `rgba(${rnd() < 0.22 ? '255, 232, 185' : '238, 243, 255'}, ${0.48 + rnd() * 0.52})`;
           c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
         }
-        // a faint band of the Milky Way
+
+        // Bande diffuse de la Voie lactée
         const mw = c.createLinearGradient(x0, yTop, x0 + ow, hz);
-        mw.addColorStop(0, 'rgba(200, 210, 255, 0)');
-        mw.addColorStop(0.5, 'rgba(200, 210, 255, 0.07)');
-        mw.addColorStop(1, 'rgba(200, 210, 255, 0)');
+        mw.addColorStop(0, 'rgba(195, 210, 255, 0)');
+        mw.addColorStop(0.48, 'rgba(210, 222, 255, 0.085)');
+        mw.addColorStop(1, 'rgba(195, 210, 255, 0)');
         c.fillStyle = mw;
         c.fillRect(x0, yTop, ow, hz - yTop);
-        // the crescent moon
-        const mr = Math.max(7, ow * 0.06);
-        const mx = cx + ow * 0.2;
-        const my = yTop + (hz - yTop) * 0.32;
-        const halo = c.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 4);
-        halo.addColorStop(0, 'rgba(255, 245, 210, 0.2)');
+
+        // Croissant de lune positionné bien lisible dans la trouée centrale
+        const mr = Math.max(8, ow * 0.068);
+        const mx = cx + ow * 0.14;
+        const my = yTop + (hz - yTop) * 0.28;
+        const halo = c.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 4.5);
+        halo.addColorStop(0, 'rgba(255, 246, 210, 0.28)');
+        halo.addColorStop(0.45, 'rgba(220, 228, 255, 0.09)');
         halo.addColorStop(1, 'rgba(255, 245, 210, 0)');
         c.fillStyle = halo;
-        c.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
-        c.fillStyle = '#fff6d6';
+        c.fillRect(mx - mr * 4.5, my - mr * 4.5, mr * 9, mr * 9);
+
+        c.fillStyle = '#fff8dc';
         circle(c, mx, my, mr);
         c.fill();
         c.fillStyle = sky;
-        circle(c, mx + mr * 0.45, my - mr * 0.25, mr * 0.92);
+        circle(c, mx + mr * 0.44, my - mr * 0.24, mr * 0.9);
         c.fill();
-        // dunes, from far to near, with moonlit crests
+
+        // Dunes de l'arrière-plan vers le premier plan
         const layers = [
-          { y: hz, a: 0.035, f: 1.3, ph: 0.4, col: '#3a3d6c', rim: 'rgba(220, 210, 255, 0.25)' },
-          { y: hz + (F - hz) * 0.32, a: 0.06, f: 0.9, ph: 2.1, col: '#2c2f5a', rim: 'rgba(230, 210, 180, 0.22)' },
-          { y: hz + (F - hz) * 0.66, a: 0.07, f: 0.7, ph: 4.0, col: '#1e2046', rim: 'rgba(230, 200, 160, 0.18)' }
+          { y: hz, a: 0.036, f: 1.3, ph: 0.4, col: '#3b3e6e', rim: 'rgba(225, 218, 255, 0.28)' },
+          { y: hz + (F - hz) * 0.32, a: 0.062, f: 0.9, ph: 2.1, col: '#2c2f5b', rim: 'rgba(235, 216, 186, 0.24)' },
+          { y: hz + (F - hz) * 0.66, a: 0.072, f: 0.7, ph: 4.0, col: '#1d1f45', rim: 'rgba(235, 206, 165, 0.2)' }
         ];
         layers.forEach((L) => {
           const ridge = (x) => L.y - Math.sin(((x - x0) / ow) * TAU * L.f + L.ph) * ow * L.a - Math.sin(((x - x0) / ow) * TAU * L.f * 2.3 + L.ph) * ow * L.a * 0.3;
@@ -4049,23 +4073,36 @@
           c.lineTo(x0 + ow + 2, F);
           c.closePath();
           c.fill();
+
           c.strokeStyle = L.rim;
-          c.lineWidth = 1.2;
+          c.lineWidth = 1.25;
           c.beginPath();
-          for (let x = x0; x <= x0 + ow + 2; x += 3) { if (x === x0) c.moveTo(x, ridge(x)); else c.lineTo(x, ridge(x)); }
+          for (let x = x0; x <= x0 + ow + 2; x += 3) {
+            if (x === x0) c.moveTo(x, ridge(x)); else c.lineTo(x, ridge(x));
+          }
           c.stroke();
           L.ridge = ridge;
         });
+
+        // Légère brume près de l'horizon pour détacher la lune et le ciel
+        const mist = c.createLinearGradient(0, hz - (hz - yTop) * 0.25, 0, hz + 8);
+        mist.addColorStop(0, 'rgba(180, 195, 240, 0)');
+        mist.addColorStop(1, 'rgba(180, 195, 240, 0.08)');
+        c.fillStyle = mist;
+        c.fillRect(x0, hz - (hz - yTop) * 0.25, ow, (hz - yTop) * 0.25 + 8);
+
         op.ridgeFar = layers[0].ridge;
         op.ridgeMid = layers[1].ridge;
       }
 
-      // the striped hangings of the tent
+      // USER_MALI: Serge's version
+      // ==================== waHangings  (line 4063 — tentures sahéliennes + motifs bogolan sur l'indigo) ====================
       function waHangings(c, w, y0, y1) {
         const u = Math.max(22, w / 34);
         const seq = [[WA.indigo, 2], ['pin', 1], ['#c9822e', 1.2], [WA.red, 0.8], [WA.black, 0.14], [WA.gold, 0.14], [WA.black, 0.14], [WA.cream, 0.7], [WA.indigoL, 0.5]];
         let x = 0;
         let k = 0;
+        const rnd = pRand(4063);
         while (x < w) {
           const [col, wd] = seq[k % seq.length];
           const ww = wd * u;
@@ -4077,18 +4114,40 @@
           } else {
             c.fillStyle = col;
             c.fillRect(x, y0, ww, y1 - y0);
+            if (col === WA.indigo && ww >= 16 && y1 - y0 >= 30) {
+              c.save();
+              c.strokeStyle = 'rgba(242, 230, 204, 0.2)';
+              c.fillStyle = 'rgba(232, 185, 35, 0.22)';
+              c.lineWidth = Math.max(0.6, Math.min(1.3, ww * 0.03));
+              const step = Math.max(14, Math.min(26, (y1 - y0) * 0.09));
+              for (let yy = y0 + step; yy < y1 - step * 0.5; yy += step) {
+                const mx = x + ww * 0.5;
+                const r = Math.min(ww * 0.22, step * 0.24);
+                if (rnd() < 0.55) {
+                  c.beginPath();
+                  c.moveTo(mx, yy - r); c.lineTo(mx + r, yy); c.lineTo(mx, yy + r); c.lineTo(mx - r, yy);
+                  c.closePath();
+                  c.stroke();
+                } else {
+                  circle(c, mx, yy, Math.max(0.8, r * 0.45));
+                  c.fill();
+                }
+              }
+              c.restore();
+            }
           }
           x += ww;
           k++;
         }
-        // bogolan-like motifs (little crosses and dots) on the indigo
-        // soft folds of the cloth
+
+        // Plis doux de l'étoffe
         const fold = u * 1.6;
         for (let xx = 0; xx < w; xx += 3) {
           const s = Math.sin((xx / fold) * TAU);
           c.fillStyle = s > 0 ? `rgba(0, 0, 0, ${0.22 * s})` : `rgba(255, 235, 200, ${-0.06 * s})`;
           c.fillRect(xx, y0, 3, y1 - y0);
         }
+
         const dark = c.createLinearGradient(0, y0, 0, y1);
         dark.addColorStop(0, 'rgba(5, 5, 20, 0.55)');
         dark.addColorStop(0.5, 'rgba(5, 5, 20, 0.3)');
@@ -4195,6 +4254,7 @@
         const X0 = w * 0.035;
         const X = (a) => X0 + a * Ux;
         const Y = (l) => F - l * U;
+        state.waCamelGeo = { X0, Ux, U, F };
         const fur = c.createLinearGradient(0, Y(0.7), 0, F);
         fur.addColorStop(0, '#dcb57d');
         fur.addColorStop(0.55, '#a87a47');
@@ -4610,13 +4670,13 @@
           // the door of the tent, raised onto the desert night
           const cx = w / 2;
           const maskAt = () => { // a carved mask hung between the ivory arch and the rug on the right
-            const ow0 = Math.min(w * 0.3, 400), W0 = Math.max(10, Math.min(26, ow0 * 0.085));
+            const ow0 = Math.min(w * 0.22, 300), W0 = Math.max(10, Math.min(26, ow0 * 0.085));
             const x0 = cx + ow0 / 2 + W0 * 1.3, x1 = w * 0.93 - Math.min(w * 0.15, 150) - 6;
             const gap = x1 - x0;
             const mh = Math.min(gap * 0.8 / 0.48, (F - ry) * 0.5);
             if (gap > 40 && mh > 50) waMask(c, (x0 + x1) / 2, ry + 6, mh);
           };
-          const ow = Math.min(w * 0.3, 400);
+          const ow = Math.min(w * 0.22, 300);
           const yTop = vh + 28;
           const spring = yTop + ow * 0.42;
           const hz = F - (F - yTop) * 0.3;
@@ -4675,6 +4735,7 @@
       function drawVaultBackground(geom) {
         drawVaultBackground0(geom);
         pBackFX(geom);
+        if (typeof drawCenterpieceBack === 'function') drawCenterpieceBack(geom);
       }
       function pItemPos(it, geom) { return { x: it.x, y: geom.floorY - it.h * geom.maxPoolPx }; }
 
@@ -4935,18 +4996,44 @@
         c.fillRect(x - w * 0.12, y - h * 0.15, w * 0.24, h * 0.15);
       }
       const INLAYW = { carn: '#c2321f', glass: '#1e6fd8', green: '#1e8a4a', bead: '#f59e0b' };
-      function waTreasure(c, x, y, w, rnd, gemFrac) { // a heap of gold dust crowned with nuggets, rings and beads
+      // USER_MALI: Serge's version
+      // ==================== waTreasure  (line 4940 — tas d'or, pépites, bracelets & reflets enrichis) ====================
+      function waTreasure(c, x, y, w, rnd, gemFrac) {
         waDustMound(c, x, y, w, rnd);
-        const h = w * 0.4;
+        const h = w * 0.42;
         const bits = [];
-        for (let k = 0; k < 8 + w / 5; k++) { const u = rnd() * 2 - 1; bits.push({ x: x + u * w * 0.36, y: y - (1 - u * u) * h * (0.3 + rnd() * 0.6), r: w * (0.04 + rnd() * 0.03), t: rnd() }); }
+        const count = Math.min(28, Math.round(9 + w / 4.5));
+        for (let k = 0; k < count; k++) {
+          const u = rnd() * 2 - 1;
+          bits.push({
+            x: x + u * w * 0.37,
+            y: y - (1 - u * u) * h * (0.28 + rnd() * 0.65),
+            r: w * (0.042 + rnd() * 0.032),
+            t: rnd()
+          });
+        }
         bits.sort((p, q) => p.y - q.y);
         for (const b of bits) {
-          if (b.t < gemFrac) drawItem(c, 'gem', b.x, b.y, b.r * 2.6, 0, 0.85, 'gold', false, sampleGemValue(rnd));
-          else if (b.t < 0.55) { c.strokeStyle = lgrad(c, b.x - b.r, 0, b.x + b.r, 0, M); c.lineWidth = Math.max(0.6, b.r * 0.4); c.beginPath(); c.ellipse(b.x, b.y, b.r * 1.1, b.r * 0.4, 0, 0, TAU); c.stroke(); } // a bracelet
-          else { c.fillStyle = rgrad(c, b.x, b.y, b.r * 0.1, b.r, M.slice(0, 3)); c.beginPath(); c.ellipse(b.x, b.y, b.r, b.r * 0.75, b.t * 6, 0, TAU); c.fill(); } // a nugget
+          if (b.t < gemFrac) {
+            drawItem(c, 'gem', b.x, b.y, b.r * 2.65, (rnd() - 0.5) * 0.4, 0.85, 'gold', false, sampleGemValue(rnd));
+          } else if (b.t < 0.56) {
+            c.strokeStyle = lgrad(c, b.x - b.r, 0, b.x + b.r, 0, M);
+            c.lineWidth = Math.max(0.7, b.r * 0.42);
+            c.beginPath();
+            c.ellipse(b.x, b.y, b.r * 1.12, b.r * 0.42, 0, 0, TAU);
+            c.stroke();
+          } else {
+            const ng = c.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.08, b.x, b.y, b.r * 1.1);
+            ng.addColorStop(0, M[0]);
+            ng.addColorStop(0.5, M[1]);
+            ng.addColorStop(1, M[2]);
+            c.fillStyle = ng;
+            c.beginPath();
+            c.ellipse(b.x, b.y, b.r * 1.05, b.r * 0.78, b.t * 6, 0, TAU);
+            c.fill();
+          }
         }
-        sparkles(c, x, y - h * 0.5, w * 0.3, h * 0.3, rnd, 2, w * 0.07);
+        sparkles(c, x, y - h * 0.52, w * 0.32, h * 0.32, rnd, 3, w * 0.075);
       }
       function waBeadStrands(c, x, y, w, rnd) { // strands of carnelian, glass and gold beads draped over gold dust
         waDustMound(c, x, y, w, rnd);
@@ -5220,22 +5307,54 @@
         c.beginPath(); c.moveTo(x - w * 0.2, by - h * 0.57); c.quadraticCurveTo(x, by - h * 0.4, x + w * 0.2, by - h * 0.57); c.quadraticCurveTo(x, by - h * 0.49, x - w * 0.2, by - h * 0.57); c.fill();
         c.fillStyle = '#b3261e'; c.beginPath(); c.arc(x, by - h * 0.47, w * 0.035, 0, TAU); c.fill(); // a carnelian at its heart
       }
-      function waCowries(c, x, y, w, rnd) { // a basket with a metal rim and leather trim, heaped high with cowries
+      // USER_MALI: Serge's version
+      // ==================== waCowries  (line 5225 — panier tressé & cauris nacrés / dorés) ====================
+      function waCowries(c, x, y, w, rnd) {
         const bh = w * 0.28;
         const shells = [];
-        for (let k = 0; k < 34; k++) { const u = rnd() * 2 - 1; shells.push({ x: x + u * w * 0.44, y: y - bh - (1 - u * u) * w * 0.48 * rnd(), r: w * 0.055, a: rnd() * 3, g: rnd() < 0.4 }); }
+        for (let k = 0; k < 36; k++) {
+          const u = rnd() * 2 - 1;
+          shells.push({
+            x: x + u * w * 0.44,
+            y: y - bh - (1 - u * u) * w * 0.49 * rnd(),
+            r: w * 0.056,
+            a: rnd() * 3,
+            g: rnd() < 0.42
+          });
+        }
         shells.sort((p, q) => p.y - q.y);
         for (const s of shells) {
-          c.fillStyle = s.g ? rgrad(c, s.x, s.y, s.r * 0.1, s.r * 1.2, M) : rgrad(c, s.x, s.y, s.r * 0.1, s.r * 1.2, ['#fffdf5', '#f1e6c8', '#a89a7a']); c.beginPath(); c.ellipse(s.x, s.y, s.r, s.r * 0.68, s.a, 0, TAU); c.fill(); // some cast in gold
-          c.strokeStyle = 'rgba(90, 70, 40, 0.7)'; c.lineWidth = Math.max(0.4, s.r * 0.16); c.beginPath(); c.moveTo(s.x - s.r * 0.6 * Math.cos(s.a), s.y - s.r * 0.6 * Math.sin(s.a)); c.lineTo(s.x + s.r * 0.6 * Math.cos(s.a), s.y + s.r * 0.6 * Math.sin(s.a)); c.stroke();
+          c.fillStyle = s.g
+            ? rgrad(c, s.x - s.r * 0.2, s.y - s.r * 0.2, s.r * 0.1, s.r * 1.2, M)
+            : rgrad(c, s.x - s.r * 0.2, s.y - s.r * 0.2, s.r * 0.1, s.r * 1.2, ['#ffffff', '#f3e8cc', '#a89a7a']);
+          c.beginPath(); c.ellipse(s.x, s.y, s.r, s.r * 0.68, s.a, 0, TAU); c.fill();
+          c.strokeStyle = 'rgba(90, 70, 40, 0.72)';
+          c.lineWidth = Math.max(0.42, s.r * 0.16);
+          c.beginPath();
+          c.moveTo(s.x - s.r * 0.6 * Math.cos(s.a), s.y - s.r * 0.6 * Math.sin(s.a));
+          c.lineTo(s.x + s.r * 0.6 * Math.cos(s.a), s.y + s.r * 0.6 * Math.sin(s.a));
+          c.stroke();
         }
-        c.fillStyle = lgrad(c, 0, y - bh, 0, y, ['#e0b46a', '#7a5020']);
+
+        c.fillStyle = lgrad(c, 0, y - bh, 0, y, ['#e5ba70', '#7a5020']);
         c.beginPath(); c.moveTo(x - w * 0.46, y - bh); c.lineTo(x + w * 0.46, y - bh); c.lineTo(x + w * 0.36, y); c.lineTo(x - w * 0.36, y); c.closePath(); c.fill();
+
         c.save(); c.clip();
-        c.strokeStyle = 'rgba(70, 40, 10, 0.5)'; c.lineWidth = Math.max(0.5, w * 0.02);
-        for (let xx = x - w / 2; xx < x + w / 2; xx += w * 0.07) { c.beginPath(); c.moveTo(xx, y - bh); c.lineTo(xx + w * 0.03, y); c.stroke(); }
-        for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#b3261e' : '#1e5a2e'; c.beginPath(); c.moveTo(x - w * 0.46 + k * w * 0.115, y - bh * 0.55); c.lineTo(x - w * 0.4 + k * w * 0.115, y - bh * 0.25); c.lineTo(x - w * 0.34 + k * w * 0.115, y - bh * 0.55); c.fill(); }
+        c.strokeStyle = 'rgba(70, 40, 10, 0.52)';
+        c.lineWidth = Math.max(0.5, w * 0.02);
+        for (let xx = x - w / 2; xx < x + w / 2; xx += w * 0.07) {
+          c.beginPath(); c.moveTo(xx, y - bh); c.lineTo(xx + w * 0.03, y); c.stroke();
+        }
+        for (let k = 0; k < 8; k++) {
+          c.fillStyle = k % 2 ? '#b3261e' : '#1e5a2e';
+          c.beginPath();
+          c.moveTo(x - w * 0.46 + k * w * 0.115, y - bh * 0.55);
+          c.lineTo(x - w * 0.4 + k * w * 0.115, y - bh * 0.25);
+          c.lineTo(x - w * 0.34 + k * w * 0.115, y - bh * 0.55);
+          c.fill();
+        }
         c.restore();
+
         metalBand(c, x - w * 0.48, y - bh - w * 0.025, w * 0.96, w * 0.05);
         metalBand(c, x - w * 0.37, y - w * 0.03, w * 0.74, w * 0.03);
       }
@@ -5278,11 +5397,16 @@
         { w: 0.9, p: 1.2, name: 'Strands of trade beads', note: 'carnelian, glass and gold', draw: waBeadStrands },
       ];
       const ARR = {
+        layout: 'sanctuary', // the shelves stop at the door of the tent, open on the desert night
+        gap: 0.12,
+        gapFn() { const w = state.canvasWidth, ow = Math.min(w * 0.22, 300), W = Math.max(10, Math.min(26, ow * 0.085)); return (ow / 2 + W * 0.6) / w; }, // just outside the ivory arch
+        k2D: 0.16, // a cascade that steps down to the door
+        posts: true, // carved uprights hide the ends of the shelves at each step
         unit: 1.8,   // width of one salt slab, in item widths
         rowH: 1.5,
         scale: 2.0,  // a touch smaller than the other editions: the goods of Mali are wide
         bg: '#2e2214',
-        toastTidy: '🧺 The royal storehouse: terraces of salt slabs and gold dust, the great treasures on display, the crown on the summit',
+        toastTidy: '🧺 The royal storehouse: shelves of treasure on each side of the door of the tent',
         toastHeap: '⛰️ Heap: everything piles up pell-mell, the abundance of Mansa Musa!',
         accentName: 'Mound of gold dust',
         accentNote: 'gold from the mines of Bambouk and Bouré, ready to be weighed',
@@ -5327,7 +5451,7 @@
 
       // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
       function stepField(nx, nz) {
-        const key = `${nx}x${nz}`;
+        const key = `${nx}x${nz}w${state.canvasWidth}`;
         if (state.stepKey === (ARR.layout === 'sanctuary' ? 's' : '') + key && state.stepF) return state.stepF;
         const F = new Float32Array(nx * nz);
         let sum = 0;
@@ -5350,14 +5474,14 @@
         return F;
       }
       // the sanctuary: an empty alcove in the middle (for the sarcophagus), terraces climbing toward the walls
-      const ARR_GAP = 0.06; // half-width of the alcove, as a share of the vault's width
+      let ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
       function sanctTier(u) {
         const d = Math.abs(u - 0.5);
-        if (d < ARR_GAP) return -1;
+        if (d < ARR_GAP) return ARR.hole2D ? -1 : 0; // an opening (hole2D), or behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
         return Math.min(3, Math.floor(((d - ARR_GAP) / (0.5 - ARR_GAP)) * 4));
       }
       // in 3D the king lies across the front of the tomb: a clearing there, terraces rising toward the walls and the back
-      const CLR_X = 0.2, CLR_Z = 0.58;
+      const CLR_X = ARR.clrX || 0.2, CLR_Z = 0.58;
       function inClearing(u, z) { return Math.abs(u - 0.5) < CLR_X && z > CLR_Z; }
       function sanctTier3(u, z) {
         if (inClearing(u, z)) return -1;
@@ -5365,9 +5489,10 @@
         return Math.min(3, Math.floor(Math.max(a, b * 0.95) * 4));
       }
       function sanctuaryField(nx, nz) {
-        const key = `s${nx}x${nz}`;
+        if (ARR.gapFn) ARR_GAP = ARR.gapFn(); // an alcove that follows the decor (the door of the tent)
+        const key = `s${nx}x${nz}w${state.canvasWidth}`;
         const T = new Float32Array(nx * nz);
-        const k = nz > 1 ? 0.08 : 0.06; // gentle terraces, so the gold stays inside the vault
+        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : (ARR.k2D || 0.06)); // gentle terraces (or level shelves), so the gold stays inside the vault
         let sum = 0;
         for (let r = 0; r < nz; r++) {
           for (let i = 0; i < nx; i++) {
@@ -5998,62 +6123,65 @@
         c.fillText(txt, x, y);
       }
 
-      // ===== Pièce : tranche crénelée, rebord, grènetis, lauriers, valeur en relief, reflet =====
+      // USER_MALI: Serge's version
+      // ==================== artCoin  (line 6010 — polish relief & reflets) ====================
       function artCoin(c, p, w, tilt) {
         w *= COIN_SCALE;
         const r = w / 2;
         const sy = Math.max(0.1, tilt);
         const ry = r * sy;
-        const e = Math.max(0.6, w * 0.045 * (1 - tilt * 0.5)); // tranche fine, comme une vraie pièce
-        // tranche
+        const e = Math.max(0.6, w * 0.048 * (1 - tilt * 0.45));
+
         c.fillStyle = p.edge;
         c.beginPath();
         c.ellipse(0, e, r, ry, 0, 0, TAU);
         c.fill();
         c.fillRect(-r, 0, 2 * r, e);
-        if (e >= 2) { // cannelures de la tranche
-          const n = Math.floor(r * 1.4);
+
+        if (e >= 2) {
+          const n = Math.floor(r * 1.5);
           c.lineWidth = Math.max(0.5, w * 0.012);
           for (let k = 1; k < n; k++) {
             const a = (k / n) * Math.PI;
             const x = Math.cos(a) * r;
             const y = Math.sin(a) * ry;
-            c.strokeStyle = k % 2 ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 255, 255, 0.22)';
+            c.strokeStyle = k % 2 ? 'rgba(0, 0, 0, 0.38)' : 'rgba(255, 255, 255, 0.28)';
             c.beginPath();
             c.moveTo(x, y + 0.5);
             c.lineTo(x, y + e);
             c.stroke();
           }
         }
+
         c.save();
         c.scale(1, sy);
-        // face
-        // face PLATE : reflet métallique en biais (et non un dégradé rond, qui donnait des billes)
+
         const g = c.createLinearGradient(-r, -r, r, r);
         g.addColorStop(0, p.face[0]);
-        g.addColorStop(0.42, p.face[1]);
-        g.addColorStop(0.7, p.face[1]);
+        g.addColorStop(0.38, p.face[1]);
+        g.addColorStop(0.72, p.face[1]);
         g.addColorStop(1, p.face[2]);
         c.fillStyle = g;
         circle(c, 0, 0, r);
         c.fill();
-        // rebord surélevé (éclairé en haut à gauche)
+
         const rim = c.createLinearGradient(-r, -r, r, r);
         rim.addColorStop(0, p.face[0]);
         rim.addColorStop(0.5, p.face[1]);
         rim.addColorStop(1, p.face[2]);
         c.strokeStyle = rim;
-        c.lineWidth = r * 0.12;
+        c.lineWidth = r * 0.13;
         circle(c, 0, 0, r * 0.93);
         c.stroke();
+
         c.strokeStyle = p.ring;
-        c.lineWidth = w >= 20 ? Math.max(0.6, r * 0.03) : Math.max(0.7, r * 0.08); // plus marqué en petit
+        c.lineWidth = w >= 20 ? Math.max(0.6, r * 0.035) : Math.max(0.7, r * 0.085);
         circle(c, 0, 0, w >= 20 ? r * 0.86 : r * 0.8);
         c.stroke();
-        // grènetis (petites perles)
+
         if (w >= 16) {
-          const nb = 30;
-          const br = r * 0.024;
+          const nb = 32;
+          const br = r * 0.025;
           for (let k = 0; k < nb; k++) {
             const a = (k / nb) * TAU;
             const x = Math.cos(a) * r * 0.79;
@@ -6066,7 +6194,7 @@
             c.fill();
           }
         }
-        // couronne de lauriers
+
         if (w >= 24) {
           for (const side of [-1, 1]) {
             for (let k = 0; k < 6; k++) {
@@ -6078,45 +6206,48 @@
               c.rotate(a + Math.PI / 2 + side * 0.5);
               c.fillStyle = p.ring;
               c.beginPath();
-              c.ellipse(r * 0.012, r * 0.012, r * 0.085, r * 0.036, 0, 0, TAU);
+              c.ellipse(r * 0.012, r * 0.012, r * 0.088, r * 0.038, 0, 0, TAU);
               c.fill();
               c.fillStyle = p.face[1];
               c.beginPath();
-              c.ellipse(0, 0, r * 0.08, r * 0.032, 0, 0, TAU);
+              c.ellipse(0, 0, r * 0.082, r * 0.034, 0, 0, TAU);
               c.fill();
               c.restore();
             }
           }
         }
-        // ✦ an eight-pointed star in relief
+
         if (w >= 10) pCoinGlyph(c, r, w, p);
-        // reflet métallique en diagonale
+
         c.save();
         circle(c, 0, 0, r);
         c.clip();
-        const sh = c.createLinearGradient(-r, -r, r * 0.6, r * 0.6);
-        sh.addColorStop(0.25, 'rgba(255, 255, 255, 0)');
-        sh.addColorStop(0.38, 'rgba(255, 255, 255, 0.32)');
-        sh.addColorStop(0.46, 'rgba(255, 255, 255, 0)');
+        const sh = c.createLinearGradient(-r, -r, r * 0.65, r * 0.65);
+        sh.addColorStop(0.2, 'rgba(255, 255, 255, 0)');
+        sh.addColorStop(0.38, 'rgba(255, 255, 255, 0.38)');
+        sh.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
         c.fillStyle = sh;
         c.fillRect(-r, -r, 2 * r, 2 * r);
         c.restore();
+
         c.strokeStyle = p.edge;
-        c.lineWidth = Math.max(0.7, r * 0.035);
+        c.lineWidth = Math.max(0.75, r * 0.038);
         circle(c, 0, 0, r);
         c.stroke();
         c.restore();
       }
 
-      // ===== Lingot : biseaux, poinçon « 999,9 OR FIN », numéro de série, reflets =====
+      // USER_MALI: Serge's version
+      // ==================== artBar  (line 6120 — biseaux nets, poinçon gravé & arêtes brillantes) ====================
       function artBar(c, p, iw, fh, th, detail) {
-        const bev = iw * 0.14;
+        const bev = iw * 0.145;
         c.save();
         c.translate(0, (th - fh) / 2);
-        // dessus
+
+        // Dessus
         const gt = c.createLinearGradient(-iw / 2, -th, iw / 2, 0);
         gt.addColorStop(0, p.face[0]);
-        gt.addColorStop(0.55, p.face[1]);
+        gt.addColorStop(0.5, p.face[1]);
         gt.addColorStop(1, p.face[1]);
         c.fillStyle = gt;
         c.beginPath();
@@ -6126,18 +6257,21 @@
         c.lineTo(-iw / 2, 0);
         c.closePath();
         c.fill();
-        // biseaux latéraux du dessus (un peu plus sombres à droite)
-        c.fillStyle = 'rgba(0, 0, 0, 0.14)';
+
+        // Biseaux latéraux du dessus
+        c.fillStyle = 'rgba(0, 0, 0, 0.17)';
         c.beginPath();
         c.moveTo(iw / 2 - bev, -th); c.lineTo(iw / 2, 0); c.lineTo(iw / 2 - bev * 1.5, 0); c.lineTo(iw / 2 - bev * 1.35, -th * 0.82);
         c.closePath();
         c.fill();
-        c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+
+        c.fillStyle = 'rgba(255, 255, 255, 0.2)';
         c.beginPath();
         c.moveTo(-iw / 2 + bev, -th); c.lineTo(-iw / 2, 0); c.lineTo(-iw / 2 + bev * 1.5, 0); c.lineTo(-iw / 2 + bev * 1.35, -th * 0.82);
         c.closePath();
         c.fill();
-        // poinçon en creux sur le dessus
+
+        // Poinçon en creux
         if (detail && th >= 5) {
           const px = iw * 0.27;
           const py0 = -th * 0.8;
@@ -6149,8 +6283,9 @@
           c.fillStyle = sg;
           c.fillRect(-px, py0, px * 2, py1 - py0);
           c.strokeStyle = p.edge;
-          c.lineWidth = Math.max(0.5, iw * 0.01);
+          c.lineWidth = Math.max(0.5, iw * 0.011);
           c.strokeRect(-px, py0, px * 2, py1 - py0);
+
           if (th >= 14 && iw >= 50) {
             c.save();
             c.translate(0, (py0 + py1) / 2);
@@ -6165,7 +6300,8 @@
             c.restore();
           }
         }
-        // face avant
+
+        // Face avant
         const gf = c.createLinearGradient(0, 0, 0, fh);
         gf.addColorStop(0, p.face[1]);
         gf.addColorStop(1, p.face[2]);
@@ -6177,8 +6313,9 @@
         c.lineTo(-iw / 2 + bev * 0.4, fh);
         c.closePath();
         c.fill();
+
         if (detail && fh >= 8) {
-          c.strokeStyle = 'rgba(255, 255, 255, 0.08)'; // brossage
+          c.strokeStyle = 'rgba(255, 255, 255, 0.11)';
           c.lineWidth = 1;
           for (let k = 1; k < 4; k++) {
             c.beginPath(); c.moveTo(-iw * 0.45, (fh * k) / 4); c.lineTo(iw * 0.45, (fh * k) / 4); c.stroke();
@@ -6187,23 +6324,26 @@
             c.font = `700 ${Math.round(fh * 0.42)}px monospace`;
             c.textAlign = 'center';
             c.textBaseline = 'middle';
-            embossText(c, 'Nº 1947', 0, fh * 0.52, fh * 0.42, 'rgba(255,255,255,0.35)', p.face[2], 'rgba(0,0,0,0.35)');
+            embossText(c, 'Nº 1947', 0, fh * 0.52, fh * 0.42, 'rgba(255,255,255,0.38)', p.face[2], 'rgba(0,0,0,0.38)');
           }
         }
-        // arêtes
+
+        // Arêtes & reflets
         c.strokeStyle = p.edge;
-        c.lineWidth = Math.max(0.6, iw * 0.018);
+        c.lineWidth = Math.max(0.65, iw * 0.019);
         c.beginPath();
         c.moveTo(-iw / 2 + bev, -th); c.lineTo(iw / 2 - bev, -th); c.lineTo(iw / 2, 0);
         c.lineTo(iw / 2 - bev * 0.4, fh); c.lineTo(-iw / 2 + bev * 0.4, fh); c.lineTo(-iw / 2, 0);
         c.closePath();
         c.stroke();
+
         c.strokeStyle = p.glint;
-        c.lineWidth = Math.max(0.7, iw * 0.014);
+        c.lineWidth = Math.max(0.75, iw * 0.015);
         c.beginPath();
         c.moveTo(-iw / 2 + 1, 0); c.lineTo(iw / 2 - 1, 0);
         c.moveTo(-iw / 2 + bev + 1, -th + 0.5); c.lineTo(iw / 2 - bev - 1, -th + 0.5);
         c.stroke();
+
         c.restore();
       }
 
@@ -7091,7 +7231,8 @@
         return pattern;
       }
 
-      // ---------- Rendu ----------
+      // USER_MALI: Serge's version
+      // ==================== drawVaultBackground0  (line 7103 — reflet d'or épargnant l'ouverture du ciel) ====================
       function drawVaultBackground0(geom) {
         const w = state.canvasWidth;
         const h = state.canvasHeight;
@@ -7103,7 +7244,6 @@
         ctx.fillRect(0, 0, w, h);
         waWall2D(geom);
 
-        // Reflet chaud de l'or sur le mur du fond, proportionnel au niveau
         const level = state.landedMoneyTotal / Math.max(1, state.targetAmount);
         if (level > 0) {
           const glowY = geom.floorY - Math.min(1.1, level) * geom.maxPoolPx;
@@ -7114,11 +7254,20 @@
           glow.addColorStop(0, `rgba(${wc}, 0)`);
           glow.addColorStop(Math.min(0.99, 160 / Math.max(1, geom.floorY - top)), `rgba(${wc}, ${a})`);
           glow.addColorStop(1, `rgba(${wc}, ${a})`);
+
+          ctx.save();
+          if (state.waOpen && state.waOpen.inner) {
+            const holeCut = new Path2D();
+            holeCut.rect(-20, -20, w + 40, h + 40);
+            holeCut.addPath(state.waOpen.inner);
+            ctx.clip(holeCut, 'evenodd');
+          }
           ctx.fillStyle = glow;
           ctx.fillRect(0, top, w, geom.floorY - top);
+          ctx.restore();
         }
 
-        // Jauges (25 %, 50 %, 75 %, 100 %) — exactes car le volume est conservé
+        // Jauges (25 %, 50 %, 75 %, 100 %)
         ctx.save();
         ctx.strokeStyle = 'rgba(253, 230, 138, 0.4)';
         ctx.setLineDash([5, 6]);
@@ -7144,18 +7293,36 @@
         ctx.restore();
       }
 
+      // USER_MALI: Serge's version
+      // ==================== drawFloor  (line 7156 — sol chaud avec grain sahélien) ====================
       function drawFloor(geom) {
         const w = state.canvasWidth;
         const floorGrad = ctx.createLinearGradient(0, geom.floorY, 0, state.canvasHeight);
-        floorGrad.addColorStop(0, '#3b2e16');
-        floorGrad.addColorStop(0.15, '#241d11');
+        floorGrad.addColorStop(0, '#423218');
+        floorGrad.addColorStop(0.18, '#261e11');
         floorGrad.addColorStop(1, '#0d0b08');
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, geom.floorY, w, geom.floorHeight);
+
+        if (geom.floorHeight > 4) {
+          const rnd = pRand(7156);
+          ctx.save();
+          for (let k = 0; k < Math.min(180, Math.round(w * 0.14)); k++) {
+            const gx = rnd() * w;
+            const gy = geom.floorY + 3 + rnd() * Math.max(1, geom.floorHeight - 4);
+            const gr = 0.6 + rnd() * 1.4;
+            ctx.fillStyle = rnd() < 0.5 ? 'rgba(232, 185, 35, 0.08)' : 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(gx, gy, gr * 1.6, gr);
+          }
+          ctx.restore();
+        }
+
         ctx.fillStyle = '#d4af37';
         ctx.fillRect(0, geom.floorY, w, 2.5);
       }
 
+      // USER_MALI: Serge's version
+      // ==================== drawPile  (line 7168 — version "tidy" en terrasses autour de l'ouverture) ====================
       function drawPile(geom) {
         const h = state.heightMap;
         const n = h.length;
@@ -7165,16 +7332,48 @@
         if (maxH < 0.0005) { state.smoothY = null; return; }
 
         const bw = geom.binW;
+        const w = state.canvasWidth;
         const ys = new Float32Array(n);
         let minY = geom.floorY;
+
         for (let i = 0; i < n; i++) {
           const s = (h[Math.max(0, i - 1)] + 2 * h[i] + h[Math.min(n - 1, i + 1)]) / 4;
           ys[i] = geom.floorY - Math.min(s, 1.3) * geom.maxPoolPx;
           if (ys[i] < minY) minY = ys[i];
         }
+
+        if (state.arranged) {
+          const T0 = getTex(geom), mp = T0 && TILE_MAPS.get(T0.fine);
+          const rh = mp ? mp.rowH : Math.max(22, geom.coinWidth * 1.4);
+          const cx = w * 0.5;
+          // How full the treasury is (0 → 1), from the money actually landed: the full shape is reached at 100%, not before
+          const done = !state.impossible && state.landedCoins >= state.totalCoinsNeeded && state.flows.length === 0;
+          const prog = done ? 1 : Math.max(0, Math.min(1, state.landedMoneyTotal / Math.max(1, state.targetAmount)));
+          // At 100% the shelves pass in front of the door and stop just under the moon; at the walls they rise almost to the top
+          const op = state.waOpen;
+          const moonLow = op ? op.yTop + (op.hz - op.yTop) * 0.28 + Math.max(8, op.ow * 0.068) * 2.2 : geom.floorY * 0.45; // the moon of waNightDesert
+          const centreTop = Math.min(geom.floorY - rh * 2, moonLow);
+          const wallTop = Math.max(rh * 1.2, geom.floorY - geom.maxPoolPx * 1.3);
+
+          minY = geom.floorY;
+          for (let i = 0; i < n; i++) {
+            if (h[i] < 0.002) { ys[i] = geom.floorY; continue; }
+            const x = (i + 0.5) * bw;
+            const distFromCenter = Math.abs(x - cx);
+
+            // Profil en terrasse : le plus bas devant la porte (sous la lune), montant par paliers jusqu'aux murs
+            const sideFactor = Math.max(0, Math.min(1, distFromCenter / (w * 0.42)));
+            const finalY = centreTop - (centreTop - wallTop) * Math.pow(sideFactor, 1.1);
+            const targetY = Math.min(geom.floorY, geom.floorY - (geom.floorY - finalY) * prog); // the terraces grow with the treasury: complete at 100%
+
+            // Accrochage net sur les paliers d'étagères/terrasses
+            const snapped = Math.min(geom.floorY, Math.round(targetY / rh) * rh - rh * 0.06);
+            ys[i] = snapped;
+            if (ys[i] < minY) minY = ys[i];
+          }
+        }
         state.smoothY = ys;
 
-        // Contour de la surface (courbes douces) ; « body » = même courbe fermée par le plancher
         const surface = new Path2D();
         const body = new Path2D();
         surface.moveTo(0, ys[0]);
@@ -7188,14 +7387,24 @@
           surface.quadraticCurveTo(x, ys[i], mx, my);
           body.quadraticCurveTo(x, ys[i], mx, my);
         }
-        surface.lineTo(state.canvasWidth, ys[n - 1]);
-        body.lineTo(state.canvasWidth, ys[n - 1]);
-        body.lineTo(state.canvasWidth, geom.floorY + 1);
+        surface.lineTo(w, ys[n - 1]);
+        body.lineTo(w, ys[n - 1]);
+        body.lineTo(w, geom.floorY + 1);
         body.closePath();
 
         const th = theme();
-        // 1. Remplissage avec la texture de pièces (grain fin = la masse)
         const T = getTex(geom);
+
+        ctx.save();
+        // En mode rangé ("tidy"), on épargne la zone de la tête du dromadaire pour qu'elle reste visible et animée
+        if (state.arranged && state.waCamel) {
+          const cam = state.waCamel;
+          const maskZone = new Path2D();
+          maskZone.rect(-20, -20, w + 40, geom.floorY + 40);
+          maskZone.ellipse(cam.x + cam.s * 0.68, cam.y - cam.s * 0.25, cam.s * 1.15, cam.s * 0.85, -0.1, 0, TAU);
+          ctx.clip(maskZone, 'evenodd');
+        }
+
         ctx.fillStyle = T ? T.fine : '#8f6510';
         ctx.fill(body);
         heapReset(); heapNote(body, T && T.fine);
@@ -7204,13 +7413,12 @@
         ctx.save();
         ctx.clip(body);
 
-        // 1b. Couche juste sous la surface : objets plus gros, en fondu vers la masse fine
         if (T) {
           ctx.lineJoin = 'round';
           if (T.t2) { ctx.strokeStyle = T.t2; ctx.lineWidth = geom.coinWidth * 11; ctx.stroke(surface); heapNote(surface, T.t2, geom.coinWidth * 11, body); }
           if (T.t1) { ctx.strokeStyle = T.t1; ctx.lineWidth = geom.coinWidth * 7.6; ctx.stroke(surface); heapNote(surface, T.t1, geom.coinWidth * 7.6, body); }
           ctx.strokeStyle = T.mid;
-          ctx.globalAlpha = state.arranged ? 0.5 : 1; // tidy: the soft fade it always had
+          ctx.globalAlpha = state.arranged ? 0.55 : 1;
           ctx.lineWidth = geom.coinWidth * 4.4;
           ctx.stroke(surface);
           if (state.arranged) { ctx.globalAlpha = 1; ctx.lineWidth = geom.coinWidth * 2.2; ctx.stroke(surface); }
@@ -7218,36 +7426,57 @@
           if (typeof noteHit === 'function') noteHit(surface, T.mid, geom.coinWidth * 3.3);
         }
 
-        // 2. Occlusion : plus sombre vers le fond du tas
+        // Occlusion profonde + légère brume dorée sur les marches en mode rangé
         const depth = ctx.createLinearGradient(0, minY, 0, geom.floorY);
         depth.addColorStop(0, `rgba(${th.depth}, 0)`);
-        depth.addColorStop(0.45, `rgba(${th.depth}, 0.22)`);
-        depth.addColorStop(1, `rgba(${th.depth}, 0.62)`);
+        depth.addColorStop(0.45, `rgba(${th.depth}, ${state.arranged ? 0.28 : 0.22})`);
+        depth.addColorStop(1, `rgba(${th.depth}, ${state.arranged ? 0.68 : 0.62})`);
         ctx.fillStyle = depth;
-        ctx.fillRect(0, minY, state.canvasWidth, geom.floorY - minY);
+        ctx.fillRect(0, minY, w, geom.floorY - minY);
 
-        // 3. Éclairage selon la pente (lumière venant d'en haut à gauche)
+        // Éclairage des pentes et rebords de terrasses
         const band = geom.coinWidth * 2.2;
         for (let i = 1; i < n - 1; i++) {
           const slope = (ys[i + 1] - ys[i - 1]) / (2 * bw);
-          const shade = Math.max(-0.6, Math.min(0.6, -slope * 0.8));
+          const shade = Math.max(-0.65, Math.min(0.65, -slope * (state.arranged ? 1.05 : 0.8)));
           if (Math.abs(shade) < 0.03) continue;
           ctx.fillStyle = shade > 0
-            ? `rgba(${th.lit}, ${shade * 0.16})`
-            : `rgba(10, 4, 0, ${-shade * 0.28})`;
+            ? `rgba(${th.lit}, ${shade * (state.arranged ? 0.22 : 0.16)})`
+            : `rgba(10, 4, 0, ${-shade * (state.arranged ? 0.36 : 0.28)})`;
           ctx.fillRect(i * bw, ys[i] - 2, bw + 0.6, band);
         }
-
-        // 4. Bande lumineuse juste sous la surface (la couche du dessus capte la lumière)
-        // (the pale light bands that veiled the top layer are gone)
         ctx.restore();
 
-        // 5. Liseré brillant de la crête
+        // Liseré brillant de crête / terrasse
         ctx.save();
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = th.rim;
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = state.arranged ? 'rgba(255, 236, 150, 0.85)' : th.rim;
+        ctx.lineWidth = state.arranged ? 1.7 : 1.3;
         ctx.stroke(surface);
+        ctx.restore();
+
+        // Montants de terrasses / étagères en bois & laiton
+        if (state.arranged && ARR.posts) {
+          const T0 = getTex(geom), mp = T0 && TILE_MAPS.get(T0.fine);
+          const pw = Math.max(5, (mp ? mp.rowH : 30) * 0.22);
+          for (let i = 0; i < n - 1; i++) {
+            const a0 = ys[i], a1 = ys[i + 1];
+            if (Math.abs(a0 - a1) < 2) continue;
+            const x = (i + 1) * bw;
+            const yTop = Math.min(a0, a1) - pw * 0.6;
+            const yBot = Math.max(a0, a1) + (Math.max(a0, a1) >= geom.floorY - 1 ? 0 : pw * 0.4);
+            const g = ctx.createLinearGradient(x - pw / 2, 0, x + pw / 2, 0);
+            g.addColorStop(0, '#2a1408'); g.addColorStop(0.35, '#9a6530'); g.addColorStop(0.6, '#5a3214'); g.addColorStop(1, '#1e0e04');
+            ctx.fillStyle = g;
+            ctx.fillRect(x - pw / 2, yTop, pw, yBot - yTop);
+            ctx.fillStyle = 'rgba(255, 215, 80, 0.95)';
+            for (let y = yTop + pw; y < yBot - pw * 0.5; y += pw * 2.2) {
+              ctx.beginPath(); ctx.arc(x, y, pw * 0.17, 0, TAU); ctx.fill();
+            }
+            ctx.beginPath(); ctx.ellipse(x, yTop, pw * 0.68, pw * 0.32, 0, 0, TAU); ctx.fill();
+          }
+        }
+
         ctx.restore();
       }
 
@@ -7346,18 +7575,19 @@
           const g = state.glints[i];
           g.life++;
           if (g.life >= g.max) { state.glints.splice(i, 1); continue; }
-          const a = Math.sin((g.life / g.max) * Math.PI);
-          const s = g.size * (0.6 + 0.4 * a);
-          const ga = a * (g.alpha === undefined ? 1 : g.alpha);
-          ctx.strokeStyle = `rgba(255, 250, 225, ${0.85 * ga})`;
-          ctx.lineWidth = 1;
+          const p = g.life / g.max; // USER_MALI2: Serge's glints, a precious sparkle with a bright core
+          const a = p < 0.2 ? p / 0.2 : Math.pow(1 - (p - 0.2) / 0.8, 1.5);
+          const s = g.size * (0.7 + 0.3 * Math.sin(p * Math.PI));
+          const ga = Math.max(0, Math.min(1, a)) * (g.alpha === undefined ? 1 : g.alpha);
+          ctx.strokeStyle = `rgba(255, 249, 214, ${ga})`;
+          ctx.lineWidth = Math.max(1, s * 0.2);
           ctx.beginPath();
           ctx.moveTo(g.x - s, g.y); ctx.lineTo(g.x + s, g.y);
           ctx.moveTo(g.x, g.y - s); ctx.lineTo(g.x, g.y + s);
           ctx.stroke();
-          ctx.fillStyle = `rgba(255, 245, 200, ${0.7 * ga})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${ga})`;
           ctx.beginPath();
-          ctx.arc(g.x, g.y, Math.max(0.8, s * 0.18), 0, TAU);
+          ctx.arc(g.x, g.y, Math.max(0.8, s * 0.22), 0, TAU);
           ctx.fill();
         }
         ctx.restore();
@@ -7902,7 +8132,8 @@
           ctx.strokeStyle = 'rgba(20, 0, 0, 0.8)';
           if (f.big) ctx.strokeStyle = 'rgba(80, 0, 0, 0.95)';
           ctx.strokeText(f.text, f.x, y);
-          ctx.fillStyle = f.big ? '#fff1f2' : '#f87171';
+          const isGain = typeof f.text === 'string' && f.text.trim().startsWith('+'); // USER_MALI2: gains in gold, losses in red
+          ctx.fillStyle = f.big ? '#fff1f2' : (isGain ? '#fde68a' : '#f87171');
           ctx.fillText(f.text, f.x, y);
         }
         ctx.restore();
@@ -7984,61 +8215,66 @@
         drawFallingCoins(geom);
       }
 
-      function drawLoupe(geom) {
+      function drawLoupe(geom) { // USER_MALI2: Serge's loupe
         const L = state.loupe;
         if (!L.on || !L.visible) return;
-        const R = Math.max(60, Math.min(125, state.canvasHeight * 0.2));
+        const x = L.x, y = L.y;
+        const r = Math.max(60, Math.min(125, state.canvasHeight * 0.2));
+        const hx = x + r * 0.72, hy = y + r * 0.72, hLen = r * 0.92, hAng = Math.PI / 4;
+        const hEndX = hx + Math.cos(hAng) * hLen, hEndY = hy + Math.sin(hAng) * hLen;
+        // 1. a soft shadow under the handle and the frame
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(L.x, L.y, R, 0, TAU);
-        ctx.clip();
-        ctx.translate(L.x, L.y);
-        ctx.scale(LOUPE_ZOOM, LOUPE_ZOOM);
-        ctx.translate(-L.x, -L.y);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.lineWidth = Math.max(11, r * 0.23);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(hx + 2, hy + 4); ctx.lineTo(hEndX + 2, hEndY + 4); ctx.stroke();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.beginPath(); ctx.arc(x + 2, y + 4, r + 4, 0, TAU); ctx.fill();
+        ctx.restore();
+        // 2. a dark wooden handle and a gold ferrule
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#1b0f07';
+        ctx.lineWidth = Math.max(13, r * 0.26);
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hEndX, hEndY); ctx.stroke();
+        const woodGrad = ctx.createLinearGradient(hx - 6, hy - 6, hEndX + 6, hEndY + 6);
+        woodGrad.addColorStop(0, '#7c471b'); woodGrad.addColorStop(0.5, '#47250b'); woodGrad.addColorStop(1, '#261204');
+        ctx.strokeStyle = woodGrad;
+        ctx.lineWidth = Math.max(9, r * 0.19);
+        ctx.beginPath(); ctx.moveTo(hx + Math.cos(hAng) * 3, hy + Math.sin(hAng) * 3); ctx.lineTo(hEndX - Math.cos(hAng) * 3, hEndY - Math.sin(hAng) * 3); ctx.stroke();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = Math.max(4, r * 0.085);
+        ctx.beginPath(); ctx.moveTo(hx - Math.cos(hAng) * 2, hy - Math.sin(hAng) * 2); ctx.lineTo(hx + Math.cos(hAng) * (r * 0.14), hy + Math.sin(hAng) * (r * 0.14)); ctx.stroke();
+        ctx.restore();
+        // 3. the magnified scene, inside the glass
+        ctx.save();
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+        ctx.translate(x, y); ctx.scale(LOUPE_ZOOM, LOUPE_ZOOM); ctx.translate(-x, -y);
         state.renderZoom = LOUPE_ZOOM;
         try { drawSceneForLoupe(geom); } finally { state.renderZoom = 1; }
         ctx.restore();
-        // verre : léger reflet
+        // 4. inner shade, a glint on the glass and the gold rim
         ctx.save();
-        const glare = ctx.createLinearGradient(L.x - R, L.y - R, L.x + R * 0.2, L.y + R * 0.2);
-        glare.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-        glare.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = glare;
-        ctx.beginPath();
-        ctx.arc(L.x, L.y, R, 0, TAU);
-        ctx.fill();
-        // manche
-        const a = Math.PI / 4;
-        const hx = L.x + Math.cos(a) * R;
-        const hy = L.y + Math.sin(a) * R;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#3b2a12';
-        ctx.lineWidth = 15;
-        ctx.beginPath();
-        ctx.moveTo(hx + Math.cos(a) * 6, hy + Math.sin(a) * 6);
-        ctx.lineTo(hx + Math.cos(a) * 70, hy + Math.sin(a) * 70);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 220, 160, 0.25)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(hx + Math.cos(a) * 10 - 3, hy + Math.sin(a) * 10 + 3);
-        ctx.lineTo(hx + Math.cos(a) * 66 - 3, hy + Math.sin(a) * 66 + 3);
-        ctx.stroke();
-        // monture dorée
-        const rim = ctx.createLinearGradient(L.x - R, L.y - R, L.x + R, L.y + R);
-        rim.addColorStop(0, '#fff3b0');
-        rim.addColorStop(0.5, '#d4a017');
-        rim.addColorStop(1, '#7a5206');
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.arc(L.x, L.y, R, 0, TAU);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+        const innerShade = ctx.createRadialGradient(x, y, r * 0.62, x, y, r);
+        innerShade.addColorStop(0, 'rgba(0, 0, 0, 0)'); innerShade.addColorStop(0.85, 'rgba(0, 0, 0, 0.14)'); innerShade.addColorStop(1, 'rgba(0, 0, 0, 0.36)');
+        ctx.fillStyle = innerShade;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        const glassGlint = ctx.createLinearGradient(x - r * 0.7, y - r * 0.8, x + r * 0.3, y + r * 0.2);
+        glassGlint.addColorStop(0, 'rgba(255, 255, 255, 0.32)'); glassGlint.addColorStop(0.35, 'rgba(255, 255, 255, 0.08)');
+        glassGlint.addColorStop(0.36, 'rgba(255, 255, 255, 0)'); glassGlint.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glassGlint;
+        ctx.beginPath(); ctx.ellipse(x - r * 0.24, y - r * 0.28, r * 0.56, r * 0.26, -0.65, 0, TAU); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        const rimGrad = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+        rimGrad.addColorStop(0, '#fef08a'); rimGrad.addColorStop(0.28, '#eab308'); rimGrad.addColorStop(0.65, '#854d0e'); rimGrad.addColorStop(1, '#fde047');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = Math.max(5, r * 0.095);
+        ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth * 0.35, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = 'rgba(30, 15, 3, 0.72)';
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(L.x, L.y, R - 3.5, 0, TAU);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
         ctx.restore();
       }
 

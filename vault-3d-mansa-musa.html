@@ -4255,110 +4255,138 @@
         c.fillRect(Math.min(sx, xb), 0, Math.abs(xb - sx), yf);
         c.restore();
       }
-      // woven mats on the floor (in perspective)
+      // royal carpets on the floor (in perspective): a long crimson runner leads to the door, flanked by two indigo carpets;
+      // borders woven with gold thread, lozenge medallions, bogolan motifs, and a gold fringe at each end
       function waFloorMats(c, geom) {
         const w = state.canvasWidth;
-        const mats = [[0.04, 0.33, 0.06, 0.94, 3], [0.36, 0.64, 0.04, 0.96, 7], [0.67, 0.96, 0.06, 0.94, 11]];
-        const q = (xa, xb2, za, zb) => {
-          polyPath(c, [[projX(xa, za, geom), projY(za, 0, geom)], [projX(xb2, za, geom), projY(za, 0, geom)], [projX(xb2, zb, geom), projY(zb, 0, geom)], [projX(xa, zb, geom), projY(zb, 0, geom)]]);
-        };
-        mats.forEach(([fx0, fx1, z0, z1, seed]) => {
-          const x0 = w * fx0;
-          const x1 = w * fx1;
-          const n = 22;
-          for (let k = 0; k < n; k++) {
-            const xa = x0 + ((x1 - x0) * k) / n;
-            const xb2 = x0 + ((x1 - x0) * (k + 1)) / n;
-            c.fillStyle = k % 2 ? '#c9a058' : '#dcb874';
-            q(xa, xb2, z0, z1);
-            c.fill();
-            // coloured patterns woven into the ends and the middle
-            [[z0 + 0.04, z0 + 0.1], [(z0 + z1) / 2 - 0.04, (z0 + z1) / 2 + 0.04], [z1 - 0.1, z1 - 0.04]].forEach(([za, zb], j) => {
-              if ((k + j + seed) % 3 === 0) return;
-              c.fillStyle = [WA.red, WA.black, WA.green][(k + j) % 3];
-              q(xa, xb2, za, zb);
-              c.fill();
-            });
+        const P = (x, z) => [projX(x, z, geom), projY(z, 0, geom)];
+        const quad = (xa, xb, za, zb) => polyPath(c, [P(xa, za), P(xb, za), P(xb, zb), P(xa, zb)]);
+        const lozenge = (xm, zm, hx, hz) => polyPath(c, [P(xm, zm - hz), P(xm + hx, zm), P(xm, zm + hz), P(xm - hx, zm)]);
+        const carpet = (fx0, fx1, z0, z1, field, border, motif, seed) => {
+          const x0 = w * fx0, x1 = w * fx1, bx = (x1 - x0) * 0.09, bz = 0.045;
+          // a soft shadow, then the field with a sheen toward the door
+          c.fillStyle = 'rgba(0, 0, 0, 0.35)'; quad(x0 + 3, x1 + 3, z0 + 0.01, z1 + 0.01); c.fill();
+          const sh = c.createLinearGradient(0, projY(z0, 0, geom), 0, projY(z1, 0, geom));
+          sh.addColorStop(0, field[0]); sh.addColorStop(1, field[1]);
+          c.fillStyle = sh; quad(x0, x1, z0, z1); c.fill();
+          c.strokeStyle = 'rgba(255, 230, 190, 0.1)'; c.lineWidth = 1; // the weave, and a scatter of bogolan dots
+          for (let k = 1; k < 16; k++) { const x = x0 + ((x1 - x0) * k) / 16, a2 = P(x, z0), b2 = P(x, z1); c.beginPath(); c.moveTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); c.stroke(); }
+          const rnd = pRand(seed * 77);
+          c.fillStyle = 'rgba(242, 230, 204, 0.28)';
+          for (let k = 0; k < 60; k++) { const zz = z0 + 0.06 + rnd() * (z1 - z0 - 0.12), q2 = P(x0 + (x1 - x0) * (0.14 + rnd() * 0.72), zz); c.beginPath(); c.arc(q2[0], q2[1], Math.max(0.8, 1.6 * depthScale(zz, geom)), 0, TAU); c.fill(); }
+          // the border: a band of colour between two gold threads, with a row of small triangles
+          c.fillStyle = border; quad(x0, x0 + bx, z0, z1); c.fill(); quad(x1 - bx, x1, z0, z1); c.fill(); quad(x0, x1, z0, z0 + bz); c.fill(); quad(x0, x1, z1 - bz, z1); c.fill();
+          c.strokeStyle = 'rgba(240, 200, 80, 0.85)'; c.lineWidth = 1.2;
+          quad(x0 + bx * 0.15, x1 - bx * 0.15, z0 + bz * 0.15, z1 - bz * 0.15); c.stroke();
+          quad(x0 + bx, x1 - bx, z0 + bz, z1 - bz); c.stroke();
+          c.fillStyle = motif;
+          const nz = 14;
+          for (let k = 0; k < nz; k++) {
+            const za = z0 + bz + ((z1 - z0 - 2 * bz) * k) / nz, zb = za + (z1 - z0 - 2 * bz) / nz;
+            for (const [xa, xb] of [[x0 + bx * 0.3, x0 + bx * 0.7], [x1 - bx * 0.7, x1 - bx * 0.3]]) { polyPath(c, [P(xa, za), P(xb, (za + zb) / 2), P(xa, zb)]); c.fill(); }
           }
-          c.strokeStyle = 'rgba(60, 35, 10, 0.6)';
-          c.lineWidth = 1;
-          q(x0, x1, z0, z1);
-          c.stroke();
-        });
+          // lozenge medallions down the middle, gold-edged, with a jewel of colour
+          const n = 4, xm = (x0 + x1) / 2, hx = (x1 - x0) * 0.22;
+          for (let k = 0; k < n; k++) {
+            const zm = z0 + bz + ((z1 - z0 - 2 * bz) * (k + 0.5)) / n, hz = (z1 - z0 - 2 * bz) / n * 0.38;
+            c.fillStyle = 'rgba(240, 200, 80, 0.9)'; lozenge(xm, zm, hx, hz); c.fill();
+            c.fillStyle = border; lozenge(xm, zm, hx * 0.82, hz * 0.82); c.fill();
+            c.fillStyle = motif; lozenge(xm, zm, hx * 0.45, hz * 0.45); c.fill();
+            c.fillStyle = 'rgba(240, 200, 80, 0.95)'; lozenge(xm, zm, hx * 0.14, hz * 0.14); c.fill();
+            // bogolan dots around each medallion
+            c.fillStyle = 'rgba(242, 230, 204, 0.55)';
+            for (const [dx, dz] of [[-1.4, 0], [1.4, 0], [0, -1.35], [0, 1.35]]) { const q = P(xm + dx * hx, zm + dz * hz); c.beginPath(); c.arc(q[0], q[1], Math.max(1, (x1 - x0) * 0.008 * depthScale(zm, geom)), 0, TAU); c.fill(); }
+          }
+          // a gold fringe at each end
+          c.strokeStyle = 'rgba(232, 185, 35, 0.9)'; c.lineWidth = 1;
+          for (const [zz, dz] of [[z0, -0.02], [z1, 0.025]]) {
+            for (let k = 0; k <= 40; k++) { const x = x0 + ((x1 - x0) * k) / 40; const a = P(x, zz), b = P(x, zz + dz); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+          }
+          c.strokeStyle = 'rgba(40, 10, 5, 0.6)'; quad(x0, x1, z0, z1); c.stroke();
+        };
+        carpet(0.05, 0.33, 0.08, 0.92, ['#16204a', '#26357a'], '#8e1b12', '#e2a52a', 3);   // indigo carpet
+        carpet(0.67, 0.95, 0.08, 0.92, ['#16204a', '#26357a'], '#8e1b12', '#e2a52a', 11);  // indigo carpet
+        carpet(0.37, 0.63, 0.03, 0.97, ['#6e0f0a', '#a3201a'], '#1f2a5c', '#e8b923', 7);   // the crimson runner to the door
       }
 
-      // a carved elephant on each side of the door, facing us, trunk raised; at 100 % only heads and trunks stick out
+      // a royal elephant on each side of the door, facing us, trunk raised: polished ebony dressed for the king —
+      // a gold headdress with carnelian and turquoise, a crimson caparison with kente and gold fringe, gold-capped tusks,
+      // gold anklets, on a stepped plinth; at 100 % only heads and trunks stick out
       function waElephant(c, cx, base, U, Ux, dir) {
         const X = (a) => cx + a * Ux;
         const Y = (l) => base - l * U;
-        const wood = c.createLinearGradient(X(-0.6), 0, X(0.6), 0);
-        wood.addColorStop(0, '#2e1b0e');
-        wood.addColorStop(0.4, '#6b4a30');
-        wood.addColorStop(0.65, '#523520');
-        wood.addColorStop(1, '#22130a');
-        const line = 'rgba(15, 8, 2, 0.8)';
+        const ebony = (x0, x1) => { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#1a0f08'); g.addColorStop(0.32, '#5e3d24'); g.addColorStop(0.45, '#8a6040'); g.addColorStop(0.62, '#4a2e1a'); g.addColorStop(1, '#140b05'); return g; };
+        const gold = (x0, y0, x1, y1) => metalGrad(c, x0, y0, x1, y1);
+        const line = 'rgba(12, 6, 2, 0.85)';
+        const sheen = 'rgba(255, 225, 180, 0.3)';
         c.save();
-        c.lineJoin = 'round';
-        c.lineWidth = 1.2;
-        c.strokeStyle = line;
-        // plinth
-        c.fillStyle = '#5a3a22';
-        c.fillRect(X(-0.58), Y(0.045), 1.16 * Ux, 0.045 * U);
-        c.fillStyle = WA.gold;
-        c.fillRect(X(-0.58), Y(0.045), 1.16 * Ux, Math.max(1, 0.008 * U));
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        c.lineWidth = 1.2; c.strokeStyle = line;
+        // a stepped plinth, carved and gilded
+        c.fillStyle = '#4a2c18'; c.fillRect(X(-0.66), Y(0.05), 1.32 * Ux, 0.05 * U);
+        c.fillStyle = '#5e3a20'; c.fillRect(X(-0.6), Y(0.085), 1.2 * Ux, 0.035 * U);
+        c.fillStyle = gold(X(-0.66), Y(0.05), X(0.66), Y(0.04));
+        c.fillRect(X(-0.66), Y(0.05), 1.32 * Ux, Math.max(1, 0.008 * U)); c.fillRect(X(-0.6), Y(0.085), 1.2 * Ux, Math.max(1, 0.007 * U));
+        c.fillStyle = 'rgba(232, 185, 35, 0.8)';
+        for (let k = 0; k < 9; k++) { const x = X(-0.58 + k * 0.145); polyPath(c, [[x, Y(0.025)], [x + 0.03 * Ux, Y(0.04)], [x + 0.06 * Ux, Y(0.025)], [x + 0.03 * Ux, Y(0.01)]]); c.fill(); }
         // hind legs, behind
-        c.fillStyle = '#24140a';
-        [-0.36, 0.24].forEach((a) => c.fillRect(X(a), Y(0.46), 0.12 * Ux, 0.42 * U));
-        // the body behind the head, wearing a kente cloth
+        [-0.36, 0.24].forEach((a) => { c.fillStyle = ebony(X(a), X(a + 0.12)); c.fillRect(X(a), Y(0.46), 0.12 * Ux, 0.38 * U); c.fillStyle = gold(X(a), Y(0.16), X(a + 0.12), Y(0.12)); c.fillRect(X(a) - 1, Y(0.16), 0.12 * Ux + 2, 0.035 * U); });
+        // the body, under a crimson caparison edged with kente and gold, with a scalloped hem, tassels and bells
         const body = new Path2D();
         body.ellipse(X(0), Y(0.6), 0.5 * Ux, 0.2 * U, 0, 0, TAU);
-        c.fillStyle = wood;
-        c.fill(body);
-        c.save();
-        c.clip(body);
-        kentePanel(c, X(-0.5), Y(0.8), Ux, 0.24 * U, 8, 2, 21 + dir, true);
-        c.fillStyle = WA.gold;
-        c.fillRect(X(-0.5), Y(0.57), Ux, Math.max(1, 0.012 * U));
+        c.fillStyle = ebony(X(-0.5), X(0.5)); c.fill(body); c.stroke(body);
+        const cap = new Path2D();
+        cap.moveTo(X(-0.5), Y(0.66));
+        cap.bezierCurveTo(X(-0.4), Y(0.8), X(0.4), Y(0.8), X(0.5), Y(0.66));
+        cap.lineTo(X(0.48), Y(0.44));
+        for (let k = 0; k <= 8; k++) { const xx = X(0.48 - k * 0.12); cap.quadraticCurveTo(xx + 0.06 * Ux, Y(0.36), xx, Y(0.44)); }
+        cap.closePath();
+        const cg = c.createLinearGradient(0, Y(0.8), 0, Y(0.38));
+        cg.addColorStop(0, '#c0392b'); cg.addColorStop(0.55, '#8e1b12'); cg.addColorStop(1, '#4e0a06');
+        c.fillStyle = cg; c.fill(cap);
+        c.save(); c.clip(cap);
+        kentePanel(c, X(-0.52), Y(0.56), 1.04 * Ux, 0.07 * U, 10, 2, 21 + dir, true);
+        c.fillStyle = gold(X(-0.5), Y(0.62), X(0.5), Y(0.6)); c.fillRect(X(-0.52), Y(0.6), 1.04 * Ux, Math.max(1.2, 0.012 * U)); c.fillRect(X(-0.52), Y(0.48), 1.04 * Ux, Math.max(1.2, 0.012 * U));
         c.restore();
-        c.stroke(body);
-        // front legs, with gold anklets and toenails
-        [-0.25, 0.1].forEach((a) => {
-          const xl = X(a);
-          const ww = 0.17 * Ux;
-          const lg = c.createLinearGradient(xl, 0, xl + ww, 0);
-          lg.addColorStop(0, '#2e1b0e');
-          lg.addColorStop(0.45, '#6b4a30');
-          lg.addColorStop(1, '#2a180c');
-          c.fillStyle = lg;
-          c.fillRect(xl, Y(0.55), ww, 0.51 * U);
-          c.strokeRect(xl, Y(0.55), ww, 0.51 * U);
-          c.fillStyle = metalGrad(c, xl, Y(0.15), xl + ww, Y(0.09));
-          c.fillRect(xl - 1, Y(0.15), ww + 2, 0.05 * U);
-          c.fillStyle = '#e8dcc0';
-          for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(xl + ww * (0.2 + k * 0.3), Y(0.04), Math.max(1, ww * 0.1), Math.PI, 0); c.fill(); }
-        });
-        // the great ears, spread like fans
-        for (const s of [-1, 1]) {
-          const E = new Path2D();
-          E.moveTo(X(s * 0.16), Y(1.04));
-          E.bezierCurveTo(X(s * 0.5), Y(1.16), X(s * 0.66), Y(0.98), X(s * 0.6), Y(0.8));
-          E.bezierCurveTo(X(s * 0.56), Y(0.62), X(s * 0.36), Y(0.6), X(s * 0.18), Y(0.74));
-          E.closePath();
-          c.fillStyle = '#3e2615';
-          c.fill(E);
-          c.stroke(E);
-          c.save();
-          c.clip(E);
-          c.strokeStyle = 'rgba(232, 185, 35, 0.75)';
-          c.lineWidth = Math.max(1, Ux * 0.02);
-          c.beginPath();
-          c.moveTo(X(s * 0.2), Y(1.0));
-          c.bezierCurveTo(X(s * 0.48), Y(1.1), X(s * 0.6), Y(0.96), X(s * 0.55), Y(0.8));
-          c.bezierCurveTo(X(s * 0.52), Y(0.66), X(s * 0.36), Y(0.66), X(s * 0.22), Y(0.76));
-          c.stroke();
-          c.restore();
+        c.strokeStyle = 'rgba(232, 185, 35, 0.9)'; c.lineWidth = Math.max(1, Ux * 0.012); c.stroke(cap);
+        for (let k = 0; k <= 8; k++) { // gold bells at the points of the hem
+          const x = X(0.48 - k * 0.12), y = Y(0.42);
+          c.fillStyle = gold(x - 4, y - 4, x + 4, y + 4); c.beginPath(); c.arc(x, y, Math.max(1.4, Ux * 0.018), 0, TAU); c.fill();
         }
-        // the head
+        c.strokeStyle = line; c.lineWidth = 1.2;
+        // front legs: polished, with wide gold anklets set with a carnelian, and ivory toenails
+        [-0.25, 0.1].forEach((a) => {
+          const xl = X(a), ww = 0.17 * Ux;
+          c.fillStyle = ebony(xl, xl + ww); c.fillRect(xl, Y(0.55), ww, 0.47 * U); c.strokeRect(xl, Y(0.55), ww, 0.47 * U);
+          c.strokeStyle = sheen; c.lineWidth = Math.max(1, ww * 0.06); c.beginPath(); c.moveTo(xl + ww * 0.3, Y(0.5)); c.lineTo(xl + ww * 0.3, Y(0.2)); c.stroke();
+          c.strokeStyle = line; c.lineWidth = 1.2;
+          for (const [y0, hh] of [[0.17, 0.055], [0.24, 0.02]]) { c.fillStyle = gold(xl, Y(y0), xl + ww, Y(y0 - hh)); c.fillRect(xl - 2, Y(y0), ww + 4, hh * U); }
+          c.fillStyle = '#b3261e'; c.beginPath(); c.arc(xl + ww / 2, Y(0.145), Math.max(1.2, ww * 0.1), 0, TAU); c.fill();
+          c.fillStyle = '#efe4c8';
+          for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(xl + ww * (0.2 + k * 0.3), Y(0.07), Math.max(1, ww * 0.1), Math.PI, 0); c.fill(); }
+        });
+        // the great ears, spread like fans, lined in deep red and edged with gold filigree, a gold disc hanging from each
+        for (const sd of [-1, 1]) {
+          const E = new Path2D();
+          E.moveTo(X(sd * 0.16), Y(1.04));
+          E.bezierCurveTo(X(sd * 0.5), Y(1.16), X(sd * 0.66), Y(0.98), X(sd * 0.6), Y(0.8));
+          E.bezierCurveTo(X(sd * 0.56), Y(0.62), X(sd * 0.36), Y(0.6), X(sd * 0.18), Y(0.74));
+          E.closePath();
+          const eg = c.createRadialGradient(X(sd * 0.3), Y(0.9), 0.02 * Ux, X(sd * 0.4), Y(0.88), 0.36 * Ux);
+          eg.addColorStop(0, '#6a2a1a'); eg.addColorStop(0.6, '#3a1a0e'); eg.addColorStop(1, '#1e0d06');
+          c.fillStyle = eg; c.fill(E); c.stroke(E);
+          c.save(); c.clip(E);
+          c.strokeStyle = 'rgba(232, 185, 35, 0.85)'; c.lineWidth = Math.max(1, Ux * 0.022);
+          c.beginPath(); c.moveTo(X(sd * 0.2), Y(1.0)); c.bezierCurveTo(X(sd * 0.48), Y(1.1), X(sd * 0.6), Y(0.96), X(sd * 0.55), Y(0.8)); c.bezierCurveTo(X(sd * 0.52), Y(0.66), X(sd * 0.36), Y(0.66), X(sd * 0.22), Y(0.76)); c.stroke();
+          c.lineWidth = Math.max(0.8, Ux * 0.01); c.strokeStyle = 'rgba(232, 185, 35, 0.5)';
+          for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(X(sd * 0.42), Y(0.88), (0.05 + k * 0.045) * Ux, 0, TAU); c.stroke(); } // filigree ripples
+          c.restore();
+          const dx = X(sd * 0.52), dy = Y(0.66);
+          c.strokeStyle = 'rgba(232, 185, 35, 0.9)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(sd * 0.5), Y(0.72)); c.lineTo(dx, dy); c.stroke();
+          c.fillStyle = gold(dx - 6, dy - 6, dx + 6, dy + 6); c.beginPath(); c.arc(dx, dy, Math.max(2, Ux * 0.04), 0, TAU); c.fill();
+          c.fillStyle = '#1d9b9b'; c.beginPath(); c.arc(dx, dy, Math.max(1, Ux * 0.015), 0, TAU); c.fill();
+        }
+        // the head, polished, with a highlight on the brow
         const H = new Path2D();
         H.moveTo(X(-0.2), Y(0.86));
         H.bezierCurveTo(X(-0.24), Y(1.06), X(-0.12), Y(1.14), X(0), Y(1.14));
@@ -4367,35 +4395,42 @@
         H.lineTo(X(-0.08), Y(0.7));
         H.quadraticCurveTo(X(-0.14), Y(0.72), X(-0.2), Y(0.86));
         H.closePath();
-        c.fillStyle = wood;
-        c.fill(H);
-        c.stroke(H);
-        // tusks, gold-tipped, curving forward and out
-        for (const s of [-1, 1]) {
-          pTusk(c, [[X(s * 0.1), Y(0.76)], [X(s * 0.16), Y(0.62)], [X(s * 0.3), Y(0.6)], [X(s * 0.36), Y(0.72)]], 0.07 * Ux, { rings: [0.75], engrave: false });
+        c.fillStyle = ebony(X(-0.24), X(0.24)); c.fill(H); c.stroke(H);
+        c.fillStyle = sheen; c.beginPath(); c.ellipse(X(-0.07), Y(1.06), 0.07 * Ux, 0.03 * U, -0.3, 0, TAU); c.fill();
+        // tusks, ivory capped and ringed with gold
+        for (const sd of [-1, 1]) {
+          pTusk(c, [[X(sd * 0.1), Y(0.76)], [X(sd * 0.17), Y(0.6)], [X(sd * 0.32), Y(0.57)], [X(sd * 0.4), Y(0.7)]], 0.08 * Ux, { rings: [0.35, 0.75], engrave: false });
+          const tx = X(sd * 0.4), ty = Y(0.7);
+          c.fillStyle = gold(tx - 5, ty - 5, tx + 5, ty + 5); c.beginPath(); c.arc(tx, ty, Math.max(1.5, Ux * 0.025), 0, TAU); c.fill();
         }
-        // the trunk, raised high and curling
+        // the trunk, raised high and curling, banded in gold
         const T = [[X(0), Y(0.82)], [X(0.05 * dir), Y(1.08)], [X(-0.2 * dir), Y(1.22)], [X(-0.07 * dir), Y(1.38)]];
         const Sd = tubeSides(T, 0.17 * Ux, 0.07 * Ux, 24, 1);
         const tr = tubePath(Sd);
-        c.fillStyle = wood;
-        c.fill(tr);
-        c.stroke(tr);
-        c.strokeStyle = 'rgba(15, 8, 2, 0.45)';
-        c.lineWidth = 1;
-        for (let i = 2; i < Sd.N; i += 2) { c.beginPath(); c.moveTo(Sd.L[i][0], Sd.L[i][1]); c.lineTo(Sd.R[i][0], Sd.R[i][1]); c.stroke(); }
-        c.fillStyle = metalGrad(c, X(-0.1), Y(1.2), X(0.1), Y(1.1));
-        [9, 15].forEach((i) => { polyPath(c, [Sd.L[i], Sd.L[i + 1], Sd.R[i + 1], Sd.R[i]]); c.fill(); });
-        // gold diadem on the forehead, and the eyes
-        c.fillStyle = metalGrad(c, X(-0.14), Y(1.14), X(0.14), Y(1.04));
-        c.beginPath(); c.moveTo(X(-0.15), Y(1.04)); c.quadraticCurveTo(X(0), Y(1.2), X(0.15), Y(1.04)); c.quadraticCurveTo(X(0), Y(1.1), X(-0.15), Y(1.04)); c.fill();
-        c.fillStyle = '#b3261e';
-        circle(c, X(0), Y(1.11), Math.max(1.2, 0.02 * U)); c.fill();
-        for (const s of [-1, 1]) {
-          c.fillStyle = '#f5e6c8';
-          c.beginPath(); c.ellipse(X(s * 0.12), Y(0.96), 0.03 * Ux, 0.014 * U, 0, 0, TAU); c.fill();
-          c.fillStyle = '#120a04';
-          circle(c, X(s * 0.12), Y(0.96), Math.max(0.8, 0.009 * U)); c.fill();
+        c.fillStyle = ebony(X(-0.2), X(0.2)); c.fill(tr); c.stroke(tr);
+        c.strokeStyle = 'rgba(12, 6, 2, 0.45)'; c.lineWidth = 1;
+        for (let k = 2; k < Sd.N; k += 2) { c.beginPath(); c.moveTo(Sd.L[k][0], Sd.L[k][1]); c.lineTo(Sd.R[k][0], Sd.R[k][1]); c.stroke(); }
+        c.fillStyle = gold(X(-0.1), Y(1.2), X(0.1), Y(1.1));
+        [5, 9, 13, 17].forEach((k) => { polyPath(c, [Sd.L[k], Sd.L[k + 1], Sd.R[k + 1], Sd.R[k]]); c.fill(); });
+        // the headdress: a gold plate down the forehead, set with a carnelian and turquoise, chains of beads at its sides
+        const hd = new Path2D();
+        hd.moveTo(X(-0.17), Y(1.06)); hd.quadraticCurveTo(X(0), Y(1.24), X(0.17), Y(1.06));
+        hd.lineTo(X(0.08), Y(0.92)); hd.lineTo(X(0), Y(0.84)); hd.lineTo(X(-0.08), Y(0.92)); hd.closePath();
+        c.fillStyle = gold(X(-0.17), Y(1.2), X(0.17), Y(0.86)); c.fill(hd);
+        c.strokeStyle = 'rgba(80, 45, 0, 0.8)'; c.lineWidth = 1; c.stroke(hd);
+        c.fillStyle = '#b3261e'; c.beginPath(); c.ellipse(X(0), Y(1.04), 0.035 * Ux, 0.03 * U, 0, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255, 255, 255, 0.6)'; c.beginPath(); c.arc(X(-0.01), Y(1.05), Math.max(0.8, 0.008 * U), 0, TAU); c.fill();
+        c.fillStyle = '#1d9b9b';
+        for (const [a, l] of [[-0.09, 1.1], [0.09, 1.1], [0, 0.92]]) { c.beginPath(); c.arc(X(a), Y(l), Math.max(1, 0.018 * Ux), 0, TAU); c.fill(); }
+        for (const sd of [-1, 1]) { // chains of gold beads falling from the headdress
+          for (let k = 0; k < 6; k++) { const x = X(sd * (0.17 + k * 0.012)), y = Y(1.04 - k * 0.04); c.fillStyle = k % 2 ? '#b3261e' : gold(x - 3, y - 3, x + 3, y + 3); c.beginPath(); c.arc(x, y, Math.max(1, Ux * 0.014), 0, TAU); c.fill(); }
+        }
+        // the eyes: steady, under a heavy brow
+        for (const sd of [-1, 1]) {
+          c.fillStyle = '#efe0c0'; c.beginPath(); c.ellipse(X(sd * 0.125), Y(0.95), 0.032 * Ux, 0.013 * U, 0, 0, TAU); c.fill();
+          c.fillStyle = '#120a04'; circle(c, X(sd * 0.125), Y(0.95), Math.max(0.9, 0.01 * U)); c.fill();
+          c.strokeStyle = 'rgba(10, 5, 2, 0.95)'; c.lineWidth = Math.max(1.4, Ux * 0.018);
+          c.beginPath(); c.moveTo(X(sd * 0.175), Y(0.985)); c.lineTo(X(sd * 0.08), Y(0.965)); c.stroke();
         }
         c.restore();
       }
@@ -5268,7 +5303,7 @@
 
       // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
       function stepField(nx, nz) {
-        const key = `${nx}x${nz}`;
+        const key = `${nx}x${nz}w${state.canvasWidth}`;
         if (state.stepKey === (ARR.layout === 'sanctuary' ? 's' : '') + key && state.stepF) return state.stepF;
         const F = new Float32Array(nx * nz);
         let sum = 0;
@@ -5291,7 +5326,7 @@
         return F;
       }
       // the sanctuary: an empty alcove in the middle (for the sarcophagus), terraces climbing toward the walls
-      const ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
+      let ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
       function sanctTier(u) {
         const d = Math.abs(u - 0.5);
         if (d < ARR_GAP) return ARR.hole2D ? -1 : 0; // an opening (hole2D), or behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
@@ -5306,9 +5341,10 @@
         return Math.min(3, Math.floor(Math.max(a, b * 0.95) * 4));
       }
       function sanctuaryField(nx, nz) {
-        const key = `s${nx}x${nz}`;
+        if (ARR.gapFn) ARR_GAP = ARR.gapFn(); // an alcove that follows the decor (the door of the tent)
+        const key = `s${nx}x${nz}w${state.canvasWidth}`;
         const T = new Float32Array(nx * nz);
-        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : 0.06); // gentle terraces (or level shelves), so the gold stays inside the vault
+        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : (ARR.k2D || 0.06)); // gentle terraces (or level shelves), so the gold stays inside the vault
         let sum = 0;
         for (let r = 0; r < nz; r++) {
           for (let i = 0; i < nx; i++) {
