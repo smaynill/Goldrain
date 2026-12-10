@@ -3867,10 +3867,14 @@
       function textureSizes(geom) {
         const grainD = parseFloat(grainSelect.value) || 5.5;
         const surfD = COIN_SCALE * geom.coinWidth;           // diamètre d'une pièce de surface
-        const fineD = Math.max(3, Math.min(grainD, surfD * 0.85));
+        const GRAIN_SHARE = { 4: 0.5, 5.5: 0.65, 7.5: 0.8, 10: 0.92 }; // « Pile grain » is a share of the top layer's size
+        const fineD = state.arranged // TIDY_AS_BEFORE: the tidy shelves keep their own scale
+          ? Math.max(3, Math.min(grainD, surfD * 0.85))
+          : Math.max(3, surfD * (GRAIN_SHARE[grainD] || 0.65));
         const fine = fineD / COIN_SCALE;                      // taille d'objet correspondante
         // couche juste sous la surface : pièces de la même taille que celles posées dessus
         // (y compris celles des objets qui éclatent), la masse fine commence en dessous
+        if (state.arranged) { const u = Math.max(4, geom.coinWidth * 0.66); return { fine: u, mid: u }; } // TIDY_UNIT: one scale for the whole tidy treasure
         const mid = Math.max(fine, geom.coinWidth * 0.95);
         return { fine, mid };
       }
@@ -3887,7 +3891,12 @@
 
       function buildTextures(sz, zoom) {
         // masse fine : le « grain » fixe la taille des pièces ; couche intermédiaire : mêmes proportions que la surface
-        const T = { fine: makePileTile(sz.fine, zoom), mid: makePileTile(sz.mid, zoom) };
+        const T = { fine: makePileTile(sz.fine, zoom) };
+        T.mid = sz.mid === sz.fine ? T.fine : makePileTile(sz.mid, zoom); // the same scale: the same texture, no seam
+        if (!state.arranged && sz.mid - sz.fine > 0.6) { // two in-between sizes, so the pieces shrink gradually under the top layer
+          T.t1 = makePileTile(sz.fine + (sz.mid - sz.fine) * 0.67, zoom);
+          T.t2 = makePileTile(sz.fine + (sz.mid - sz.fine) * 0.33, zoom);
+        }
         if (DEPTH_TILES) {
           T.mid80 = makePileTile(sz.mid * 0.8, zoom);
           T.mid64 = makePileTile(sz.mid * 0.64, zoom);
@@ -3902,6 +3911,41 @@
           return state.texZoom;
         }
         return state.tex;
+      }
+
+
+      // ---------- hover names for the pieces painted inside the heap ----------
+      const HEAP_TILES = new WeakMap();   // texture → the pieces it holds, where, and how big
+      const HEAP_HIT = document.createElement('canvas').getContext('2d');
+      let HEAP_HITS = [];
+      let HEAP_LOG = null;
+      function heapReset() { HEAP_HITS = []; }
+      function heapNote(path, pattern, stroke, clip) { if (pattern && typeof pattern === 'object' && HEAP_TILES.has(pattern)) HEAP_HITS.push({ path, pattern, stroke, clip }); }
+      function heapTooltip(x, y) {
+        let hit = null;
+        for (let i = HEAP_HITS.length - 1; i >= 0 && !hit; i--) { // the last drawn is on top
+          const h = HEAP_HITS[i];
+          if (h.clip && !HEAP_HIT.isPointInPath(h.clip, x, y)) continue;
+          if (h.stroke) { HEAP_HIT.lineWidth = h.stroke; HEAP_HIT.lineJoin = 'round'; if (HEAP_HIT.isPointInStroke(h.path, x, y)) hit = h; }
+          else if (HEAP_HIT.isPointInPath(h.path, x, y)) hit = h;
+        }
+        if (!hit) return false;
+        const map = HEAP_TILES.get(hit.pattern);
+        const S = map.size, tx = ((x % S) + S) % S, ty = ((y % S) + S) % S;
+        let best = null;
+        for (let i = map.items.length - 1; i >= 0 && !best; i--) { // the piece on top of the others
+          const o = map.items[i], r = o.s * Math.max(0.25, (SPRITE_EXTENT[o.kind] || 0.5) * 0.8);
+          for (const dx of [0, -S, S]) for (const dy of [0, -S, S]) if (!best && Math.abs(tx - o.x - dx) < r && Math.abs(ty - o.y - dy) < r) best = o;
+        }
+        if (!best) return false;
+        let name = best.kind === 'jewel' && typeof jewelName === 'function' ? jewelName(best.v) : typeLabelFor(best.v, best.kind);
+        if (name === 'Metal coin' && COIN_STYLES[best.style]) name = `${COIN_STYLES[best.style].name} coin`;
+        if (typeof styledName === 'function') name = styledName(name, best.style);
+        stackTooltip.innerHTML = `<strong>${name}</strong><br>deep in the pile`;
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
+        return true;
       }
 
       function makePileTile(cw, zoom) {
@@ -3955,6 +3999,8 @@
           const rot = (Math.random() - 0.5) * (kind === 'coin' ? 0.9 : 1.6);
           const tilt = 0.45 + Math.random() * 0.55;
           const style = pickRandomCoinStyle();
+          if (k === 0) HEAP_LOG = [];
+          HEAP_LOG.push({ x, y, s, kind, v, style });
           // dessin « enroulé » pour un motif sans couture
           for (let dx = -size; dx <= size; dx += size) {
             for (let dy = -size; dy <= size; dy += size) {
@@ -3969,6 +4015,8 @@
         state.renderZoom = savedZoom;
 
         const pattern = ctx.createPattern(tile, 'repeat');
+        if (HEAP_LOG) HEAP_TILES.set(pattern, { size, items: HEAP_LOG });
+        HEAP_LOG = null;
         try {
           if (pattern.setTransform && typeof DOMMatrix !== 'undefined') {
             pattern.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
@@ -4077,6 +4125,7 @@
         const T = getTex(geom);
         ctx.fillStyle = T ? T.fine : '#8f6510';
         ctx.fill(body);
+        heapReset(); heapNote(body, T && T.fine);
 
         ctx.save();
         ctx.clip(body);
@@ -4084,13 +4133,14 @@
         // 1b. Couche juste sous la surface : objets plus gros, en fondu vers la masse fine
         if (T) {
           ctx.lineJoin = 'round';
+          if (T.t2) { ctx.strokeStyle = T.t2; ctx.lineWidth = geom.coinWidth * 11; ctx.stroke(surface); heapNote(surface, T.t2, geom.coinWidth * 11, body); }
+          if (T.t1) { ctx.strokeStyle = T.t1; ctx.lineWidth = geom.coinWidth * 7.6; ctx.stroke(surface); heapNote(surface, T.t1, geom.coinWidth * 7.6, body); }
           ctx.strokeStyle = T.mid;
-          ctx.globalAlpha = 0.5;
+          ctx.globalAlpha = state.arranged ? 0.5 : 1; // tidy: the soft fade it always had
           ctx.lineWidth = geom.coinWidth * 4.4;
           ctx.stroke(surface);
-          ctx.globalAlpha = 1;
-          ctx.lineWidth = geom.coinWidth * 2.2;
-          ctx.stroke(surface);
+          if (state.arranged) { ctx.globalAlpha = 1; ctx.lineWidth = geom.coinWidth * 2.2; ctx.stroke(surface); }
+          heapNote(surface, T.mid, geom.coinWidth * 4.4, body);
         }
 
         // 2. Occlusion : plus sombre vers le fond du tas
@@ -4114,13 +4164,7 @@
         }
 
         // 4. Bande lumineuse juste sous la surface (la couche du dessus capte la lumière)
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = th.band1;
-        ctx.lineWidth = geom.coinWidth * 1.4;
-        ctx.stroke(surface);
-        ctx.strokeStyle = th.band2;
-        ctx.lineWidth = geom.coinWidth * 0.45;
-        ctx.stroke(surface);
+        // (the pale light bands that veiled the top layer are gone)
         ctx.restore();
 
         // 5. Liseré brillant de la crête
@@ -4374,13 +4418,13 @@
         state.surfaceItems.push({
           x,
           h: heightAt(x, geom),
-          embed: Math.random() * 0.12,
+          embed: Math.random() * 0.12 + (SHOWCASE_KINDS[kind] ? 0.16 : 0), // big pieces sink into the gold
           v,
           kind,
           styleKey,
           rot: -Math.atan(slope) * 0.8 + (Math.random() - 0.5) * (kind === 'coin' ? 0.35 : 0.7),
           tilt: 0.35 + Math.random() * 0.65,
-          size: 0.92 + Math.random() * 0.16,
+          size: (0.92 + Math.random() * 0.16) * (SHOWCASE_KINDS[kind] ? 0.72 : 1), // no bigger than the rest
           alpha: 1
         });
         if (state.surfaceItems.length > MAX_SURFACE_ITEMS) state.surfaceItems.shift();
@@ -5147,7 +5191,7 @@
           return SHOWCASE_KINDS[k];
         });
         if (big.length === 0) return;
-        const want = 1 + (Math.random() < 0.5 ? 1 : 0);
+        const want = 1;
         // ceux de la plus grosse coupure déjà visibles restent en surface,
         // et on en pose 1 ou 2 bien en vue, vers l'avant
         state.surfaceItems.forEach((it) => { if (it.v === big[0] && !it.from && it.alpha > 0.6) it.keep = true; });
@@ -5162,9 +5206,8 @@
           const z = 0.6 + Math.random() * 0.3;
           const it = addItemXZ(x, z, v, kind, pickRandomCoinStyle(), geom);
           it.keep = true;
-          it.star = true;
-          it.size *= 1.5; // l'objet « vedette » : un peu plus gros et légèrement lumineux
-          it.embed = -0.08; // bien posé sur le dessus
+          it.size *= 1.0; // l'objet « vedette » : un peu plus gros et légèrement lumineux
+          it.embed = 0.18; // à moitié pris dans l'or, comme le reste
           it.rot *= 0.4;
           it.tilt = Math.max(it.tilt, 0.85);
         }
@@ -5255,7 +5298,7 @@
           stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, mouseX))}px`;
           stackTooltip.style.top = `${Math.max(55, mouseY)}px`;
           stackTooltip.style.display = 'block';
-        } else {
+        } else if (!heapTooltip(mouseX, mouseY)) {
           stackTooltip.style.display = 'none';
         }
       }
