@@ -5631,7 +5631,7 @@
       function waRoyalSpot(geom) {
         const op = state.waOpen;
         if (!op || geom.nz !== undefined) return null;
-        const x = op.cx + op.ow * 0.335;
+        const x = op.cx - op.ow * 0.12; // « right of the moon » as the moon sees it: just left of it on screen, near the centre
         const w = Math.max(geom.coinWidth * 2.6, op.ow * 0.25);
         return { x, w };
       }
@@ -5644,19 +5644,39 @@
         return { x: sp.x, y, w: sp.w, u };
       }
       function waRoyalDraw(geom) {
+        if (!waRoyalSpot(geom)) return;
+        // the place of honour holds ONE $10M treasure: the crown in coin mode, the great royal amber in gem mode.
+        // Extra crowns are sent away (no mini crowns on the shelves); extra ambers keep their places as doubles.
+        const big = state.surfaceItems.filter((s) => s.disp && s.v === 10000000);
+        const crowns = big.filter((s) => s.kind === 'crown'), ambers = big.filter((s) => s.kind !== 'crown');
+        const kind = crowns.length ? 'crown' : (ambers.length ? 'gem' : null);
+        const away = (s) => { if (!s.royalAway) { s.royalAway = { x: s.x, tx: s.tx }; s.x = s.tx = -9999; } };
+        const back = (s) => { if (s.royalAway) { s.x = s.royalAway.x; s.tx = s.royalAway.tx; s.royalAway = null; } };
+        crowns.forEach(away);
+        ambers.forEach((s, k) => (kind === 'gem' && k === 0 ? away(s) : back(s)));
+        if (!kind) { state.royalItem = null; state.royalBox = null; return; }
+        const src = kind === 'crown' ? crowns[0] : ambers[0];
+        if (!state.royalItem || state.royalItem.kind !== kind) state.royalItem = { v: src.v, styleKey: src.styleKey, kind, t0: performance.now() };
         const it = state.royalItem;
-        if (!it) return;
         if (state.landedMoneyTotal < it.v * 0.5) { state.royalItem = null; state.royalBox = null; return; } // taken by the toll, the robbers or a reset
         const b = waRoyalBox(geom);
         if (!b) return;
         const k = Math.min(1, (performance.now() - it.t0) / 450), e = 1 - (1 - k) * (1 - k);
         ctx.save();
-        ctx.translate(b.x, b.y - b.u * 0.2);
-        ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
         ctx.globalAlpha = e;
-        drawItemArt(ctx, 'crown', b.w, 0.95, it.styleKey || 'gold', it.v);
+        if (kind === 'crown') {
+          ctx.translate(b.x, b.y - b.u * 0.2);
+          ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
+          drawItemArt(ctx, 'crown', b.w, 0.95, it.styleKey || 'gold', it.v);
+          state.royalBox = { x0: b.x - b.u * 0.65, x1: b.x + b.u * 0.85, y0: b.y - b.u * 1.05, y1: b.y + b.u * 0.1 };
+        } else { // the great amber, big, resting on the shelf on its cord
+          const wg = b.w * 0.82, R = wg * 1.8 * GEM_SCALE * 0.46 * 0.95, ky = 0.62 + 0.38 * 0.95;
+          ctx.translate(b.x, b.y - R * 0.84 * ky * 0.92);
+          ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
+          drawItemArt(ctx, 'gem', wg, 0.95, it.styleKey || 'gold', it.v);
+          state.royalBox = { x0: b.x - R * 1.8, x1: b.x + R * 1.8, y0: b.y - R * 1.75 * ky, y1: b.y + R * 0.1 };
+        }
         ctx.restore();
-        state.royalBox = { x0: b.x - b.u * 0.65, x1: b.x + b.u * 0.85, y0: b.y - b.u * 1.05, y1: b.y + b.u * 0.1 };
         if (k >= 1 && Math.random() < 0.04 && state.particles.length < 220) { // a glint now and then
           state.particles.push({ x: b.x + (Math.random() - 0.4) * b.u, y: b.y - b.u * (0.2 + Math.random() * 0.6), vx: 0, vy: -0.2, size: 1 + Math.random() * 1.5, alpha: 1, decay: 0.03 });
         }
@@ -5667,7 +5687,9 @@
         const rect = canvas.getBoundingClientRect();
         const x = clientX - rect.left, y = clientY - rect.top;
         if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
-        stackTooltip.innerHTML = '<strong>The crown and sceptre of Mansa Musa</strong><br>With his great nugget, as the Catalan Atlas of 1375 shows him — $10M';
+        stackTooltip.innerHTML = state.royalItem.kind === 'gem'
+          ? '<strong>The great royal amber</strong><br>A huge Fulani amber bead, polished and glowing, strung between granulated gold cones — $10M'
+          : '<strong>The crown and sceptre of Mansa Musa</strong><br>With his great nugget, as the Catalan Atlas of 1375 shows him — $10M';
         stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
         stackTooltip.style.top = `${Math.max(55, y)}px`;
         stackTooltip.style.display = 'block';
@@ -5894,11 +5916,6 @@
         if (!state.arranged) { addSurfaceItem0(...a); return; }
         state.surfaceItems = state.surfaceItems.filter((it) => !it.ghost);
         const [x, z, v, kind, styleKey, geom] = is3d ? a : [a[0], DISPLAY_Z, a[1], a[2], a[3], a[4]];
-        if (!is3d && kind === 'crown' && ARR.royalSpot && ARR.royalSpot(geom)) { // one crown, in a place of honour of its own
-          if (!state.royalItem) state.royalItem = { v, styleKey, t0: performance.now() };
-          pushGhost(v, kind);
-          return;
-        }
         if (kind === 'accent' || !isDisplay(kind, v) || !placeDisplay(x, z, v, kind, styleKey, geom, is3d)) {
           pushGhost(v, kind);
           if (kind !== 'accent' && kind !== 'dust' && !state.heist) spawnMorph(x, z, v, kind, styleKey);
