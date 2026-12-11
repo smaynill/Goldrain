@@ -433,7 +433,7 @@
         </div>
         <div class="iou-row sparkle-row">
           <span>🏯 Layout</span>
-          <select id="layoutSelect" class="mini-select" title="Arranged: the treasury cascades down from the walls toward a giant blue-and-white dragon jar, which fills with gold as the treasury fills; sycee, strings of cash coins, porcelain, cinnabar lacquer, jade, cloisonné and bronze sit half-buried in coins, and whatever falls cracks open into one of them. Heap: the classic pile, like a money bin.">
+          <select id="layoutSelect" class="mini-select" title="Arranged: the treasury rises like a pagoda; sycee, strings of cash coins, porcelain, cinnabar lacquer, jade, cloisonné and bronze sit half-buried in coins, and whatever falls cracks open into one of them. Heap: the classic pile, like a money bin.">
             <option value="arranged" selected>Arranged (imperial order)</option>
             <option value="heap">Heap (classic)</option>
           </select>
@@ -5086,28 +5086,99 @@
         c.fillStyle = M[1]; circle(c, x, cy + r * 0.25, w * 0.035); c.fill();
         c.fillStyle = CNC.red; c.beginPath(); c.moveTo(x - w * 0.04, cy + r * 0.3); c.lineTo(x + w * 0.04, cy + r * 0.3); c.lineTo(x + w * 0.06, cy + r * 0.75); c.lineTo(x - w * 0.06, cy + r * 0.75); c.closePath(); c.fill();
       }
-      function cnLion(c, x, y, w, rnd) { // a gilded guardian lion with its embroidered ball
+      function cnLion(c, x, y, w, rnd) { // a gilt-bronze guardian lion (shishi), seated in profile, a paw on its brocade ball
         const h = w * 1.5;
+        // red lacquer plinth with a gold band
         c.fillStyle = lgrad(c, 0, y - h * 0.12, 0, y, ['#8f1d12', '#4a0a06']); c.fillRect(x - w * 0.5, y - h * 0.12, w, h * 0.12);
         goldBandCN(c, x - w * 0.5, y - h * 0.12, w, h * 0.025);
-        const G = lgrad(c, x - w / 2, 0, x + w / 2, 0, M);
-        c.fillStyle = G;
-        c.beginPath(); c.moveTo(x - w * 0.42, y - h * 0.12); // body: haunch, back, chest
-        c.bezierCurveTo(x - w * 0.5, y - h * 0.45, x - w * 0.3, y - h * 0.62, x - w * 0.05, y - h * 0.62);
-        c.lineTo(x + w * 0.2, y - h * 0.55);
-        c.bezierCurveTo(x + w * 0.28, y - h * 0.4, x + w * 0.24, y - h * 0.24, x + w * 0.3, y - h * 0.12); c.closePath(); c.fill();
-        c.fillStyle = lgrad(c, 0, y - h * 0.95, 0, y - h * 0.55, M);
-        c.beginPath(); c.ellipse(x + w * 0.08, y - h * 0.74, w * 0.25, w * 0.23, 0, 0, TAU); c.fill(); // head and mane
-        c.fillStyle = rgrad(c, x, y, 0, 1, M.slice(0, 3));
-        for (let k = 0; k < 9; k++) { const a = Math.PI * (0.75 + k * 0.17); c.fillStyle = M[2]; circle(c, x + w * 0.08 + Math.cos(a) * w * 0.24, y - h * 0.74 + Math.sin(a) * w * 0.22, w * 0.06); c.fill(); } // mane curls
-        c.fillStyle = M[0]; circle(c, x + w * 0.15, y - h * 0.76, w * 0.04); c.fill();
-        c.fillStyle = '#111'; circle(c, x + w * 0.16, y - h * 0.76, w * 0.02); c.fill();
-        c.fillStyle = CNC.red; c.beginPath(); c.ellipse(x + w * 0.24, y - h * 0.67, w * 0.06, w * 0.035, 0, 0, Math.PI); c.fill(); // open mouth
-        c.fillStyle = rgrad(c, x + w * 0.28, y - h * 0.2, w * 0.02, w * 0.14, ['#ffe08a', '#e0802a', '#8a3a10']); // the ball under the paw
-        circle(c, x + w * 0.3, y - h * 0.21, w * 0.13); c.fill();
-        c.strokeStyle = CNC.red; c.lineWidth = Math.max(0.5, w * 0.02); c.beginPath(); c.arc(x + w * 0.3, y - h * 0.21, w * 0.09, 0, TAU); c.stroke();
-        c.fillStyle = CNC.red; c.fillRect(x - w * 0.02, y - h * 0.58, w * 0.22, w * 0.05); // a red collar with a bell
-        c.fillStyle = M[1]; circle(c, x + w * 0.1, y - h * 0.53, w * 0.035); c.fill();
+        const P = y - h * 0.12, U = w; // seat line, unit
+        const X = (f) => x + f * U, Y = (f) => P - f * U;
+        const G = lgrad(c, X(-0.45), Y(1.05), X(0.45), Y(0), [M[0], M[1], M[2], M[3]]);
+        const edge = M[3], lw = Math.max(0.6, U * 0.018);
+        const curl = (cx, cy, r) => { // a tight snail curl: domed, with a carved spiral
+          c.fillStyle = rgrad(c, cx, cy, r * 0.1, r, [M[0], M[1], M[2]]); circle(c, cx, cy, r); c.fill();
+          c.strokeStyle = edge; c.lineWidth = Math.max(0.5, r * 0.22);
+          c.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const a = t * 3.6 * Math.PI, rr = r * (0.8 - t * 0.6); const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; t ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+        };
+        const paw = (px, py, r) => { // a paw: three fat toes and a claw tip on each
+          for (const d of [-1, 0, 1]) { c.fillStyle = G; circle(c, px + d * r * 0.62, py, r * 0.42); c.fill(); c.strokeStyle = edge; c.lineWidth = lw * 0.8; c.stroke(); }
+        };
+        // tail: a flame-like plume rising behind the haunch, made of curls
+        c.fillStyle = G; c.beginPath(); c.moveTo(X(-0.36), Y(0.18));
+        c.bezierCurveTo(X(-0.56), Y(0.3), X(-0.52), Y(0.6), X(-0.4), Y(0.7));
+        c.bezierCurveTo(X(-0.36), Y(0.55), X(-0.34), Y(0.4), X(-0.26), Y(0.3)); c.closePath(); c.fill();
+        [[-0.4, 0.66, 0.06], [-0.47, 0.54, 0.055], [-0.47, 0.42, 0.05], [-0.42, 0.31, 0.045]].forEach(([a, b, r]) => curl(X(a), Y(b), U * r));
+        // body: haunch, straight back rising to the shoulders, broad chest
+        const body = new Path2D();
+        body.moveTo(X(-0.4), Y(0));
+        body.bezierCurveTo(X(-0.46), Y(0.22), X(-0.36), Y(0.38), X(-0.2), Y(0.42)); // haunch
+        body.bezierCurveTo(X(-0.1), Y(0.5), X(-0.04), Y(0.62), X(0.02), Y(0.7));   // back to shoulder
+        body.lineTo(X(0.22), Y(0.62));
+        body.bezierCurveTo(X(0.26), Y(0.5), X(0.24), Y(0.36), X(0.22), Y(0.26));    // chest
+        body.lineTo(X(0.22), Y(0)); body.closePath();
+        c.fillStyle = G; c.fill(body); c.strokeStyle = edge; c.lineWidth = lw; c.stroke(body);
+        // haunch muscle and the folded hind leg
+        c.strokeStyle = edge; c.lineWidth = lw * 1.3;
+        c.beginPath(); c.ellipse(X(-0.22), Y(0.17), U * 0.17, U * 0.15, -0.3, Math.PI * 0.9, Math.PI * 2.05); c.stroke();
+        // back front leg: a straight pillar
+        c.fillStyle = lgrad(c, X(0.04), 0, X(0.2), 0, [M[2], M[1], M[3]]);
+        c.fillRect(X(0.06), Y(0.4), U * 0.13, U * 0.4); c.strokeRect(X(0.06), Y(0.4), U * 0.13, U * 0.4);
+        paw(X(-0.08), Y(0.03), U * 0.06); paw(X(0.15), Y(0.03), U * 0.055);
+        // the brocade ball, and the near front paw resting on it
+        const bx = X(0.34), by = Y(0.13), br = U * 0.13;
+        c.fillStyle = rgrad(c, bx, by, U * 0.02, br, ['#ffe08a', '#e0802a', '#8a3a10']); circle(c, bx, by, br); c.fill();
+        c.strokeStyle = CNC.red; c.lineWidth = Math.max(0.5, U * 0.02);
+        for (const a of [0, 1.05, 2.1]) { c.beginPath(); c.ellipse(bx, by, br, br * 0.35, a, 0, TAU); c.stroke(); } // the woven ribbons
+        const leg = new Path2D(); // the near front leg, from the shoulder down onto the ball
+        leg.moveTo(X(0.1), Y(0.5)); leg.quadraticCurveTo(X(0.2), Y(0.56), X(0.25), Y(0.48));
+        leg.quadraticCurveTo(X(0.3), Y(0.38), X(0.36), Y(0.29)); leg.lineTo(X(0.26), Y(0.25));
+        leg.quadraticCurveTo(X(0.2), Y(0.34), X(0.12), Y(0.4)); leg.closePath();
+        c.fillStyle = lgrad(c, X(0.1), Y(0.5), X(0.36), Y(0.25), [M[2], M[1], M[2]]); c.fill(leg);
+        c.strokeStyle = edge; c.lineWidth = lw; c.stroke(leg);
+        curl(X(0.22), Y(0.44), U * 0.03); // the curl of fur at the elbow
+        paw(X(0.32), Y(0.265), U * 0.06);
+        // mane: rows of snail curls cascading from the crown to the shoulders
+        c.fillStyle = M[2]; c.beginPath(); c.ellipse(X(0.04), Y(0.8), U * 0.22, U * 0.24, 0.3, 0, TAU); c.fill();
+        const rows = [[0.98, [-0.06, 0.04, 0.13]], [0.88, [-0.13, -0.03, 0.07]], [0.78, [-0.16, -0.06, 0.04]], [0.68, [-0.12, -0.02, 0.08]], [0.6, [-0.05, 0.05]]];
+        rows.forEach(([ry, xs]) => xs.forEach((rx) => curl(X(rx), Y(ry), U * 0.058)));
+        c.fillStyle = lgrad(c, X(0.04), Y(0.98), X(0.14), Y(0.84), [M[1], M[3]]); c.beginPath(); c.moveTo(X(0.08), Y(0.98)); c.quadraticCurveTo(X(0.02), Y(0.92), X(0.06), Y(0.84)); c.quadraticCurveTo(X(0.12), Y(0.88), X(0.14), Y(0.96)); c.closePath(); c.fill(); c.strokeStyle = edge; c.lineWidth = lw; c.stroke(); // drooping ear
+        // head: a square, heavy face with a short muzzle
+        const head = new Path2D();
+        head.moveTo(X(0.1), Y(1.0));
+        head.quadraticCurveTo(X(0.26), Y(1.06), X(0.36), Y(0.97)); // brow
+        head.quadraticCurveTo(X(0.44), Y(0.95), X(0.45), Y(0.86)); // nose bridge
+        head.lineTo(X(0.44), Y(0.78));
+        head.lineTo(X(0.24), Y(0.74)); // gape
+        head.lineTo(X(0.42), Y(0.7));
+        head.quadraticCurveTo(X(0.42), Y(0.6), X(0.3), Y(0.6)); // lower jaw
+        head.quadraticCurveTo(X(0.16), Y(0.62), X(0.1), Y(0.72)); head.closePath();
+        c.fillStyle = lgrad(c, X(0.1), Y(1.04), X(0.44), Y(0.62), [M[0], M[1], M[2]]); c.fill(head);
+        c.strokeStyle = edge; c.lineWidth = lw; c.stroke(head);
+        // open maw: dark red, with fangs
+        c.fillStyle = '#5a0e08'; c.beginPath(); c.moveTo(X(0.44), Y(0.78)); c.lineTo(X(0.24), Y(0.74)); c.lineTo(X(0.42), Y(0.7)); c.closePath(); c.fill();
+        c.fillStyle = '#fff6dc';
+        c.beginPath(); c.moveTo(X(0.42), Y(0.78)); c.lineTo(X(0.4), Y(0.735)); c.lineTo(X(0.38), Y(0.775)); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(X(0.4), Y(0.705)); c.lineTo(X(0.385), Y(0.745)); c.lineTo(X(0.365), Y(0.71)); c.closePath(); c.fill();
+        // bulbous nose, flared nostril
+        c.fillStyle = rgrad(c, X(0.44), Y(0.86), U * 0.01, U * 0.05, [M[0], M[1], M[2]]); circle(c, X(0.44), Y(0.86), U * 0.045); c.fill();
+        c.fillStyle = edge; circle(c, X(0.455), Y(0.845), U * 0.012); c.fill();
+        // scowling brow ridge and a bulging eye
+        c.strokeStyle = edge; c.lineWidth = lw * 1.8; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(X(0.22), Y(0.99)); c.quadraticCurveTo(X(0.3), Y(0.98), X(0.36), Y(0.93)); c.stroke();
+        c.fillStyle = rgrad(c, X(0.3), Y(0.9), U * 0.005, U * 0.045, ['#fffbe8', M[0], M[1]]); circle(c, X(0.3), Y(0.9), U * 0.042); c.fill();
+        c.lineWidth = lw; c.stroke();
+        c.fillStyle = '#1a0e04'; circle(c, X(0.315), Y(0.9), U * 0.02); c.fill();
+        c.fillStyle = '#fff'; circle(c, X(0.31), Y(0.91), U * 0.006); c.fill();
+        c.fillStyle = M[2]; c.beginPath(); c.ellipse(X(0.3), Y(0.905), U * 0.05, U * 0.04, -0.15, Math.PI, TAU); c.fill(); c.strokeStyle = edge; c.lineWidth = lw; c.stroke(); // heavy upper lid: a glare, not a kitten's look
+        // cheek whorl and a curly beard under the chin
+        c.strokeStyle = edge; c.lineWidth = lw; c.beginPath(); c.arc(X(0.2), Y(0.82), U * 0.04, 0.5, 5.2); c.stroke();
+        [[0.22, 0.6], [0.3, 0.58], [0.37, 0.61]].forEach(([a, b]) => curl(X(a), Y(b), U * 0.035));
+        // the collar: a red ribbon, a gilt bell and a tassel (the bell is canonical: these lions wear one)
+        c.strokeStyle = CNC.red; c.lineWidth = Math.max(0.8, U * 0.035); c.lineCap = 'butt';
+        c.beginPath(); c.moveTo(X(0.0), Y(0.64)); c.quadraticCurveTo(X(0.12), Y(0.55), X(0.23), Y(0.58)); c.stroke();
+        c.fillStyle = rgrad(c, X(0.2), Y(0.53), U * 0.005, U * 0.035, [M[0], M[1], M[3]]); circle(c, X(0.2), Y(0.53), U * 0.032); c.fill();
+        c.fillStyle = CNC.red; c.beginPath(); c.moveTo(X(0.19), Y(0.5)); c.lineTo(X(0.21), Y(0.5)); c.lineTo(X(0.225), Y(0.42)); c.lineTo(X(0.175), Y(0.42)); c.closePath(); c.fill();
+        c.lineCap = 'butt';
       }
       function cnCloisonne(c, x, y, w, rnd) { // a cloisonné vase in Jingtai blue, gilded wires
         const h = w * 1.6;
@@ -5171,18 +5242,43 @@
         goldBandCN(c, x - w * 0.5, y - w * 0.29, w, w * 0.04);
         c.fillStyle = 'rgba(255, 255, 255, 0.35)'; c.beginPath(); c.ellipse(x - w * 0.25, y - w * 0.14, w * 0.1, w * 0.03, -0.2, 0, TAU); c.fill();
       }
-      function cnBackBed(c, size, top, rowH, rnd) { // treasure all the way to the back, in shadow
-        useMetal(dominantMetal());
-        c.fillStyle = lgrad(c, 0, top, 0, top + rowH, [M[4], M[3], M[2]]);
-        c.fillRect(0, top, size, rowH);
-        const n = Math.round(size / (rowH * 0.06));
-        for (let k = 0; k < n; k++) {
-          const x = rnd() * size, y = top + rnd() * rowH, r = rowH * (0.04 + rnd() * 0.03), d = (y - top) / rowH;
-          c.globalAlpha = 0.35 + d * 0.45;
-          useMetal(pickRandomCoinStyle());
-          drawWrapped(size, x, y, r * 2, (px, py) => cnCoin(c, px, py, r, rnd));
+      function cnBasket(c, x, y, w, rnd) { // a round bamboo basket with a red lacquered rim, heaped with coins and sycee
+        const h = w * 0.34;
+        cnHeap(c, x, y - h * 0.85, w * 0.86, w * 0.42, rnd, 0.06);
+        c.fillStyle = lgrad(c, 0, y - h, 0, y, ['#d9b06a', '#9a6a2c', '#5a3a14']);
+        c.beginPath(); c.moveTo(x - w * 0.46, y - h); c.lineTo(x + w * 0.46, y - h); c.lineTo(x + w * 0.38, y); c.lineTo(x - w * 0.38, y); c.closePath(); c.fill();
+        c.save(); c.clip();
+        c.strokeStyle = 'rgba(70, 40, 10, 0.5)'; c.lineWidth = Math.max(0.5, w * 0.012);
+        for (let k = 0; k < 14; k++) { const xx = x - w * 0.5 + (k * w) / 13; c.beginPath(); c.moveTo(xx, y - h); c.lineTo(xx + w * 0.04, y); c.stroke(); }
+        for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x - w * 0.5, y - h + (k * h) / 4); c.lineTo(x + w * 0.5, y - h + (k * h) / 4); c.stroke(); }
+        c.restore();
+        c.fillStyle = '#a3201a'; c.fillRect(x - w * 0.48, y - h - w * 0.03, w * 0.96, w * 0.05); // the lacquered rim
+        c.fillStyle = 'rgba(255, 220, 140, 0.5)'; c.fillRect(x - w * 0.48, y - h - w * 0.03, w * 0.96, Math.max(0.6, w * 0.008));
+      }
+      function cnSyceeStack(c, x, y, w) { // sycee stacked in good order, three rows like a little pyramid
+        const s = w / 3.2;
+        for (let row = 0; row < 3; row++) {
+          const n = 3 - row;
+          for (let k = 0; k < n; k++) sycee(c, x + (k - (n - 1) / 2) * s * 1.05, y - s * 0.25 - row * s * 0.42, s);
         }
-        c.globalAlpha = 1;
+      }
+      function cnBackBed(c, size, top, rowH, rnd) { // the reserve behind the goods: heaps, baskets and stacks of sycee, in good order
+        useMetal(dominantMetal());
+        c.fillStyle = lgrad(c, 0, top, 0, top + rowH, [M[3], M[2], M[2]]);
+        c.fillRect(0, top, size, rowH);
+        const base = top + rowH * 0.86;
+        let x = rnd() * rowH * 0.3, k = 0;
+        while (x < size) {
+          const kind = rnd(), ww = rowH * (0.75 + rnd() * 0.35), seed = k * 31 + 7;
+          useMetal(rnd() < 0.75 ? dominantMetal() : pickRandomCoinStyle());
+          if (kind < 0.5) drawWrapped(size, x + ww / 2, base, ww * 1.2, (px, py) => cnHeap(c, px, py, ww * 1.1, ww * 0.85, pRand(seed), 0.06));
+          else if (kind < 0.75) drawWrapped(size, x + ww / 2, base, ww * 1.2, (px, py) => cnBasket(c, px, py - rowH * 0.12, ww * 1.05, pRand(seed)));
+          else drawWrapped(size, x + ww / 2, base, ww * 1.2, (px, py) => cnSyceeStack(c, px, py - rowH * 0.1, ww * 1.1));
+          x += ww * 0.72; k++;
+        }
+        c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255, 205, 90, 0.12)'; c.fillRect(0, top, size, rowH); c.restore(); // lit, not in shadow
+        useMetal('gold');
+        for (let n = 0; n < size / (rowH * 0.9); n++) sparkles(c, rnd() * size, top + rowH * (0.45 + rnd() * 0.35), 1, 1, rnd, 1, rowH * 0.06);
       }
       function cnFrontBed(c, size, top, rowH, rnd) { // a bright drift of cash coins and little sycee at the feet of the goods
         const n = Math.round(size / (rowH * 0.05));
@@ -5268,7 +5364,7 @@
 
       // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
       function stepField(nx, nz) {
-        const key = `${nx}x${nz}`;
+        const key = `${nx}x${nz}w${state.canvasWidth}`;
         if (state.stepKey === (ARR.layout === 'sanctuary' ? 's' : '') + key && state.stepF) return state.stepF;
         const F = new Float32Array(nx * nz);
         let sum = 0;
@@ -5291,10 +5387,10 @@
         return F;
       }
       // the sanctuary: an empty alcove in the middle (for the sarcophagus), terraces climbing toward the walls
-      const ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
+      let ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
       function sanctTier(u) {
         const d = Math.abs(u - 0.5);
-        if (d < ARR_GAP) return 0; // behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
+        if (d < ARR_GAP) return ARR.hole2D ? -1 : 0; // an opening (hole2D), or behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
         return Math.min(3, Math.floor(((d - ARR_GAP) / (0.5 - ARR_GAP)) * 4));
       }
       // in 3D the king lies across the front of the tomb: a clearing there, terraces rising toward the walls and the back
@@ -5306,9 +5402,10 @@
         return Math.min(3, Math.floor(Math.max(a, b * 0.95) * 4));
       }
       function sanctuaryField(nx, nz) {
-        const key = `s${nx}x${nz}`;
+        if (ARR.gapFn) ARR_GAP = ARR.gapFn(); // an alcove that follows the decor (the door of the tent)
+        const key = `s${nx}x${nz}w${state.canvasWidth}`;
         const T = new Float32Array(nx * nz);
-        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : 0.06); // gentle terraces (or level shelves), so the gold stays inside the vault
+        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : (ARR.k2D || 0.06)); // gentle terraces (or level shelves), so the gold stays inside the vault
         let sum = 0;
         for (let r = 0; r < nz; r++) {
           for (let i = 0; i < nx; i++) {
@@ -5792,7 +5889,23 @@
           x += w * (0.84 + rnd() * 0.12);
         }
         if (FURN_LOG) for (const o of placed) FURN_LOG.push({ x: o.x, y: base + o.dy, w: o.w, it: o.it });
-        for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
+        for (const o of placed) {
+          useMetal(o.metal);
+          drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => {
+            const sh = t.createRadialGradient(px, py - rowH * 0.04, 0, px, py - rowH * 0.04, o.w * 0.55); // a contact shadow that detaches it from the gold
+            sh.addColorStop(0, 'rgba(25, 10, 0, 0.45)'); sh.addColorStop(1, 'rgba(25, 10, 0, 0)');
+            t.save(); t.translate(px, py - rowH * 0.04); t.scale(1, 0.32); t.translate(-px, -(py - rowH * 0.04));
+            t.fillStyle = sh; t.fillRect(px - o.w * 0.6, py - rowH * 0.04 - o.w * 0.6, o.w * 1.2, o.w * 1.2);
+            t.restore();
+            o.it.draw(t, px, py, o.w, pRand(o.seed));
+            if (/gold|nugget|bracelet|bead|gem|jewel|ingot|coin|crown|electrum/i.test(o.it.name || '')) { // a point of light on the precious ones
+              const gx = px - o.w * 0.16, gy = py - o.w * 0.5, q = Math.max(1.6, o.w * 0.07);
+              t.save(); t.globalCompositeOperation = 'lighter'; t.fillStyle = 'rgba(255, 250, 225, 0.85)';
+              t.beginPath(); t.moveTo(gx, gy - q); t.lineTo(gx + q * 0.2, gy - q * 0.2); t.lineTo(gx + q, gy); t.lineTo(gx + q * 0.2, gy + q * 0.2); t.lineTo(gx, gy + q); t.lineTo(gx - q * 0.2, gy + q * 0.2); t.lineTo(gx - q, gy); t.lineTo(gx - q * 0.2, gy - q * 0.2); t.closePath(); t.fill();
+              t.restore();
+            }
+          });
+        }
         ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
         useMetal('gold');
       }
@@ -5811,6 +5924,8 @@
             const gx = x + (k - (n - 1) / 2) * s * 0.92 + (rnd() - 0.5) * s * 0.1;
             const gy = y - s * 0.4 - row * s * 0.5;
             drawItem(c, 'gem', gx, gy, s * 1.35, (rnd() - 0.5) * 0.5, 0.85, 'gold', false, sampleGemValue(rnd));
+            c.fillStyle = 'rgba(255, 255, 255, 0.9)'; // small gems are drawn without facets: give each its own point of light
+            c.beginPath(); c.arc(gx - s * 0.18, gy - s * 0.22, Math.max(0.7, s * 0.11), 0, TAU); c.fill();
           }
         }
         sparkles(c, x, y - s * rows * 0.3, w * 0.45, s * rows * 0.35, rnd, 3 + Math.floor(rnd() * 3), s * 0.5);
@@ -6192,170 +6307,6 @@
         }
         c.restore();
         artCrownOld(c, w * 0.66, tilt);
-      }
-
-      // =====================================================================
-      // 🏺 The giant dragon jar at the foot of the cascade: it fills with gold as the treasury fills
-      // 2D: standing in its alcove on a zitan stand · 3D: lying across the front of the hall, pouring out its gold
-      // =====================================================================
-      function sarcoLevel() {
-        const done = !state.impossible && state.landedCoins >= state.totalCoinsNeeded && state.flows.length === 0 && !state.heist;
-        const want = done ? 1 : Math.max(0, Math.min(1, state.landedMoneyTotal / Math.max(1, state.targetAmount)));
-        if (state.renderZoom === 1) state.sarcoP = (state.sarcoP || 0) + (want - (state.sarcoP || 0)) * 0.04;
-        return state.sarcoP || 0;
-      }
-      function cSmooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-      function centreMetal() { return typeof dominantMetal === 'function' ? dominantMetal() : 'gold'; }
-      // the jar drawn once per small step of filling, into its own canvas (origin at the middle of its belly)
-      function jarSprite(u, p, lying) {
-        const q = Math.round(p * 40) / 40;
-        const dpr = state.dpr || 1;
-        const metal = centreMetal();
-        const key = [Math.round(u), dpr, lying ? 1 : 0, metal].join('|');
-        if (!state.jarCache) state.jarCache = {};
-        const hit = state.jarCache[lying ? 'l' : 's'];
-        if (hit && hit.key === key) return hit;
-        const W = u * 2.2, H = u * 3.2, ox = W / 2, oy = H * 0.52;
-        const cv = document.createElement('canvas');
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        const c = cv.getContext('2d');
-        c.scale(dpr, dpr); c.translate(ox, oy);
-        const saved = [JAR_FILL, JAR_NOLID, JAR_NOSTAND, ART_STYLE];
-        JAR_FILL = 0; // closed: the jar is unveiled, not filled JAR_NOLID = lying; JAR_NOSTAND = lying; ART_STYLE = metal;
-        const w = u / (BIG_SCALE * 0.47);
-        const savedZoom = state.renderZoom; state.renderZoom = 1;
-        try { pGuan(c, w, 1); } finally { [JAR_FILL, JAR_NOLID, JAR_NOSTAND, ART_STYLE] = saved; state.renderZoom = savedZoom; }
-        const out = { key, cv, W, H, ox, oy };
-        state.jarCache[lying ? 'l' : 's'] = out;
-        return out;
-      }
-      function jarGlow(x, y, r, p) {
-        const g = cSmooth(0.6, 1, p);
-        if (g < 0.01) return;
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const hg = ctx.createRadialGradient(x, y, 0, x, y, r);
-        hg.addColorStop(0, `rgba(255, 215, 120, ${0.22 * g})`); hg.addColorStop(1, 'rgba(255, 200, 100, 0)');
-        ctx.fillStyle = hg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        if (p > 0.97) {
-          const t = performance.now() / 1000;
-          for (let k = 0; k < 7; k++) {
-            const a = Math.max(0, Math.sin(t * 2.1 + k * 1.7));
-            if (a < 0.6) continue;
-            const sx = x + Math.sin(k * 2.3) * r * 0.45, sy = y + Math.cos(k * 1.9) * r * 0.4, s = r * 0.05 * a;
-            ctx.strokeStyle = `rgba(255, 252, 220, ${a})`; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(sx - s, sy); ctx.lineTo(sx + s, sy); ctx.moveTo(sx, sy - s); ctx.lineTo(sx, sy + s); ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
-      // 2D: the jar stands in front of the treasure, which runs on behind it
-      function drawCenterpieceFront(geom) {
-        if (!state.arranged || geom.nz !== undefined) return;
-        const Wc = state.canvasWidth;
-        const p = sarcoLevel();
-        const alc = Wc * ARR_GAP * 2;
-        const u = Math.min(alc * 0.88 / 1.64, geom.maxPoolPx * 1.15 / 2.45);
-        const base = geom.floorY;
-        const oy = base - 1.08 * u, x = Wc / 2;
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.beginPath(); ctx.ellipse(x, base, u * 0.75, u * 0.06, 0, 0, TAU); ctx.fill();
-        ctx.restore();
-        const S = jarSprite(u, p, false);
-        ctx.drawImage(S.cv, x - S.ox, oy - S.oy, S.W, S.H);
-        jarMounts(x, oy, u);
-        jarCloth(x, oy, u, base, p);
-        jarGlow(x, oy - u * 0.2, u * 1.4, p);
-        const top = oy - u * 1.02;
-        state.sarcoPos = { x, top, H: u * 2 };
-        state.sarcoBox = { x0: x - u * 0.8, x1: x + u * 0.8, y0: top, y1: base };
-      }
-
-      // gilt-bronze fittings that make the jar an imperial piece: lion-mask ring handles, a gilt finial, gilt bands
-      function jarMounts(x, oy, u) {
-        const P = COIN_STYLES[centreMetal()] || COIN_STYLES.gold;
-        ctx.save();
-        ctx.translate(x, oy);
-        for (const sd of [-1, 1]) { // lion masks holding rings, on the shoulder
-          const mx = sd * 0.6 * u, my = -0.36 * u, r = 0.1 * u;
-          ctx.fillStyle = pGrad(ctx, mx - r, my - r, mx + r, my + r, P);
-          ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); ctx.fill();
-          ctx.strokeStyle = P.edge; ctx.lineWidth = Math.max(0.8, u * 0.01); ctx.stroke();
-          for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU; ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * r * 0.75, my + Math.sin(a) * r * 0.75); ctx.lineTo(mx + Math.cos(a) * r, my + Math.sin(a) * r); ctx.stroke(); } // the mane
-          ctx.fillStyle = P.edge; // stern eyes and brow
-          ctx.beginPath(); ctx.ellipse(mx - r * 0.3, my - r * 0.15, r * 0.14, r * 0.08, 0.3, 0, TAU); ctx.ellipse(mx + r * 0.3, my - r * 0.15, r * 0.14, r * 0.08, -0.3, 0, TAU); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(mx - r * 0.5, my - r * 0.4); ctx.lineTo(mx, my - r * 0.22); ctx.lineTo(mx + r * 0.5, my - r * 0.4); ctx.lineWidth = Math.max(0.8, r * 0.1); ctx.stroke();
-          ctx.strokeStyle = pGrad(ctx, mx - r, my, mx + r, my + r * 2, P); ctx.lineWidth = Math.max(1.5, r * 0.22); // the ring
-          ctx.beginPath(); ctx.arc(mx, my + r * 1.1, r * 0.75, 0, TAU); ctx.stroke();
-        }
-        ctx.fillStyle = pGrad(ctx, -0.3 * u, -0.69 * u, 0.3 * u, -0.64 * u, P); // gilt band at the mouth and the foot
-        ctx.fillRect(-0.29 * u, -0.69 * u, 0.58 * u, 0.045 * u);
-        ctx.fillRect(-0.39 * u, 0.8 * u, 0.78 * u, 0.04 * u);
-        const fx = 0, fy = -0.98 * u; // a big gilt finial: a lotus bud with a pearl of carnelian
-        ctx.fillStyle = pGrad(ctx, fx - 0.08 * u, fy - 0.14 * u, fx + 0.08 * u, fy + 0.04 * u, P);
-        ctx.beginPath(); ctx.moveTo(fx, fy - 0.14 * u); ctx.quadraticCurveTo(fx + 0.1 * u, fy - 0.02 * u, fx + 0.05 * u, fy + 0.04 * u); ctx.lineTo(fx - 0.05 * u, fy + 0.04 * u); ctx.quadraticCurveTo(fx - 0.1 * u, fy - 0.02 * u, fx, fy - 0.14 * u); ctx.fill();
-        ctx.strokeStyle = P.edge; ctx.lineWidth = Math.max(0.6, u * 0.008); ctx.stroke();
-        ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(fx, fy - 0.15 * u, 0.025 * u, 0, TAU); ctx.fill();
-        ctx.restore();
-      }
-      // a veil of imperial-yellow silk that slips down as the treasury fills, and lies in folds at the foot at the end
-      function jarCloth(x, oy, u, base, p) {
-        if (p > 0.985) return; // fully unveiled
-        const top = oy - u * 1.12, bottom = base;
-        const yEdge = top + (bottom - top) * cSmooth(0, 1, p) * 0.995; // the upper edge of the silk slides down
-        const jarHw = (y) => { const v = (y - oy) / u; // the jar's own outline, from the lid to the stand
-          if (v < -0.66) return 0.38; if (v < -0.1) return 0.33 + (v + 0.66) / 0.56 * 0.4; if (v < 0.72) return 0.73 - (v + 0.1) / 0.82 * 0.3; if (v < 0.86) return 0.42; return 0.5; };
-        const hw = (y) => u * (jarHw(y) * 1.06 + 0.04);
-        ctx.save();
-        const P = new Path2D();
-        const N = 24;
-        P.moveTo(x - hw(yEdge), yEdge);
-        for (let k = 0; k <= N; k++) { const xx = x - hw(yEdge) + (2 * hw(yEdge) * k) / N; P.lineTo(xx, yEdge + Math.sin(k * 1.3) * u * 0.025 - (k % 2 ? u * 0.012 : 0)); } // a soft, gathered edge
-        for (let y = yEdge; y <= bottom; y += (bottom - yEdge) / 10 || 1) P.lineTo(x + hw(y), y);
-        P.lineTo(x + hw(bottom) + u * 0.12, bottom);
-        P.lineTo(x - hw(bottom) - u * 0.12, bottom);
-        for (let y = bottom; y >= yEdge; y -= (bottom - yEdge) / 10 || 1) P.lineTo(x - hw(y), y);
-        P.closePath();
-        if (bottom - yEdge > 2) {
-          const g = ctx.createLinearGradient(x - u, 0, x + u, 0);
-          g.addColorStop(0, '#9a6a05'); g.addColorStop(0.3, '#f5c518'); g.addColorStop(0.55, '#ffe680'); g.addColorStop(0.8, '#e0a810'); g.addColorStop(1, '#7a5004');
-          ctx.fillStyle = g; ctx.fill(P);
-          ctx.save(); ctx.clip(P);
-          ctx.strokeStyle = 'rgba(120, 70, 0, 0.35)'; ctx.lineWidth = Math.max(1, u * 0.012); // the folds
-          for (let k = -4; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(x + k * u * 0.13, yEdge); ctx.quadraticCurveTo(x + k * u * 0.16, (yEdge + bottom) / 2, x + k * u * 0.2, bottom); ctx.stroke(); }
-          const rnd = pRand(64);
-          for (let k = 0; k < 14; k++) { // woven roundels of dragons in red, and clouds in blue
-            const rx = x + (rnd() * 2 - 1) * u * 0.8, ry = yEdge + rnd() * (bottom - yEdge);
-            ctx.strokeStyle = k % 3 ? 'rgba(185, 28, 28, 0.7)' : 'rgba(30, 64, 175, 0.6)'; ctx.lineWidth = Math.max(1, u * 0.014);
-            ctx.beginPath(); ctx.arc(rx, ry, u * 0.06, 0, TAU); ctx.stroke();
-            ctx.beginPath(); ctx.arc(rx, ry, u * 0.03, 0, Math.PI * 1.5); ctx.stroke();
-          }
-          ctx.restore();
-          ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = Math.max(1.5, u * 0.025); // a red silk cord along the edge, with tassels
-          ctx.beginPath(); ctx.moveTo(x - hw(yEdge), yEdge); ctx.quadraticCurveTo(x, yEdge + u * 0.06, x + hw(yEdge), yEdge); ctx.stroke();
-          for (const sd of [-1, 1]) {
-            const tx = x + sd * hw(yEdge), ty = yEdge;
-            ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.arc(tx, ty, u * 0.03, 0, TAU); ctx.fill();
-            ctx.strokeStyle = '#d4a10a'; ctx.lineWidth = Math.max(0.6, u * 0.008);
-            for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(tx, ty + u * 0.02); ctx.lineTo(tx + sd * u * 0.02 + k * u * 0.01, ty + u * 0.16); ctx.stroke(); }
-          }
-        }
-        ctx.restore();
-      }
-      function sarcoTooltip(clientX, clientY) {
-        const b = state.sarcoBox;
-        if (!state.arranged || !b) return false;
-        const rect = canvas.getBoundingClientRect();
-        const x = clientX - rect.left, y = clientY - rect.top;
-        if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
-        const p = state.sarcoP || 0;
-        const tail = p >= 0.97 ? 'unveiled: the treasury is complete' : `its silk veil slips down as the treasury fills (${Math.round(p * 100)}%)`;
-        stackTooltip.innerHTML = `<strong>The great dragon jar</strong><br>Blue-and-white porcelain of the Ming imperial kilns — ${tail}`;
-        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
-        stackTooltip.style.top = `${Math.max(55, y)}px`;
-        stackTooltip.style.display = 'block';
-        return true;
       }
 
       // whatever lands in the tidy treasury cracks open and turns into one of the arranged goods
@@ -7753,9 +7704,6 @@
       function drawPileRow(r, geom) {
         if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         if (r === 0) heapReset();
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         const E = state.edges;
         if (!E || E.rowMax[r] < 0.0008) return;
         const nx = state.hmNX;
@@ -7785,9 +7733,6 @@
         top.closePath();
         ctx.fillStyle = fillStyle;
         ctx.fill(top);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
         heapNote(top, fillStyle);
         if (typeof noteHit === 'function') noteHit(top, fillStyle);
 
@@ -7823,7 +7768,7 @@
           if (dark[l]) { ctx.fillStyle = `rgba(10, 4, 0, ${a * 0.4})`; ctx.fill(dark[l]); }
         }
         // brume : le fond est un peu plus sombre
-        ctx.fillStyle = `rgba(${th.depth}, ${0.34 * (1 - zm)})`;
+        ctx.fillStyle = `rgba(${th.depth}, ${(state.arranged ? 0.1 : 0.34) * (1 - zm)})`; // TIDY_DEPTH_SOFT
         ctx.fill(top);
 
         // 2. face avant : seulement pour la rangée de devant (la coupe vue à travers la vitre).
@@ -7847,9 +7792,6 @@
         front.closePath();
         ctx.fillStyle = T ? T.fine : '#8f6510'; // la coupe : la masse au grain fin
         ctx.fill(front);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         heapNote(front, T && T.fine);
         if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         {
@@ -7875,8 +7817,8 @@
           }
           const depth = ctx.createLinearGradient(0, minY, 0, baseY);
           depth.addColorStop(0, `rgba(${th.depth}, 0.05)`);
-          depth.addColorStop(0.45, `rgba(${th.depth}, 0.3)`);
-          depth.addColorStop(1, `rgba(${th.depth}, 0.68)`);
+          depth.addColorStop(0.45, `rgba(${th.depth}, ${state.arranged ? 0.06 : 0.3})`); // TIDY_DEPTH_SOFT
+          depth.addColorStop(1, `rgba(${th.depth}, ${state.arranged ? 0.18 : 0.68})`);
           ctx.fillStyle = depth;
           ctx.fillRect(0, minY, W, baseY - minY);
           ctx.restore();

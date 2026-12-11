@@ -4838,12 +4838,12 @@
       }
       function phBackBed(c, size, top, rowH, rnd) { // gold all the way to the back, in shadow
         useMetal(dominantMetal());
-        c.fillStyle = lgrad(c, 0, top, 0, top + rowH, [M[4], M[3], M[2]]);
+        c.fillStyle = lgrad(c, 0, top, 0, top + rowH, [M[3], M[2], M[2]]);
         c.fillRect(0, top, size, rowH);
         const n = Math.round(size / (rowH * 0.06));
         for (let k = 0; k < n; k++) {
           const x = rnd() * size, y = top + rnd() * rowH, r = rowH * (0.04 + rnd() * 0.03), d = (y - top) / rowH;
-          c.globalAlpha = 0.35 + d * 0.45;
+          c.globalAlpha = 0.55 + d * 0.45;
           useMetal(pickRandomCoinStyle());
           drawWrapped(size, x, y, r * 2, (px, py) => goldRing(c, px, py, r, rnd));
         }
@@ -4929,7 +4929,7 @@
 
       // target shape: zero-mean steps, expressed in « dune » units so the engine's DUNE_AMP gives the right height
       function stepField(nx, nz) {
-        const key = `${nx}x${nz}`;
+        const key = `${nx}x${nz}w${state.canvasWidth}`;
         if (state.stepKey === (ARR.layout === 'sanctuary' ? 's' : '') + key && state.stepF) return state.stepF;
         const F = new Float32Array(nx * nz);
         let sum = 0;
@@ -4952,10 +4952,10 @@
         return F;
       }
       // the sanctuary: an empty alcove in the middle (for the sarcophagus), terraces climbing toward the walls
-      const ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
+      let ARR_GAP = ARR.gap || 0.06; // half-width of the alcove, as a share of the vault's width
       function sanctTier(u) {
         const d = Math.abs(u - 0.5);
-        if (d < ARR_GAP) return 0; // behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
+        if (d < ARR_GAP) return ARR.hole2D ? -1 : 0; // an opening (hole2D), or behind the centrepiece: the lowest shelf, so the treasure seems to run on behind it
         return Math.min(3, Math.floor(((d - ARR_GAP) / (0.5 - ARR_GAP)) * 4));
       }
       // in 3D the king lies across the front of the tomb: a clearing there, terraces rising toward the walls and the back
@@ -4967,9 +4967,10 @@
         return Math.min(3, Math.floor(Math.max(a, b * 0.95) * 4));
       }
       function sanctuaryField(nx, nz) {
-        const key = `s${nx}x${nz}`;
+        if (ARR.gapFn) ARR_GAP = ARR.gapFn(); // an alcove that follows the decor (the door of the tent)
+        const key = `s${nx}x${nz}w${state.canvasWidth}`;
         const T = new Float32Array(nx * nz);
-        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : 0.06); // gentle terraces (or level shelves), so the gold stays inside the vault
+        const k = nz > 1 ? 0.08 : (ARR.flat2D ? 0 : (ARR.k2D || 0.06)); // gentle terraces (or level shelves), so the gold stays inside the vault
         let sum = 0;
         for (let r = 0; r < nz; r++) {
           for (let i = 0; i < nx; i++) {
@@ -5453,7 +5454,23 @@
           x += w * (0.84 + rnd() * 0.12);
         }
         if (FURN_LOG) for (const o of placed) FURN_LOG.push({ x: o.x, y: base + o.dy, w: o.w, it: o.it });
-        for (const o of placed) { useMetal(o.metal); drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => o.it.draw(t, px, py, o.w, pRand(o.seed))); }
+        for (const o of placed) {
+          useMetal(o.metal);
+          drawWrapped(size, o.x, base + o.dy, o.w * 1.3 + rowH * 2, (px, py) => {
+            const sh = t.createRadialGradient(px, py - rowH * 0.04, 0, px, py - rowH * 0.04, o.w * 0.55); // a contact shadow that detaches it from the gold
+            sh.addColorStop(0, 'rgba(25, 10, 0, 0.45)'); sh.addColorStop(1, 'rgba(25, 10, 0, 0)');
+            t.save(); t.translate(px, py - rowH * 0.04); t.scale(1, 0.32); t.translate(-px, -(py - rowH * 0.04));
+            t.fillStyle = sh; t.fillRect(px - o.w * 0.6, py - rowH * 0.04 - o.w * 0.6, o.w * 1.2, o.w * 1.2);
+            t.restore();
+            o.it.draw(t, px, py, o.w, pRand(o.seed));
+            if (/gold|nugget|bracelet|bead|gem|jewel|ingot|coin|crown|electrum/i.test(o.it.name || '')) { // a point of light on the precious ones
+              const gx = px - o.w * 0.16, gy = py - o.w * 0.5, q = Math.max(1.6, o.w * 0.07);
+              t.save(); t.globalCompositeOperation = 'lighter'; t.fillStyle = 'rgba(255, 250, 225, 0.85)';
+              t.beginPath(); t.moveTo(gx, gy - q); t.lineTo(gx + q * 0.2, gy - q * 0.2); t.lineTo(gx + q, gy); t.lineTo(gx + q * 0.2, gy + q * 0.2); t.lineTo(gx, gy + q); t.lineTo(gx - q * 0.2, gy + q * 0.2); t.lineTo(gx - q, gy); t.lineTo(gx - q * 0.2, gy - q * 0.2); t.closePath(); t.fill();
+              t.restore();
+            }
+          });
+        }
         ARR.frontBed(t, size, top, rowH, rnd);  // the goods sit half-buried in gold
         useMetal('gold');
       }
@@ -5472,6 +5489,8 @@
             const gx = x + (k - (n - 1) / 2) * s * 0.92 + (rnd() - 0.5) * s * 0.1;
             const gy = y - s * 0.4 - row * s * 0.5;
             drawItem(c, 'gem', gx, gy, s * 1.35, (rnd() - 0.5) * 0.5, 0.85, 'gold', false, sampleGemValue(rnd));
+            c.fillStyle = 'rgba(255, 255, 255, 0.9)'; // small gems are drawn without facets: give each its own point of light
+            c.beginPath(); c.arc(gx - s * 0.18, gy - s * 0.22, Math.max(0.7, s * 0.11), 0, TAU); c.fill();
           }
         }
         sparkles(c, x, y - s * rows * 0.3, w * 0.45, s * rows * 0.35, rnd, 3 + Math.floor(rnd() * 3), s * 0.5);
@@ -6298,6 +6317,83 @@
         stackTooltip.style.top = `${Math.max(55, y)}px`;
         stackTooltip.style.display = 'block';
         return true;
+      }
+
+      // ===== $10M gem: the lapis heart scarab, carved in relief and set in gold, pushing a carnelian sun =====
+      // (a domed lapis body in two wing cases, a gold-edged thorax and a serrated head, gold legs,
+      //  a beaded gold frame; strong highlights and shadows so it reads in relief)
+      function pGemScarab(c, R, g, gw) {
+        const [L, Mi, D] = g.c;
+        const fine = gw >= 18;
+        c.save();
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        // the gold frame: a bevelled oval with a beaded rim
+        c.fillStyle = 'rgba(0, 0, 0, 0.35)'; // its shadow
+        c.beginPath(); c.ellipse(R * 0.05, R * 0.08, R * 0.86, R * 1.02, 0, 0, TAU); c.fill();
+        c.fillStyle = metalGrad(c, -R, -R, R, R);
+        c.beginPath(); c.ellipse(0, 0, R * 0.86, R * 1.02, 0, 0, TAU); c.fill();
+        const bev = c.createLinearGradient(-R, -R, R, R);
+        bev.addColorStop(0, 'rgba(255, 250, 220, 0.55)'); bev.addColorStop(0.5, 'rgba(255, 255, 255, 0)'); bev.addColorStop(1, 'rgba(60, 30, 0, 0.45)');
+        c.fillStyle = bev; c.fill();
+        c.strokeStyle = '#5c3a03'; c.lineWidth = Math.max(0.6, R * 0.03); c.stroke();
+        c.fillStyle = '#4a2c02'; // the recess where the scarab sits
+        c.beginPath(); c.ellipse(0, R * 0.02, R * 0.74, R * 0.9, 0, 0, TAU); c.fill();
+        if (fine) { // granulation along the rim
+          for (let k = 0; k < 36; k++) {
+            const a = (k / 36) * TAU, x = Math.cos(a) * R * 0.8, y = Math.sin(a) * R * 0.96;
+            c.fillStyle = '#fff1b0'; c.beginPath(); c.arc(x - R * 0.006, y - R * 0.006, R * 0.026, 0, TAU); c.fill();
+            c.fillStyle = '#a87a0e'; c.beginPath(); c.arc(x + R * 0.01, y + R * 0.01, R * 0.018, 0, TAU); c.fill();
+          }
+        }
+        // the carnelian sun disc held up by the forelegs
+        const sy = -R * 0.82, sr = R * 0.15;
+        const sun = c.createRadialGradient(-sr * 0.35, sy - sr * 0.35, sr * 0.1, 0, sy, sr);
+        sun.addColorStop(0, '#ffb08a'); sun.addColorStop(0.5, '#c2401e'); sun.addColorStop(1, '#5e1406');
+        c.fillStyle = sun; c.beginPath(); c.arc(0, sy, sr, 0, TAU); c.fill();
+        c.strokeStyle = '#e8b923'; c.lineWidth = Math.max(0.6, R * 0.03); c.stroke();
+        // six gold legs, jointed
+        const legs = [[-0.3, -0.42, -0.5, -0.62, -0.22, -0.78], [-0.42, 0.0, -0.66, -0.06, -0.72, 0.12], [-0.36, 0.42, -0.58, 0.58, -0.52, 0.8]];
+        for (const sd of [-1, 1]) for (const [x0, y0, x1, y1, x2, y2] of legs) {
+          c.strokeStyle = '#6b4705'; c.lineWidth = Math.max(1.2, R * 0.075);
+          c.beginPath(); c.moveTo(-sd * x0 * R, y0 * R); c.lineTo(-sd * x1 * R, y1 * R); c.lineTo(-sd * x2 * R, y2 * R); c.stroke();
+          c.strokeStyle = metalGrad(c, -R, -R, R, R); c.lineWidth = Math.max(0.8, R * 0.05);
+          c.beginPath(); c.moveTo(-sd * x0 * R, y0 * R); c.lineTo(-sd * x1 * R, y1 * R); c.lineTo(-sd * x2 * R, y2 * R); c.stroke();
+        }
+        // the body: two domed wing cases of lapis, each lit from the upper left
+        const lapis = (cx, cy, rx, ry) => { const gg = c.createRadialGradient(cx - rx * 0.45, cy - ry * 0.45, rx * 0.05, cx, cy, Math.max(rx, ry) * 1.15); gg.addColorStop(0, L); gg.addColorStop(0.35, Mi); gg.addColorStop(1, D); return gg; };
+        c.fillStyle = 'rgba(0, 0, 0, 0.45)'; // the body's own shadow in the recess
+        c.beginPath(); c.ellipse(R * 0.04, R * 0.2, R * 0.55, R * 0.66, 0, 0, TAU); c.fill();
+        for (const sd of [-1, 1]) {
+          const W = new Path2D();
+          W.moveTo(0, -R * 0.12);
+          W.bezierCurveTo(sd * R * 0.42, -R * 0.14, sd * R * 0.6, R * 0.12, sd * R * 0.5, R * 0.48);
+          W.bezierCurveTo(sd * R * 0.4, R * 0.74, sd * R * 0.14, R * 0.82, 0, R * 0.8);
+          W.closePath();
+          c.fillStyle = lapis(sd * R * 0.26, R * 0.3, R * 0.3, R * 0.5); c.fill(W);
+          if (gw >= 12) { c.save(); c.clip(W); c.translate(sd * R * 0.26, R * 0.3); stoneTexture(c, g, R * 0.3, R * 0.5, pRand(99 + sd), gw); c.restore(); }
+          c.save(); c.clip(W); // a rim of shadow along the outer edge, a crescent of light on the dome
+          c.strokeStyle = 'rgba(0, 0, 20, 0.5)'; c.lineWidth = R * 0.08; c.stroke(W);
+          c.fillStyle = 'rgba(220, 235, 255, 0.45)';
+          c.beginPath(); c.ellipse(sd * R * 0.2, R * 0.12, R * 0.07, R * 0.22, sd * 0.25, 0, TAU); c.fill();
+          c.restore();
+          c.strokeStyle = '#f5c242'; c.lineWidth = Math.max(0.8, R * 0.035); c.stroke(W); // gold cloisons
+        }
+        // the thorax, domed, framed in gold, and the head with its serrated gold clypeus
+        const Th = new Path2D(); Th.ellipse(0, -R * 0.3, R * 0.38, R * 0.2, 0, 0, TAU);
+        c.fillStyle = lapis(0, -R * 0.3, R * 0.38, R * 0.2); c.fill(Th);
+        c.save(); c.clip(Th); c.fillStyle = 'rgba(220, 235, 255, 0.5)'; c.beginPath(); c.ellipse(-R * 0.12, -R * 0.37, R * 0.15, R * 0.05, -0.2, 0, TAU); c.fill(); c.restore();
+        c.strokeStyle = '#f5c242'; c.lineWidth = Math.max(0.8, R * 0.035); c.stroke(Th);
+        const Hd = new Path2D();
+        Hd.moveTo(-R * 0.22, -R * 0.46);
+        for (let k = 0; k <= 6; k++) { const x = -R * 0.22 + (k * R * 0.44) / 6; Hd.lineTo(x, -R * (k % 2 ? 0.68 : 0.62)); } // the serrated edge
+        Hd.lineTo(R * 0.22, -R * 0.46); Hd.closePath();
+        c.fillStyle = lapis(0, -R * 0.55, R * 0.22, R * 0.1); c.fill(Hd);
+        c.strokeStyle = '#f5c242'; c.lineWidth = Math.max(0.7, R * 0.03); c.stroke(Hd);
+        // the gold seam between the wing cases and a last spark of light
+        c.strokeStyle = metalGrad(c, 0, -R * 0.1, R * 0.05, R * 0.8); c.lineWidth = Math.max(1, R * 0.045);
+        c.beginPath(); c.moveTo(0, -R * 0.1); c.lineTo(0, R * 0.8); c.stroke();
+        if (gw >= 20) { gemGlint(c, -R * 0.22, R * 0.05, gw * 0.1); gemGlint(c, -R * 0.12, -R * 0.36, gw * 0.06); }
+        c.restore();
       }
 
       function drawItemArt0(c, kind, w, tilt, styleKey, value) {
@@ -7688,9 +7784,6 @@
         if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         if (r === 0) heapReset();
         if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
-        if (r === 0 && typeof noteHit === 'function') state.hitPaths = [];
         const E = state.edges;
         if (!E || E.rowMax[r] < 0.0008) return;
         const nx = state.hmNX;
@@ -7720,9 +7813,6 @@
         top.closePath();
         ctx.fillStyle = fillStyle;
         ctx.fill(top);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
-        if (typeof noteHit === 'function') noteHit(top, fillStyle);
         if (typeof noteHit === 'function') noteHit(top, fillStyle);
         heapNote(top, fillStyle);
         if (typeof noteHit === 'function') noteHit(top, fillStyle);
@@ -7759,7 +7849,7 @@
           if (dark[l]) { ctx.fillStyle = `rgba(10, 4, 0, ${a * 0.4})`; ctx.fill(dark[l]); }
         }
         // brume : le fond est un peu plus sombre
-        ctx.fillStyle = `rgba(${th.depth}, ${0.34 * (1 - zm)})`;
+        ctx.fillStyle = `rgba(${th.depth}, ${(state.arranged ? 0.1 : 0.34) * (1 - zm)})`; // TIDY_DEPTH_SOFT
         ctx.fill(top);
 
         // 2. face avant : seulement pour la rangée de devant (la coupe vue à travers la vitre).
@@ -7783,9 +7873,6 @@
         front.closePath();
         ctx.fillStyle = T ? T.fine : '#8f6510'; // la coupe : la masse au grain fin
         ctx.fill(front);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
-        if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         if (typeof noteHit === 'function') noteHit(front, T && T.fine);
         heapNote(front, T && T.fine);
         if (typeof noteHit === 'function') noteHit(front, T && T.fine);
@@ -7812,8 +7899,8 @@
           }
           const depth = ctx.createLinearGradient(0, minY, 0, baseY);
           depth.addColorStop(0, `rgba(${th.depth}, 0.05)`);
-          depth.addColorStop(0.45, `rgba(${th.depth}, 0.3)`);
-          depth.addColorStop(1, `rgba(${th.depth}, 0.68)`);
+          depth.addColorStop(0.45, `rgba(${th.depth}, ${state.arranged ? 0.06 : 0.3})`); // TIDY_DEPTH_SOFT
+          depth.addColorStop(1, `rgba(${th.depth}, ${state.arranged ? 0.18 : 0.68})`);
           ctx.fillStyle = depth;
           ctx.fillRect(0, minY, W, baseY - minY);
           ctx.restore();
