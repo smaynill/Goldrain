@@ -2633,6 +2633,220 @@
           for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU; circle(c, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, Math.max(0.35, r * 0.12)); c.fill(); }
         }
       }
+      // ===== MALI_ROYAL: the $10M pieces drawn in relief =====
+      // The crown and sceptre of Mansa Musa (after the Catalan Atlas, 1375): a gold circlet seen from slightly
+      // above, so it reads as a ring with a front and a back; fleurons with volume, set cabochons, beaded rims,
+      // a red velvet cap inside; a round sceptre with knops and a fleur-de-lis; and his great nugget.
+      function royalGold(c, x0, x1) { // a cylinder of polished gold, lit from the upper left
+        const g = c.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, '#4a2c02'); g.addColorStop(0.12, '#a8740c'); g.addColorStop(0.3, '#fff3b0');
+        g.addColorStop(0.42, '#f2c230'); g.addColorStop(0.7, '#b8820f'); g.addColorStop(0.9, '#6b4705'); g.addColorStop(1, '#3a2202');
+        return g;
+      }
+      function royalBall(c, x, y, r, cols) { // a small sphere: gold bead, pearl, knop
+        const [L, M, D] = cols || ['#fffbe0', '#f2c230', '#6b4705'];
+        const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+        g.addColorStop(0, L); g.addColorStop(0.45, M); g.addColorStop(1, D);
+        c.fillStyle = g; circle(c, x, y, r); c.fill();
+      }
+      function royalCabochon(c, x, y, rx, ry, col, fine) { // a domed stone in a gold bezel
+        c.fillStyle = 'rgba(40, 20, 0, 0.45)'; c.beginPath(); c.ellipse(x + rx * 0.12, y + ry * 0.18, rx * 1.28, ry * 1.28, 0, 0, TAU); c.fill();
+        const bz = c.createLinearGradient(x - rx, y - ry, x + rx, y + ry);
+        bz.addColorStop(0, '#fff3b0'); bz.addColorStop(0.5, '#d99f1c'); bz.addColorStop(1, '#5c3a03');
+        c.fillStyle = bz; c.beginPath(); c.ellipse(x, y, rx * 1.25, ry * 1.25, 0, 0, TAU); c.fill();
+        const sg = c.createRadialGradient(x - rx * 0.35, y - ry * 0.4, rx * 0.05, x, y, Math.max(rx, ry));
+        sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.18, col[0]); sg.addColorStop(0.6, col[1]); sg.addColorStop(1, col[2]);
+        c.fillStyle = sg; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255, 255, 255, 0.35)'; c.beginPath(); c.ellipse(x + rx * 0.25, y + ry * 0.45, rx * 0.45, ry * 0.18, 0, 0, TAU); c.fill(); // light through the stone
+        if (fine) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x - rx * 0.35, y - ry * 0.4, rx * 0.18, ry * 0.12, -0.5, 0, TAU); c.fill(); }
+      }
+      function royalFleur(c, x, base, h, wdt, dark, fine) { // a fleuron in relief: a tall middle petal and two curling side petals
+        const lw = Math.max(0.5, wdt * 0.05);
+        const petal = (pts) => { const P = new Path2D(); P.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k += 3) P.bezierCurveTo(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], pts[k + 2][0], pts[k + 2][1]); P.closePath(); return P; };
+        const side = (d) => petal([[x + d * wdt * 0.08, base - h * 0.28], [x + d * wdt * 0.5, base - h * 0.32], [x + d * wdt * 0.7, base - h * 0.72], [x + d * wdt * 0.42, base - h * 0.78],
+          [x + d * wdt * 0.3, base - h * 0.62], [x + d * wdt * 0.36, base - h * 0.48], [x + d * wdt * 0.1, base - h * 0.4]]);
+        const mid = petal([[x - wdt * 0.16, base - h * 0.3], [x - wdt * 0.28, base - h * 0.62], [x - wdt * 0.08, base - h * 0.9], [x, base - h],
+          [x + wdt * 0.08, base - h * 0.9], [x + wdt * 0.28, base - h * 0.62], [x + wdt * 0.16, base - h * 0.3]]);
+        const shade = (P, x0, x1) => {
+          c.fillStyle = royalGold(c, x0, x1); c.fill(P);
+          if (dark) { c.fillStyle = 'rgba(40, 20, 0, 0.45)'; c.fill(P); }
+          c.strokeStyle = '#4a2c02'; c.lineWidth = lw; c.stroke(P);
+        };
+        shade(side(-1), x - wdt * 0.72, x); shade(side(1), x, x + wdt * 0.72);
+        shade(mid, x - wdt * 0.3, x + wdt * 0.3);
+        if (fine && !dark) { // the ridge down the middle petal catches the light
+          c.strokeStyle = 'rgba(255, 250, 215, 0.85)'; c.lineWidth = lw * 1.1;
+          c.beginPath(); c.moveTo(x - wdt * 0.03, base - h * 0.35); c.quadraticCurveTo(x - wdt * 0.08, base - h * 0.7, x - wdt * 0.01, base - h * 0.93); c.stroke();
+        }
+        // the collar binding the three petals
+        c.fillStyle = royalGold(c, x - wdt * 0.3, x + wdt * 0.3); c.fillRect(x - wdt * 0.26, base - h * 0.36, wdt * 0.52, h * 0.1);
+        if (dark) { c.fillStyle = 'rgba(40, 20, 0, 0.45)'; c.fillRect(x - wdt * 0.26, base - h * 0.36, wdt * 0.52, h * 0.1); }
+        c.strokeStyle = '#4a2c02'; c.lineWidth = lw; c.strokeRect(x - wdt * 0.26, base - h * 0.36, wdt * 0.52, h * 0.1);
+        royalBall(c, x, base - h * 1.04, wdt * 0.13, dark ? ['#d8d2c0', '#9a9384', '#4a4436'] : ['#ffffff', '#ebe6d6', '#8f8878']); // a pearl on the tip
+      }
+      function artCrown(c, w, tilt) {
+        const W = w * BIG_SCALE;
+        const u = W * 0.7;
+        const fine = w >= 22;
+        c.save();
+        c.scale(1, 0.85 + 0.15 * tilt);
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        // the shadow it casts on the gold
+        c.fillStyle = 'rgba(30, 15, 0, 0.4)'; c.beginPath(); c.ellipse(u * 0.08, u * 0.24, u * 0.72, u * 0.13, 0, 0, TAU); c.fill();
+
+        // ---- the sceptre, leaning behind the crown (its foot rests inside it) ----
+        c.save();
+        c.translate(u * 0.2, -u * 0.05);
+        c.rotate(0.45);
+        const rr = u * 0.045, top = -u * 0.8;
+        c.fillStyle = royalGold(c, -rr, rr); c.fillRect(-rr, top, rr * 2, u * 1.0);
+        c.strokeStyle = '#4a2c02'; c.lineWidth = Math.max(0.5, u * 0.012); c.strokeRect(-rr, top, rr * 2, u * 1.0);
+        if (fine) { // a spiral of twisted wire up the shaft
+          c.strokeStyle = 'rgba(80, 45, 0, 0.6)'; c.lineWidth = Math.max(0.5, u * 0.01);
+          for (let y = top + u * 0.1; y < u * 0.2; y += u * 0.06) { c.beginPath(); c.moveTo(-rr, y); c.lineTo(rr, y + u * 0.03); c.stroke(); }
+        }
+        [-0.62, -0.34].forEach((f) => { // knops
+          const y = u * f;
+          c.fillStyle = royalGold(c, -rr * 2, rr * 2); c.beginPath(); c.ellipse(0, y, rr * 1.9, rr * 1.25, 0, 0, TAU); c.fill();
+          c.strokeStyle = '#4a2c02'; c.stroke();
+          if (fine) { c.fillStyle = 'rgba(255, 250, 215, 0.8)'; c.beginPath(); c.ellipse(-rr * 0.7, y - rr * 0.35, rr * 0.5, rr * 0.25, 0, 0, TAU); c.fill(); }
+        });
+        const fh = u * 0.3;
+        royalFleur(c, 0, top + fh * 0.26, fh, u * 0.28, false, fine); // its collar sits on the top of the shaft
+        royalCabochon(c, 0, top - fh * 0.04, rr * 1.1, rr * 0.9, ['#ff8a7a', '#c0201a', '#3a0505'], fine);
+        c.restore();
+
+        // ---- the crown: a circlet seen from slightly above ----
+        const cw = u * 1.02, hw = cw / 2;
+        const yb = u * 0.16, bH = u * 0.26, yt = yb - bH, ery = u * 0.11;
+        // inside: the red velvet cap
+        const cap = c.createRadialGradient(-hw * 0.3, yt - ery * 2.4, u * 0.02, 0, yt, hw);
+        cap.addColorStop(0, '#e0453a'); cap.addColorStop(0.5, '#9a1410'); cap.addColorStop(1, '#3a0505');
+        c.fillStyle = cap;
+        c.beginPath(); c.ellipse(0, yt, hw * 0.96, ery * 0.95, 0, Math.PI, TAU); c.quadraticCurveTo(hw * 0.5, yt - ery * 4.2, 0, yt - ery * 4.4); c.quadraticCurveTo(-hw * 0.5, yt - ery * 4.2, -hw * 0.96, yt); c.fill();
+        if (fine) { c.strokeStyle = 'rgba(255, 160, 140, 0.35)'; c.lineWidth = Math.max(0.5, u * 0.012); for (const d of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(d * hw, yt); c.quadraticCurveTo(d * hw * 0.6, yt - ery * 3.5, 0, yt - ery * 4.3); c.stroke(); } }
+        royalBall(c, 0, yt - ery * 4.4, u * 0.05); // a gold button at the top of the cap
+        // the back half of the band (its inside face, in shadow) and the back fleurons
+        c.fillStyle = '#5c3a03'; c.beginPath(); c.ellipse(0, yt, hw, ery, 0, Math.PI, TAU); c.lineTo(hw, yt); c.ellipse(0, yt + bH * 0.35, hw, ery, 0, 0, Math.PI, true); c.closePath(); c.fill();
+        [-0.55, 0.55].forEach((f) => royalFleur(c, f * hw, yt - ery * 0.8, u * 0.34, u * 0.22, true, fine));
+        // the front half of the band
+        const band = new Path2D();
+        band.ellipse(0, yt, hw, ery, 0, Math.PI, 0, true);
+        band.lineTo(hw, yb); band.ellipse(0, yb, hw, ery, 0, 0, Math.PI); band.closePath();
+        c.fillStyle = royalGold(c, -hw, hw); c.fill(band);
+        c.strokeStyle = '#3a2202'; c.lineWidth = Math.max(0.6, u * 0.016); c.stroke(band);
+        // beaded rims, top and bottom, smaller toward the sides
+        const beads = (y0, n, r0) => { for (let k = 0; k <= n; k++) { const a = Math.PI * (k / n); const x = -Math.cos(a) * hw * 0.98, y = y0 + Math.sin(a) * ery, s = 0.45 + 0.55 * Math.sin(a); royalBall(c, x, y, r0 * s); } };
+        if (fine) { beads(yt + u * 0.012, 22, u * 0.022); beads(yb - u * 0.012, 22, u * 0.022); }
+        else { c.strokeStyle = '#fff3b0'; c.lineWidth = Math.max(0.6, u * 0.02); c.beginPath(); c.ellipse(0, yt, hw, ery, 0, 0, Math.PI); c.stroke(); }
+        // the set stones, foreshortened toward the sides
+        [[-0.62, 0], [-0.32, 1], [0, 2], [0.32, 1], [0.62, 0]].forEach(([f, k]) => {
+          const a = Math.asin(f), x = f * hw, s = Math.cos(a), y = (yt + yb) / 2 + Math.cos(a) * ery * 0.9;
+          const col = [['#7af0a8', '#1d7a3a', '#05200e'], ['#8ab4ff', '#1d4ed8', '#081640'], ['#ff8a7a', '#c0201a', '#3a0505']][k];
+          const big = k === 2 ? 1.25 : 1;
+          royalCabochon(c, x, y, u * 0.07 * s * big, u * 0.075 * big, col, fine);
+        });
+        // the front fleurons rise from the front rim
+        [[-0.6, 0.36], [0, 0.52], [0.6, 0.36]].forEach(([f, h]) => {
+          const a = Math.asin(f), x = f * hw;
+          royalFleur(c, x, yt + Math.cos(a) * ery - u * 0.02, u * h, u * 0.3 * Math.cos(a) + u * 0.05, false, fine);
+        });
+        // a glint where the band turns toward the light
+        if (fine) { c.fillStyle = 'rgba(255, 255, 240, 0.55)'; c.beginPath(); c.ellipse(-hw * 0.42, (yt + yb) / 2 + ery * 0.6, u * 0.03, bH * 0.3, 0, 0, TAU); c.fill(); }
+
+        // ---- the great nugget of the Catalan Atlas, at his feet ----
+        c.fillStyle = 'rgba(30, 15, 0, 0.4)'; c.beginPath(); c.ellipse(u * 0.6, yb + u * 0.12, u * 0.24, u * 0.06, 0, 0, TAU); c.fill();
+        c.save(); c.translate(u * 0.56, yb + u * 0.02); pNugget(c, u * 0.21, null, 1375); c.restore();
+        if (w >= 26) gemGlint(c, -hw * 0.15, yt - u * 0.38, u * 0.085);
+        c.restore();
+      }
+
+      // The great royal amber: a huge Fulani amber bead, polished round and glowing from inside, strung on a
+      // cord between granulated gold cones, gold spacers and coral beads.
+      function pRoyalAmber(c, r, g, gw, ky) {
+        const fine = gw >= 18;
+        const R = r * 0.95, Ry = R * 0.84;
+        const rnd = pRand(1324);
+        c.save();
+        c.scale(1, ky);
+        c.lineJoin = 'round';
+        // shadow, then the cord behind everything
+        c.fillStyle = 'rgba(30, 12, 0, 0.35)'; c.beginPath(); c.ellipse(R * 0.1, Ry * 1.0, R * 1.5, Ry * 0.22, 0, 0, TAU); c.fill();
+        c.strokeStyle = '#2a1608'; c.lineWidth = Math.max(1, R * 0.09);
+        c.beginPath(); c.moveTo(-R * 1.85, R * 0.06); c.quadraticCurveTo(0, -R * 0.04, R * 1.85, R * 0.06); c.stroke();
+        if (fine) { c.strokeStyle = 'rgba(160, 110, 60, 0.6)'; c.lineWidth = Math.max(0.5, R * 0.025); for (let x = -R * 1.8; x < R * 1.8; x += R * 0.09) { c.beginPath(); c.moveTo(x, R * 0.02); c.lineTo(x + R * 0.05, R * 0.08); c.stroke(); } }
+        // coral beads and gold spacers on the cord
+        for (const s of [-1, 1]) {
+          royalBall(c, s * R * 1.72, R * 0.06, R * 0.1, ['#ffb3a0', '#d2382a', '#5a0a06']);
+          royalBall(c, s * R * 1.52, R * 0.05, R * 0.12);
+        }
+        // the body: deep honey, darker at the rim, light pooling on the side away from the sun
+        const B = new Path2D();
+        const n = 14, pts = [];
+        for (let k = 0; k < n; k++) { const a = (k / n) * TAU, q = 1 + (rnd() - 0.5) * 0.06; pts.push([Math.cos(a) * R * q, Math.sin(a) * Ry * q]); }
+        const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const m0 = mid(pts[n - 1], pts[0]); B.moveTo(m0[0], m0[1]);
+        for (let k = 0; k < n; k++) { const m = mid(pts[k], pts[(k + 1) % n]); B.quadraticCurveTo(pts[k][0], pts[k][1], m[0], m[1]); }
+        B.closePath();
+        const body = c.createRadialGradient(R * 0.28, Ry * 0.32, R * 0.05, R * 0.05, Ry * 0.05, R * 1.08);
+        body.addColorStop(0, '#fff0b0'); body.addColorStop(0.22, '#ffc23a'); body.addColorStop(0.55, '#d9780a'); body.addColorStop(0.85, '#8a3a04'); body.addColorStop(1, '#4a1a02');
+        c.fillStyle = body; c.fill(B);
+        c.save(); c.clip(B);
+        const dim = c.createLinearGradient(-R, -Ry, R * 0.4, Ry * 0.4); // the lit face is the surface; the body behind it is darker
+        dim.addColorStop(0, 'rgba(90, 30, 0, 0.45)'); dim.addColorStop(0.6, 'rgba(90, 30, 0, 0)');
+        c.fillStyle = dim; c.fillRect(-R, -Ry, R * 2, Ry * 2);
+        if (fine) {
+          c.strokeStyle = 'rgba(255, 220, 140, 0.28)'; c.lineWidth = Math.max(0.5, R * 0.03); // flow lines of the old resin
+          for (let k = 0; k < 4; k++) { const y = -Ry * 0.5 + k * Ry * 0.32; c.beginPath(); c.moveTo(-R, y); c.bezierCurveTo(-R * 0.3, y - Ry * 0.25, R * 0.3, y + Ry * 0.25, R, y - Ry * 0.05); c.stroke(); }
+          for (let k = 0; k < 9; k++) { // inclusions: specks and tiny bubbles
+            const x = (rnd() - 0.5) * R * 1.4, y = (rnd() - 0.5) * Ry * 1.3, s = R * (0.015 + rnd() * 0.03);
+            if (k % 3) { c.fillStyle = 'rgba(50, 18, 0, 0.6)'; circle(c, x, y, s); c.fill(); }
+            else { c.strokeStyle = 'rgba(255, 240, 200, 0.6)'; c.lineWidth = Math.max(0.4, s * 0.4); circle(c, x, y, s * 1.4); c.stroke(); }
+          }
+          c.strokeStyle = 'rgba(70, 25, 0, 0.45)'; c.lineWidth = Math.max(0.4, R * 0.015); // the fine crackle of old amber
+          c.beginPath(); c.moveTo(-R * 0.75, -Ry * 0.1); c.lineTo(-R * 0.45, Ry * 0.02); c.lineTo(-R * 0.38, Ry * 0.35); c.moveTo(-R * 0.45, Ry * 0.02); c.lineTo(-R * 0.2, -Ry * 0.12); c.stroke();
+        }
+        const caustic = c.createRadialGradient(R * 0.35, Ry * 0.55, 0, R * 0.35, Ry * 0.55, R * 0.55); // light gathering at the bottom
+        caustic.addColorStop(0, 'rgba(255, 245, 190, 0.65)'); caustic.addColorStop(1, 'rgba(255, 245, 190, 0)');
+        c.fillStyle = caustic; c.fillRect(-R, -Ry, R * 2, Ry * 2);
+        const rim = c.createRadialGradient(0, 0, R * 0.7, 0, 0, R * 1.05); // the edge turns away and darkens
+        rim.addColorStop(0, 'rgba(60, 20, 0, 0)'); rim.addColorStop(1, 'rgba(60, 20, 0, 0.6)');
+        c.fillStyle = rim; c.fillRect(-R * 1.1, -Ry * 1.1, R * 2.2, Ry * 2.2);
+        c.restore();
+        c.strokeStyle = '#3a1402'; c.lineWidth = Math.max(0.6, R * 0.03); c.stroke(B);
+        // polish: a soft sheen, a window reflection and a sharp glint
+        const sh = c.createRadialGradient(-R * 0.38, -Ry * 0.45, 0, -R * 0.38, -Ry * 0.45, R * 0.5);
+        sh.addColorStop(0, 'rgba(255, 255, 240, 0.55)'); sh.addColorStop(1, 'rgba(255, 255, 240, 0)');
+        c.fillStyle = sh; c.beginPath(); c.ellipse(-R * 0.38, -Ry * 0.45, R * 0.5, Ry * 0.3, -0.3, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        c.save(); c.translate(-R * 0.42, -Ry * 0.5); c.rotate(-0.35);
+        c.beginPath(); c.ellipse(0, 0, R * 0.2, Ry * 0.07, 0, 0, TAU); c.fill();
+        c.restore();
+        c.fillStyle = 'rgba(255, 255, 255, 0.5)'; c.beginPath(); c.ellipse(R * 0.55, Ry * 0.48, R * 0.08, Ry * 0.035, -0.6, 0, TAU); c.fill();
+        // the gold cones capping each end, with granulation
+        for (const s of [-1, 1]) {
+          const x0 = s * R * 0.9, x1 = s * R * 1.42;
+          const cone = new Path2D();
+          cone.moveTo(x0, -Ry * 0.42); cone.quadraticCurveTo(x0 + s * R * 0.25, -Ry * 0.3, x1, -Ry * 0.14);
+          cone.lineTo(x1, Ry * 0.2); cone.quadraticCurveTo(x0 + s * R * 0.25, Ry * 0.36, x0, Ry * 0.48);
+          cone.quadraticCurveTo(x0 - s * R * 0.08, 0, x0, -Ry * 0.42); cone.closePath();
+          const cg = c.createLinearGradient(0, -Ry * 0.45, 0, Ry * 0.5);
+          cg.addColorStop(0, '#fff3b0'); cg.addColorStop(0.3, '#f2c230'); cg.addColorStop(0.75, '#a8740c'); cg.addColorStop(1, '#4a2c02');
+          c.fillStyle = cg; c.fill(cone);
+          c.strokeStyle = '#4a2c02'; c.lineWidth = Math.max(0.5, R * 0.025); c.stroke(cone);
+          if (fine) {
+            c.strokeStyle = 'rgba(80, 45, 0, 0.55)'; c.lineWidth = Math.max(0.4, R * 0.015); // ribs
+            for (let k = 1; k < 4; k++) { const xx = x0 + (x1 - x0) * k / 4; c.beginPath(); c.moveTo(xx, -Ry * (0.42 - k * 0.07)); c.lineTo(xx, Ry * (0.48 - k * 0.07)); c.stroke(); }
+            for (let k = 0; k < 10; k++) { // granulation, lit on top
+              const t = (k % 5) / 4, row = Math.floor(k / 5);
+              const xx = x0 + s * R * (0.08 + t * 0.4), yy = (row ? 1 : -1) * Ry * (0.3 - t * 0.12);
+              royalBall(c, xx, yy, Math.max(0.5, R * 0.035));
+            }
+          }
+          c.fillStyle = royalGold(c, x1 - R * 0.05, x1 + R * 0.05); c.fillRect(x1 - (s > 0 ? 0 : R * 0.07), -Ry * 0.16, R * 0.07, Ry * 0.38); // the end collar
+        }
+        c.restore();
+      }
       function artGem(c, value, w, tilt) {
         const g = gemFor(value);
         const [L, M, D] = g.c;
@@ -2648,6 +2862,7 @@
           return sg;
         };
         const edge = (lw) => { c.strokeStyle = 'rgba(0, 0, 0, 0.32)'; c.lineWidth = Math.max(0.5, r * (lw || 0.04)); };
+        if (g.cut === 'royal') { pRoyalAmber(c, r, g, gw, ky); return; }
         c.save();
         switch (g.cut) {
           case 'crystal': { // a raw six-sided crystal point
@@ -4862,7 +5077,7 @@
         ctx.font = `900 ${Math.round(sr * 0.9)}px Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.save(); ctx.scale(dir, 1); ctx.fillText('$', sx * dir, sy + sr * 0.05); ctx.restore();
+        ctx.save(); ctx.scale(dir, 1); ctx.fillText(HEIST.mark || '$', sx * dir, sy + sr * 0.05); ctx.restore();
         // the body, leaning forward
         ctx.fillStyle = P.robe;
         ctx.beginPath();
@@ -4907,8 +5122,23 @@
           if (x < -80 || x > w + 80) return;
           const p = surfacePos(Math.max(0, Math.min(w, x)), r.z, geom);
           const s = s0 * (p.sc || 1);
-          drawRobber(p.sx + (x - Math.max(0, Math.min(w, x))), p.sy, s, r.dir, tt * 14 + r.ph, fill);
-          if (state.renderZoom === 1 && Math.random() < 0.5 && state.particles.length < 220) { // gold dust kicked up
+          const rx = p.sx + (x - Math.max(0, Math.min(w, x)));
+          let lift = 0, ph = tt * 14 + r.ph;
+          if (HEIST.leap) { // feizei: a drop from the roof on a rope, then long bounds across the treasure
+            const D = 0.5;
+            if (tt < D) {
+              const k = 1 - tt / D; lift = k * k * (p.sy + s * 1.4);
+              ctx.save(); ctx.strokeStyle = 'rgba(120, 95, 60, 0.9)'; ctx.lineWidth = Math.max(1, s * 0.02);
+              ctx.beginPath(); ctx.moveTo(rx + r.dir * s * 0.1, 0); ctx.lineTo(rx + r.dir * s * 0.1, p.sy - lift - s * 0.95); ctx.stroke(); ctx.restore();
+              ph = r.ph; // legs still while sliding down
+            } else {
+              const b = (tt - D) * 2.4 + r.ph;
+              lift = Math.abs(Math.sin(b)) * s * 0.85;
+              ph = Math.abs(Math.sin(b)) > 0.3 ? 1.2 : tt * 14 + r.ph; // legs spread mid-air, running on landing
+            }
+          }
+          drawRobber(rx, p.sy - lift, s, r.dir, ph, fill);
+          if (state.renderZoom === 1 && lift < s * 0.15 && Math.random() < 0.5 && state.particles.length < 220) { // gold dust kicked up
             state.particles.push({ x: p.sx - r.dir * s * 0.2, y: p.sy - 2, vx: -r.dir * (0.5 + Math.random()), vy: -Math.random() * 1.5, size: 1 + Math.random() * 1.5, alpha: 0.9, decay: 0.03 });
           }
         });
