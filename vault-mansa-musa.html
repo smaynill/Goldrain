@@ -5145,6 +5145,7 @@
       }
       function drawFrontFX(geom) {
         if (typeof drawCenterpieceFront === 'function') drawCenterpieceFront(geom);
+        if (typeof ARR !== 'undefined' && ARR.royalDraw && state.arranged) ARR.royalDraw(geom);
         if (typeof drawMorphs === 'function' && state.arranged) drawMorphs(geom);
         drawHeist(geom);
         drawFrontFX0(geom);
@@ -5626,7 +5627,54 @@
         { w: 0.9, p: 1, name: 'Heap of stones and gold', note: 'gold dust crowned with gems', draw: (c, x, y, w, rnd) => waTreasure(c, x, y, w, rnd, 0.8) },
         { w: 0.9, p: 1.2, name: 'Strands of trade beads', note: 'carnelian, glass and gold', draw: waBeadStrands },
       ];
+      // the crown and sceptre of Mansa Musa: a single one, on the top shelf just right of the moon, in the open door
+      function waRoyalSpot(geom) {
+        const op = state.waOpen;
+        if (!op || geom.nz !== undefined) return null;
+        const x = op.cx + op.ow * 0.335;
+        const w = Math.max(geom.coinWidth * 2.6, op.ow * 0.25);
+        return { x, w };
+      }
+      function waRoyalBox(geom) {
+        const it = state.royalItem, sp = waRoyalSpot(geom);
+        if (!it || !sp || !state.smoothY) return null;
+        const bw = geom.binW, i = Math.max(0, Math.min(state.smoothY.length - 1, Math.floor(sp.x / bw)));
+        const y = Math.min(state.smoothY[i], geom.floorY);
+        const u = sp.w * BIG_SCALE * 0.7;
+        return { x: sp.x, y, w: sp.w, u };
+      }
+      function waRoyalDraw(geom) {
+        const it = state.royalItem;
+        if (!it) return;
+        if (state.landedMoneyTotal < it.v * 0.5) { state.royalItem = null; state.royalBox = null; return; } // taken by the toll, the robbers or a reset
+        const b = waRoyalBox(geom);
+        if (!b) return;
+        const k = Math.min(1, (performance.now() - it.t0) / 450), e = 1 - (1 - k) * (1 - k);
+        ctx.save();
+        ctx.translate(b.x, b.y - b.u * 0.2);
+        ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
+        ctx.globalAlpha = e;
+        drawItemArt(ctx, 'crown', b.w, 0.95, it.styleKey || 'gold', it.v);
+        ctx.restore();
+        state.royalBox = { x0: b.x - b.u * 0.65, x1: b.x + b.u * 0.85, y0: b.y - b.u * 1.05, y1: b.y + b.u * 0.1 };
+        if (k >= 1 && Math.random() < 0.04 && state.particles.length < 220) { // a glint now and then
+          state.particles.push({ x: b.x + (Math.random() - 0.4) * b.u, y: b.y - b.u * (0.2 + Math.random() * 0.6), vx: 0, vy: -0.2, size: 1 + Math.random() * 1.5, alpha: 1, decay: 0.03 });
+        }
+      }
+      function waRoyalTip(clientX, clientY) {
+        const b = state.royalBox;
+        if (!state.arranged || !state.royalItem || !b) return false;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
+        stackTooltip.innerHTML = '<strong>The crown and sceptre of Mansa Musa</strong><br>With his great nugget, as the Catalan Atlas of 1375 shows him — $10M';
+        stackTooltip.style.left = `${Math.min(state.canvasWidth - 90, Math.max(90, x))}px`;
+        stackTooltip.style.top = `${Math.max(55, y)}px`;
+        stackTooltip.style.display = 'block';
+        return true;
+      }
       const ARR = {
+        royalSpot: waRoyalSpot, royalDraw: waRoyalDraw, royalTip: waRoyalTip,
         layout: 'sanctuary', // the shelves stop at the door of the tent, open on the desert night
         gap: 0.12,
         gapFn() { const w = state.canvasWidth, ow = Math.min(w * 0.22, 300), W = Math.max(10, Math.min(26, ow * 0.085)); return (ow / 2 + W * 0.6) / w; }, // just outside the ivory arch
@@ -5846,6 +5894,11 @@
         if (!state.arranged) { addSurfaceItem0(...a); return; }
         state.surfaceItems = state.surfaceItems.filter((it) => !it.ghost);
         const [x, z, v, kind, styleKey, geom] = is3d ? a : [a[0], DISPLAY_Z, a[1], a[2], a[3], a[4]];
+        if (!is3d && kind === 'crown' && ARR.royalSpot && ARR.royalSpot(geom)) { // one crown, in a place of honour of its own
+          if (!state.royalItem) state.royalItem = { v, styleKey, t0: performance.now() };
+          pushGhost(v, kind);
+          return;
+        }
         if (kind === 'accent' || !isDisplay(kind, v) || !placeDisplay(x, z, v, kind, styleKey, geom, is3d)) {
           pushGhost(v, kind);
           if (kind !== 'accent' && kind !== 'dust' && !state.heist) spawnMorph(x, z, v, kind, styleKey);
@@ -5861,6 +5914,8 @@
         spawnNextCoin0(geom);
         if (!state.arranged || state.fallingCoins.length === n0) return;
         const c = state.fallingCoins[state.fallingCoins.length - 1];
+        const rs = c.kind === 'crown' && geom.nz === undefined && ARR.royalSpot ? ARR.royalSpot(geom) : null;
+        if (rs) { c.x = rs.x; c.vx = 0; c.wobbleAmp = 0; c.vRot *= 0.2; c.rot *= 0.2; return; }
         if (ARR.layout === 'sanctuary') { // nothing falls on the sarcophagus: everything lands beside it
           const W = state.canvasWidth;
           if (geom.nz !== undefined && c.z !== undefined) {
@@ -6030,7 +6085,7 @@
         handlePointerMove0(cx, cy);
         const it = state.hoveredItem;
         if (it && it.accent) stackTooltip.innerHTML = `<strong>${ARR.accentName}</strong><br>${ARR.accentNote}`;
-        if (!it && state.arranged) { if (typeof sarcoTooltip === 'function' && sarcoTooltip(cx, cy)) return; massTooltip(cx, cy); }
+        if (!it && state.arranged) { if (ARR.royalTip && ARR.royalTip(cx, cy)) return; if (typeof sarcoTooltip === 'function' && sarcoTooltip(cx, cy)) return; massTooltip(cx, cy); }
       }
       // ---------- names for the goods painted into the tidy mass ----------
       let FURN_LOG = null;
